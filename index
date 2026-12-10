@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บันทึกเวลาเข้า-ออกงาน | Time Clock</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Inter for clean Thai & Number typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for clean icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Inter', 'sans-serif'],
+                        mono: ['Inter', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen pb-12 selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- Main Container (Mobile-First Centered Layout) -->
+    <div class="max-w-md mx-auto px-4 pt-6 sm:pt-10 space-y-6">
+
+        <!-- Header & Hourly Rate Setting -->
+        <header class="flex items-center justify-between bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-800 text-base leading-tight">บันทึกเวลาทำงาน</h1>
+                    <p class="text-xs text-slate-400">บันทึกอัตโนมัติในเครื่อง</p>
+                </div>
+            </div>
+
+            <!-- Hourly Rate Input Box -->
+            <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100 transition">
+                <label for="hourlyRateInput" class="text-xs text-slate-500 mr-1.5 whitespace-nowrap">เรท/ชม.</label>
+                <input 
+                    type="number" 
+                    id="hourlyRateInput" 
+                    min="0" 
+                    step="any"
+                    placeholder="0"
+                    class="w-16 sm:w-20 text-right font-bold text-slate-800 bg-transparent focus:outline-none font-mono text-base"
+                >
+                <span class="text-xs text-slate-500 ml-1">฿</span>
+            </div>
+        </header>
+
+        <!-- Main Action Area (Big & Simple: Date + Hours Preset + Big Log Button) -->
+        <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100 space-y-5">
+            
+            <!-- 1. Date Selection Header (Defaults to Today) -->
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div>
+                    <span id="workDateHeading" class="font-bold text-lg text-slate-800 block leading-tight">เข้างานวันนี้</span>
+                    <span id="formattedThaiDateLabel" class="text-xs text-slate-500">กำลังโหลดวันที่...</span>
+                </div>
+
+                <!-- Compact Date Picker Pill -->
+                <label class="relative flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer transition">
+                    <i class="fa-regular fa-calendar text-emerald-600"></i>
+                    <span id="datePickerButtonText">เปลี่ยนวัน</span>
+                    <input 
+                        type="date" 
+                        id="workDateInput" 
+                        onchange="handleDateChange()"
+                        class="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
+                    >
+                </label>
+            </div>
+
+            <!-- 2. Big Preset Hour Buttons -->
+            <div class="space-y-2.5">
+                <label class="block text-xs font-semibold text-slate-500">เลือกจำนวนชั่วโมงที่ทำงาน</label>
+                
+                <div class="grid grid-cols-3 gap-2.5" id="presetButtonsGrid">
+                    <button type="button" data-hours="4" onclick="selectPresetHours(4)" class="preset-btn py-3.5 rounded-2xl font-bold text-lg border-2 border-slate-200 bg-white text-slate-700 hover:border-emerald-400 transition active:scale-95 cursor-pointer">
+                        4 ชม.
+                    </button>
+                    <button type="button" data-hours="6" onclick="selectPresetHours(6)" class="preset-btn py-3.5 rounded-2xl font-bold text-lg border-2 border-slate-200 bg-white text-slate-700 hover:border-emerald-400 transition active:scale-95 cursor-pointer">
+                        6 ชม.
+                    </button>
+                    <button type="button" data-hours="8" onclick="selectPresetHours(8)" class="preset-btn py-3.5 rounded-2xl font-bold text-lg border-2 border-emerald-500 bg-emerald-50 text-emerald-700 transition active:scale-95 cursor-pointer">
+                        8 ชม.
+                    </button>
+                    <button type="button" data-hours="10" onclick="selectPresetHours(10)" class="preset-btn py-3.5 rounded-2xl font-bold text-lg border-2 border-slate-200 bg-white text-slate-700 hover:border-emerald-400 transition active:scale-95 cursor-pointer">
+                        10 ชม.
+                    </button>
+                    <button type="button" data-hours="12" onclick="selectPresetHours(12)" class="preset-btn py-3.5 rounded-2xl font-bold text-lg border-2 border-slate-200 bg-white text-slate-700 hover:border-emerald-400 transition active:scale-95 cursor-pointer">
+                        12 ชม.
+                    </button>
+
+                    <!-- Custom / Stepper Control for half-hours (e.g., 7.5) or custom -->
+                    <div class="flex items-center justify-between bg-slate-50 border-2 border-slate-200 rounded-2xl px-1.5">
+                        <button type="button" onclick="adjustHours(-0.5)" class="w-8 h-10 rounded-xl hover:bg-slate-200/70 text-slate-600 font-bold text-lg flex items-center justify-center active:scale-90 transition cursor-pointer" title="ลด 0.5 ชม.">
+                            <i class="fa-solid fa-minus text-xs"></i>
+                        </button>
+                        <input 
+                            type="number" 
+                            id="customHoursInput" 
+                            value="8" 
+                            min="0.5" 
+                            max="24" 
+                            step="0.5"
+                            oninput="handleCustomHoursInput()"
+                            class="w-11 text-center font-bold text-slate-800 bg-transparent focus:outline-none font-mono text-base"
+                            aria-label="กำหนดชั่วโมงเอง"
+                        >
+                        <button type="button" onclick="adjustHours(0.5)" class="w-8 h-10 rounded-xl hover:bg-slate-200/70 text-slate-600 font-bold text-lg flex items-center justify-center active:scale-90 transition cursor-pointer" title="เพิ่ม 0.5 ชม.">
+                            <i class="fa-solid fa-plus text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Giant Primary Green CTA Button -->
+            <button 
+                id="logWorkBtn" 
+                onclick="handleLogWork()"
+                class="w-full py-5 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] text-white font-bold shadow-lg shadow-emerald-500/25 transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer"
+            >
+                <span id="logBtnMainText" class="text-xl sm:text-2xl flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check text-lg"></i>
+                    <span>บันทึกเข้างานวันนี้</span>
+                </span>
+                <span id="logBtnSubText" class="text-sm sm:text-base font-medium text-emerald-50 font-mono">
+                    (+8 ชม. = ฿400)
+                </span>
+            </button>
+        </section>
+
+        <!-- Monthly Summary Card -->
+        <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="font-bold text-slate-700 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-check text-slate-400"></i>
+                    <span>สรุปรายเดือน</span>
+                </h2>
+                
+                <!-- Month/Year Selector -->
+                <div class="relative">
+                    <select 
+                        id="monthFilterSelect" 
+                        onchange="renderLogsAndSummary()"
+                        class="appearance-none bg-slate-100 hover:bg-slate-200/70 text-slate-700 font-medium text-sm rounded-xl pl-3.5 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer transition"
+                    >
+                        <!-- Populated via JS -->
+                    </select>
+                    <i class="fa-solid fa-chevron-down text-xs text-slate-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                </div>
+            </div>
+
+            <!-- Three Key Monthly Metrics: Days Worked, Total Hours, Total Earnings -->
+            <div class="grid grid-cols-3 gap-2.5">
+                <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-100">
+                    <p class="text-[11px] text-slate-500 font-medium">จำนวนวัน</p>
+                    <div class="mt-1 flex items-baseline gap-1">
+                        <span id="summaryTotalDays" class="text-xl sm:text-2xl font-extrabold text-slate-800 font-mono tabular-nums">0</span>
+                        <span class="text-xs text-slate-500 font-medium">วัน</span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-100">
+                    <p class="text-[11px] text-slate-500 font-medium">ชั่วโมงรวม</p>
+                    <div class="mt-1 flex items-baseline gap-1">
+                        <span id="summaryTotalHours" class="text-xl sm:text-2xl font-extrabold text-slate-800 font-mono tabular-nums">0</span>
+                        <span class="text-xs text-slate-500 font-medium">ชม.</span>
+                    </div>
+                </div>
+
+                <div class="bg-emerald-50/70 rounded-2xl p-3.5 border border-emerald-100">
+                    <p class="text-[11px] text-emerald-700 font-medium">รายได้รวม</p>
+                    <div class="mt-1 flex items-baseline gap-0.5">
+                        <span id="summaryTotalEarnings" class="text-xl sm:text-2xl font-extrabold text-emerald-600 font-mono tabular-nums">0</span>
+                        <span class="text-xs text-emerald-600 font-medium">฿</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Work History Section -->
+        <section class="space-y-3">
+            <div class="flex items-center justify-between px-1">
+                <h3 class="font-bold text-slate-700 text-base">ประวัติการลงเวลา</h3>
+                <!-- Export CSV Button -->
+                <button 
+                    onclick="exportToCSV()" 
+                    class="text-xs font-medium bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-3.5 py-2 rounded-xl shadow-2xs transition flex items-center gap-1.5 cursor-pointer"
+                    title="ดาวน์โหลดไฟล์ CSV"
+                >
+                    <i class="fa-solid fa-file-csv text-blue-600"></i>
+                    <span>ส่งออก CSV</span>
+                </button>
+            </div>
+
+            <!-- Logs List Container -->
+            <div id="logsListContainer" class="space-y-2.5">
+                <!-- Populated via JS -->
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Custom Delete Confirmation Modal (Replaces native confirm()) -->
+    <div id="deleteModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-xl text-center space-y-4">
+            <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <div>
+                <h3 class="font-bold text-base text-slate-800">ลบรายการนี้ใช่ไหม?</h3>
+                <p class="text-xs text-slate-500 mt-1">ข้อมูลที่ลบไปแล้วจะไม่สามารถกู้คืนได้</p>
+            </div>
+            <div class="flex gap-2.5 pt-2">
+                <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer">
+                    ยกเลิก
+                </button>
+                <button id="confirmDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-semibold text-sm shadow-md shadow-rose-500/20 transition cursor-pointer">
+                    ลบรายการ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Banner (Replaces native alert()) -->
+    <div id="toastBanner" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-sm font-medium px-5 py-3 rounded-2xl shadow-lg opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2 whitespace-nowrap">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMessage">บันทึกเรียบร้อย</span>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // ==========================================
+        // 1. STATE & STORAGE KEYS
+        // ==========================================
+        const STORAGE_KEYS = {
+            RATE: 'thai_timeclock_rate_v2',
+            LOGS: 'thai_timeclock_logs_v2'
+        };
+
+        let hourlyRate = 50; // Default rate (THB/hour)
+        let selectedHours = 8; // Default shift duration (hours)
+        let workLogs = []; // Array of { id, dateStr, hours, rate, earnings, createdAt }
+        let logIdToDelete = null;
+
+        // Thai Month & Day Names
+        const THAI_MONTHS = [
+            'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+            'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+        ];
+        const THAI_SHORT_MONTHS = [
+            'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+            'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
+        ];
+        const THAI_DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+
+        // ==========================================
+        // 2. INITIALIZATION
+        // ==========================================
+        function initApp() {
+            loadFromStorage();
+            setupRateInput();
+            initDateInput();
+            selectPresetHours(8);
+            populateMonthSelector();
+            renderLogsAndSummary();
+        }
+
+        function loadFromStorage() {
+            try {
+                const savedRate = localStorage.getItem(STORAGE_KEYS.RATE);
+                if (savedRate !== null && !isNaN(parseFloat(savedRate))) {
+                    hourlyRate = parseFloat(savedRate);
+                }
+
+                const savedLogs = localStorage.getItem(STORAGE_KEYS.LOGS);
+                if (savedLogs) {
+                    workLogs = JSON.parse(savedLogs);
+                }
+            } catch (err) {
+                console.error('Error loading localStorage:', err);
+            }
+        }
+
+        function saveLogsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(workLogs));
+            } catch (err) {
+                showToast('เกิดข้อผิดพลาดในการบันทึกข้อมูล', true);
+            }
+        }
+
+        // ==========================================
+        // 3. HOURLY RATE & DATE SELECTION
+        // ==========================================
+        function setupRateInput() {
+            const rateInput = document.getElementById('hourlyRateInput');
+            rateInput.value = hourlyRate;
+
+            rateInput.addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                hourlyRate = isNaN(val) || val < 0 ? 0 : val;
+                localStorage.setItem(STORAGE_KEYS.RATE, hourlyRate.toString());
+                updateActionButtonLabel();
+            });
+        }
+
+        function getTodayYYYYMMDD() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function initDateInput() {
+            const dateInput = document.getElementById('workDateInput');
+            dateInput.value = getTodayYYYYMMDD();
+            handleDateChange();
+        }
+
+        function handleDateChange() {
+            const dateInput = document.getElementById('workDateInput');
+            if (!dateInput.value) {
+                dateInput.value = getTodayYYYYMMDD();
+            }
+
+            const selectedStr = dateInput.value;
+            const todayStr = getTodayYYYYMMDD();
+            const isToday = selectedStr === todayStr;
+
+            const [y, m, d] = selectedStr.split('-').map(Number);
+            const dateObj = new Date(y, m - 1, d);
+            const dayName = THAI_DAYS[dateObj.getDay()];
+            const thaiYear = y + 543;
+
+            document.getElementById('workDateHeading').textContent = isToday
+                ? 'เข้างานวันนี้'
+                : `เข้างานวันที่ ${d} ${THAI_SHORT_MONTHS[m - 1]}`;
+
+            document.getElementById('formattedThaiDateLabel').textContent =
+                `วัน${dayName}ที่ ${d} ${THAI_MONTHS[m - 1]} ${thaiYear}`;
+
+            document.getElementById('datePickerButtonText').textContent = isToday ? 'วันนี้' : 'เปลี่ยนวัน';
+            updateActionButtonLabel();
+        }
+
+        // ==========================================
+        // 4. PRESET HOURS & STEPPER SELECTION
+        // ==========================================
+        function selectPresetHours(hours) {
+            selectedHours = hours;
+            document.getElementById('customHoursInput').value = hours;
+            highlightActivePresetButton(hours);
+            updateActionButtonLabel();
+        }
+
+        function adjustHours(delta) {
+            let nextVal = Math.round((selectedHours + delta) * 10) / 10;
+            if (nextVal < 0.5) nextVal = 0.5;
+            if (nextVal > 24) nextVal = 24;
+
+            selectedHours = nextVal;
+            document.getElementById('customHoursInput').value = selectedHours;
+            highlightActivePresetButton(selectedHours);
+            updateActionButtonLabel();
+        }
+
+        function handleCustomHoursInput() {
+            const input = document.getElementById('customHoursInput');
+            const val = parseFloat(input.value);
+            selectedHours = isNaN(val) || val <= 0 ? 0 : Math.min(24, val);
+            highlightActivePresetButton(selectedHours);
+            updateActionButtonLabel();
+        }
+
+        function highlightActivePresetButton(hours) {
+            const buttons = document.querySelectorAll('.preset-btn');
+            buttons.forEach(btn => {
+                const btnHours = parseFloat(btn.getAttribute('data-hours'));
+                if (btnHours === hours) {
+                    btn.className = 'preset-btn py-3.5 rounded-2xl font-bold text-lg border-2 border-emerald-500 bg-emerald-50 text-emerald-700 transition active:scale-95 cursor-pointer';
+                } else {
+                    btn.className = 'preset-btn py-3.5 rounded-2xl font-bold text-lg border-2 border-slate-200 bg-white text-slate-700 hover:border-emerald-400 transition active:scale-95 cursor-pointer';
+                }
+            });
+        }
+
+        function updateActionButtonLabel() {
+            const dateInput = document.getElementById('workDateInput').value;
+            const isToday = dateInput === getTodayYYYYMMDD();
+            const earned = selectedHours * hourlyRate;
+
+            const hoursText = Number.isInteger(selectedHours) ? selectedHours : selectedHours.toFixed(1);
+            const earnedText = earned.toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
+            let mainActionTitle = 'บันทึกเข้างานวันนี้';
+            if (!isToday && dateInput) {
+                const [, m, d] = dateInput.split('-').map(Number);
+                mainActionTitle = `บันทึกเข้างาน ${d} ${THAI_SHORT_MONTHS[m - 1]}`;
+            }
+
+            document.getElementById('logBtnMainText').innerHTML = `
+                <i class="fa-solid fa-circle-check text-lg"></i>
+                <span>${mainActionTitle}</span>
+            `;
+            document.getElementById('logBtnSubText').textContent = `(+${hoursText} ชม. = ฿${earnedText})`;
+        }
+
+        // ==========================================
+        // 5. ONE-TAP LOG WORK ACTION
+        // ==========================================
+        function handleLogWork() {
+            if (!selectedHours || selectedHours <= 0) {
+                showToast('กรุณาระบุจำนวนชั่วโมงทำงาน', true);
+                return;
+            }
+
+            const dateStr = document.getElementById('workDateInput').value || getTodayYYYYMMDD();
+            const earnings = selectedHours * hourlyRate;
+
+            const newLog = {
+                id: 'log_' + Date.now(),
+                dateStr: dateStr, // "YYYY-MM-DD"
+                hours: selectedHours,
+                rate: hourlyRate,
+                earnings: earnings,
+                createdAt: Date.now()
+            };
+
+            workLogs.unshift(newLog);
+            saveLogsToStorage();
+
+            populateMonthSelector();
+            // Switch summary view to the logged month so user sees immediate feedback
+            const loggedMonthKey = dateStr.slice(0, 7);
+            document.getElementById('monthFilterSelect').value = loggedMonthKey;
+            renderLogsAndSummary();
+
+            const earnedFormatted = earnings.toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+            showToast(`บันทึกแล้ว! +${selectedHours} ชม. (฿${earnedFormatted})`);
+        }
+
+        // ==========================================
+        // 6. MONTH FILTER & SUMMARY RENDERING
+        // ==========================================
+        function formatMonthKeyThai(monthKey) {
+            const [yearStr, monthStr] = monthKey.split('-');
+            const thaiYear = parseInt(yearStr, 10) + 543;
+            const monthIdx = parseInt(monthStr, 10) - 1;
+            return `${THAI_MONTHS[monthIdx]} ${thaiYear}`;
+        }
+
+        function populateMonthSelector() {
+            const select = document.getElementById('monthFilterSelect');
+            const currentSelection = select.value;
+            const currentMonthKey = getTodayYYYYMMDD().slice(0, 7); // "YYYY-MM"
+
+            const monthSet = new Set([currentMonthKey]);
+            workLogs.forEach(log => {
+                if (log.dateStr) {
+                    monthSet.add(log.dateStr.slice(0, 7));
+                }
+            });
+
+            const sortedMonths = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
+
+            select.innerHTML = '';
+            sortedMonths.forEach(mKey => {
+                const opt = document.createElement('option');
+                opt.value = mKey;
+                opt.textContent = formatMonthKeyThai(mKey);
+                select.appendChild(opt);
+            });
+
+            if (currentSelection && monthSet.has(currentSelection)) {
+                select.value = currentSelection;
+            } else {
+                select.value = currentMonthKey;
+            }
+        }
+
+        function renderLogsAndSummary() {
+            const selectedMonth = document.getElementById('monthFilterSelect').value;
+            const container = document.getElementById('logsListContainer');
+
+            // Filter logs for the selected month & sort newest date first
+            const filteredLogs = workLogs
+                .filter(log => log.dateStr && log.dateStr.startsWith(selectedMonth))
+                .sort((a, b) => {
+                    if (b.dateStr !== a.dateStr) return b.dateStr.localeCompare(a.dateStr);
+                    return (b.createdAt || 0) - (a.createdAt || 0);
+                });
+
+            // Calculate unique days worked, total hours, and total earnings
+            const uniqueDates = new Set();
+            let totalHours = 0;
+            let totalEarnings = 0;
+
+            filteredLogs.forEach(log => {
+                uniqueDates.add(log.dateStr);
+                totalHours += log.hours;
+                totalEarnings += log.earnings;
+            });
+
+            // Update Summary Numbers
+            document.getElementById('summaryTotalDays').textContent = uniqueDates.size.toLocaleString('th-TH');
+            document.getElementById('summaryTotalHours').textContent = totalHours.toLocaleString('th-TH', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 1
+            });
+            document.getElementById('summaryTotalEarnings').textContent = totalEarnings.toLocaleString('th-TH', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2
+            });
+
+            // Render List Items
+            if (filteredLogs.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-slate-100 text-slate-400 space-y-2">
+                        <i class="fa-regular fa-folder-open text-3xl text-slate-300"></i>
+                        <p class="text-sm">ยังไม่มีประวัติการลงเวลาในเดือนนี้</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredLogs.map(log => {
+                const [y, m, d] = log.dateStr.split('-').map(Number);
+                const dateObj = new Date(y, m - 1, d);
+                const dayName = THAI_DAYS[dateObj.getDay()];
+                const dateLabel = `วัน${dayName}ที่ ${d} ${THAI_SHORT_MONTHS[m - 1]} ${y + 543}`;
+                const hoursText = Number.isInteger(log.hours) ? log.hours : log.hours.toFixed(1);
+                const moneyFormatted = log.earnings.toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 shadow-2xs border border-slate-100 flex items-center justify-between gap-3 transition hover:border-slate-200">
+                        <div class="space-y-1 min-w-0">
+                            <div class="font-bold text-slate-800 text-sm">${dateLabel}</div>
+                            <div class="flex items-center gap-2 text-xs text-slate-500">
+                                <span class="bg-emerald-50 text-emerald-700 font-semibold px-2 py-0.5 rounded-md">
+                                    ${hoursText} ชม.
+                                </span>
+                                <span>เรท ${log.rate} ฿/ชม.</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3 shrink-0">
+                            <div class="text-right">
+                                <p class="font-bold text-emerald-600 font-mono text-base">+${moneyFormatted} ฿</p>
+                            </div>
+                            <button 
+                                onclick="promptDeleteLog('${log.id}')" 
+                                class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-rose-50 text-slate-400 hover:text-rose-500 flex items-center justify-center transition cursor-pointer"
+                                title="ลบรายการ"
+                            >
+                                <i class="fa-solid fa-trash-can text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 7. DELETE CONFIRMATION MODAL
+        // ==========================================
+        function promptDeleteLog(id) {
+            logIdToDelete = id;
+            const modal = document.getElementById('deleteModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            document.getElementById('confirmDeleteBtn').onclick = () => {
+                if (logIdToDelete) {
+                    workLogs = workLogs.filter(item => item.id !== logIdToDelete);
+                    saveLogsToStorage();
+                    populateMonthSelector();
+                    renderLogsAndSummary();
+                    showToast('ลบรายการเรียบร้อย');
+                }
+                closeDeleteModal();
+            };
+        }
+
+        function closeDeleteModal() {
+            logIdToDelete = null;
+            const modal = document.getElementById('deleteModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==========================================
+        // 8. CSV EXPORT FUNCTIONALITY
+        // ==========================================
+        function exportToCSV() {
+            const selectedMonth = document.getElementById('monthFilterSelect').value;
+            const filteredLogs = workLogs
+                .filter(log => log.dateStr && log.dateStr.startsWith(selectedMonth))
+                .sort((a, b) => a.dateStr.localeCompare(b.dateStr));
+
+            if (filteredLogs.length === 0) {
+                showToast('ไม่มีข้อมูลสำหรับส่งออกในเดือนนี้', true);
+                return;
+            }
+
+            // Add UTF-8 BOM so Excel opens Thai characters properly
+            let csvContent = '\uFEFF';
+            csvContent += 'วันที่,จำนวนชั่วโมง,เรทค่าจ้าง (บาท/ชม.),รายได้ (บาท)\n';
+
+            filteredLogs.forEach(log => {
+                const [y, m, d] = log.dateStr.split('-').map(Number);
+                const dateFormatted = `${d}/${m}/${y + 543}`;
+                csvContent += `"${dateFormatted}",${log.hours},${log.rate},${log.earnings.toFixed(2)}\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `บันทึกเวลาทำงาน_${selectedMonth}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('ดาวน์โหลดไฟล์ CSV สำเร็จ');
+        }
+
+        // ==========================================
+        // 9. TOAST HELPER
+        // ==========================================
+        let toastTimeout = null;
+        function showToast(message, isWarning = false) {
+            const banner = document.getElementById('toastBanner');
+            const msgEl = document.getElementById('toastMessage');
+            const iconEl = document.getElementById('toastIcon');
+
+            msgEl.textContent = message;
+            iconEl.className = isWarning 
+                ? 'fa-solid fa-circle-exclamation text-amber-400' 
+                : 'fa-solid fa-circle-check text-emerald-400';
+
+            banner.classList.remove('opacity-0', 'translate-y-2');
+            banner.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                banner.classList.add('opacity-0', 'translate-y-2');
+                banner.classList.remove('opacity-100', 'translate-y-0');
+            }, 2800);
+        }
+
+        // Boot app on load
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
