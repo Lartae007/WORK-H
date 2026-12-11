@@ -129,6 +129,26 @@
                 </div>
             </section>
 
+            <!-- Pending Work Notes Banner (Not yet in bank) -->
+            <section onclick="switchTab('jobnotes')" class="bg-indigo-50 hover:bg-indigo-100/80 border border-indigo-200 rounded-2xl p-4 space-y-2.5 cursor-pointer transition">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-clipboard-list"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-indigo-950">งานที่รับไว้ (ยังไม่เข้าบัญชี / รอทำงานรับเงิน)</p>
+                            <p id="dashJobNotesSub" class="text-[11px] text-indigo-700 truncate">0 งานที่รอส่งมอบ • ยังไม่รวมในยอดเงินหลัก</p>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <p id="dashJobNotesAmount" class="font-extrabold font-mono text-base text-indigo-700">฿0</p>
+                        <span class="text-[10px] font-bold text-indigo-600 underline">ดูโน้ตงาน →</span>
+                    </div>
+                </div>
+                <div id="dashPendingJobsPreview" class="space-y-1.5"></div>
+            </section>
+
             <!-- Pending Part-Time Banner -->
             <section onclick="switchTab('parttime')" class="bg-amber-50 hover:bg-amber-100/80 border border-amber-200 rounded-2xl p-4 flex items-center justify-between gap-3 cursor-pointer transition">
                 <div class="flex items-center gap-3 min-w-0">
@@ -148,6 +168,10 @@
 
             <!-- Quick Shortcuts -->
             <section class="grid grid-cols-5 gap-1.5">
+                <button type="button" onclick="switchTab('jobnotes')" class="min-h-[54px] bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-2xl p-1.5 flex flex-col items-center justify-center gap-1 shadow-2xs transition active:scale-95 cursor-pointer">
+                    <span class="text-[10px] font-bold text-indigo-700">+ โน้ตงาน</span>
+                    <span class="text-[9px] text-indigo-400">นัดหมาย</span>
+                </button>
                 <button type="button" onclick="switchTab('income')" class="min-h-[54px] bg-white hover:bg-sky-50 border border-slate-200 rounded-2xl p-1.5 flex flex-col items-center justify-center gap-1 shadow-2xs transition active:scale-95 cursor-pointer">
                     <span class="text-[10px] font-bold text-sky-700">+ เงินเข้า</span>
                     <span class="text-[9px] text-slate-400">ทั่วไป</span>
@@ -155,10 +179,6 @@
                 <button type="button" onclick="switchTab('freelance')" class="min-h-[54px] bg-white hover:bg-teal-50 border border-slate-200 rounded-2xl p-1.5 flex flex-col items-center justify-center gap-1 shadow-2xs transition active:scale-95 cursor-pointer">
                     <span class="text-[10px] font-bold text-teal-700">+ ฟรีแลนซ์</span>
                     <span class="text-[9px] text-slate-400">รับเงิน</span>
-                </button>
-                <button type="button" onclick="switchTab('parttime')" class="min-h-[54px] bg-white hover:bg-emerald-50 border border-slate-200 rounded-2xl p-1.5 flex flex-col items-center justify-center gap-1 shadow-2xs transition active:scale-95 cursor-pointer">
-                    <span class="text-[10px] font-bold text-emerald-700">+ พาร์ทไทม์</span>
-                    <span class="text-[9px] text-slate-400">ลงเวลา</span>
                 </button>
                 <button type="button" onclick="switchTab('expense')" class="min-h-[54px] bg-white hover:bg-rose-50 border border-slate-200 rounded-2xl p-1.5 flex flex-col items-center justify-center gap-1 shadow-2xs transition active:scale-95 cursor-pointer">
                     <span class="text-[10px] font-bold text-rose-600">- รายจ่าย</span>
@@ -213,7 +233,107 @@
         </main>
 
         <!-- ========================================================= -->
-        <!-- TAB 2: เงินเข้า                                            -->
+        <!-- TAB 2: โน้ตงาน (WORK NOTES + CALENDAR + CLIENT + LOCATION) -->
+        <!-- ========================================================= -->
+        <main id="tab-jobnotes" class="tab-panel hidden space-y-5">
+            <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-2xs border border-slate-100 space-y-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-xl">
+                        <i class="fa-solid fa-clipboard-check mr-1"></i> จดโน้ตงาน & นัดหมาย
+                    </span>
+                    <span class="text-[11px] text-slate-400">รอรับเงินหลังจบงาน</span>
+                </div>
+
+                <div class="space-y-2.5">
+                    <div>
+                        <label class="text-[11px] font-semibold text-slate-500 block mb-1">ชื่องาน / รายละเอียดงาน *</label>
+                        <input type="text" id="jnTitleInput" placeholder="เช่น ถ่ายภาพสินค้า, ออกแบบโลโก้, ออกบูธอีเวนต์" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:border-indigo-500">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="text-[11px] font-semibold text-slate-500 block mb-1">ใครจ้าง (ชื่อลูกค้า/บริษัท) *</label>
+                            <input type="text" id="jnClientInput" placeholder="เช่น คุณบีม / บ.เอ็มเค" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="text-[11px] font-semibold text-slate-500 block mb-1">ค่าจ้าง (บาท) *</label>
+                            <div class="flex items-center bg-indigo-50/60 border border-indigo-200 rounded-2xl px-3 py-2.5">
+                                <span class="text-sm font-bold text-indigo-600 mr-1">฿</span>
+                                <input type="number" id="jnPriceInput" inputmode="decimal" placeholder="0" class="w-full text-right font-extrabold font-mono text-base text-slate-800 bg-transparent focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="text-[11px] font-semibold text-slate-500 block mb-1">วันที่นัดหมาย / ส่งงาน</label>
+                        <input type="date" id="jnDateInput" class="w-full px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-semibold text-slate-500 block mb-1">เวลา (ถ้ามี)</label>
+                        <input type="time" id="jnTimeInput" value="09:00" class="w-full px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-[11px] font-semibold text-slate-500 block mb-1">ตำแหน่ง / สถานที่ทำงาน (หรือลิงก์ออนไลน์)</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-location-dot text-rose-500 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
+                        <input type="text" id="jnLocationInput" placeholder="เช่น สยามพารากอน, ออนไลน์ / Zoom, หรือวางลิงก์แผนที่" class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div>
+                    <input type="text" id="jnNoteInput" placeholder="โน้ตเพิ่มเติม (เช่น มัดจำแล้ว 50%, เบอร์ติดต่อลูกค้า)" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <button type="button" onclick="handleSaveJobNote()" class="w-full min-h-[56px] py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-lg text-base flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>บันทึกโน้ตงาน & เพิ่มลงตาราง</span>
+                </button>
+            </section>
+
+            <!-- Summary Card of All Job Notes -->
+            <section class="bg-gradient-to-br from-indigo-900 to-slate-900 text-white rounded-3xl p-5 shadow-md space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-bold text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-chart-simple text-indigo-300"></i>
+                        <span>สรุปงานทั้งหมดที่จดโน้ตไว้</span>
+                    </h2>
+                    <span id="jnTotalCountBadge" class="text-[11px] bg-white/15 px-2.5 py-0.5 rounded-lg font-semibold">0 งาน</span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-white/10 rounded-2xl p-2.5 border border-white/10">
+                        <span class="text-[10px] text-indigo-200 block">รอทำ / รอรับเงิน</span>
+                        <b id="jnSumPending" class="font-mono text-sm text-amber-300 mt-0.5 block">฿0</b>
+                        <span id="jnCountPending" class="text-[10px] text-slate-300">0 งาน</span>
+                    </div>
+                    <div class="bg-white/10 rounded-2xl p-2.5 border border-white/10">
+                        <span class="text-[10px] text-emerald-200 block">รับเงินเข้าบัญชีแล้ว</span>
+                        <b id="jnSumCompleted" class="font-mono text-sm text-emerald-300 mt-0.5 block">฿0</b>
+                        <span id="jnCountCompleted" class="text-[10px] text-slate-300">0 งาน</span>
+                    </div>
+                    <div class="bg-white/10 rounded-2xl p-2.5 border border-white/10">
+                        <span class="text-[10px] text-slate-200 block">มูลค่างานรวม</span>
+                        <b id="jnSumAll" class="font-mono text-sm text-white mt-0.5 block">฿0</b>
+                        <span class="text-[10px] text-slate-300">ทั้งหมด</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5 bg-black/30 p-1 rounded-xl text-xs font-bold">
+                    <button type="button" id="jnFilterPending" onclick="setJobNoteFilter('PENDING')" class="py-1.5 rounded-lg bg-indigo-500 text-white transition cursor-pointer">รอทำงาน</button>
+                    <button type="button" id="jnFilterCompleted" onclick="setJobNoteFilter('COMPLETED')" class="py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">เสร็จแล้ว</button>
+                    <button type="button" id="jnFilterAll" onclick="setJobNoteFilter('ALL')" class="py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">ทั้งหมด</button>
+                </div>
+            </section>
+
+            <div id="jnLogsList" class="space-y-3"></div>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: เงินเข้า                                            -->
         <!-- ========================================================= -->
         <main id="tab-income" class="tab-panel hidden space-y-5">
             <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-2xs border border-slate-100 space-y-4">
@@ -270,7 +390,7 @@
         </main>
 
         <!-- ========================================================= -->
-        <!-- TAB 3: ฟรีแลนซ์                                           -->
+        <!-- TAB 4: ฟรีแลนซ์                                           -->
         <!-- ========================================================= -->
         <main id="tab-freelance" class="tab-panel hidden space-y-5">
             <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-2xs border border-slate-100 space-y-4">
@@ -320,7 +440,7 @@
         </main>
 
         <!-- ========================================================= -->
-        <!-- TAB 4: พาร์ทไทม์                                          -->
+        <!-- TAB 5: พาร์ทไทม์                                          -->
         <!-- ========================================================= -->
         <main id="tab-parttime" class="tab-panel hidden space-y-5">
             <div class="flex items-center justify-between bg-white p-4 rounded-2xl shadow-2xs border border-slate-100">
@@ -374,7 +494,6 @@
                 </button>
             </section>
 
-            <!-- Summary & End-of-Month Actual Payout Card -->
             <section class="bg-white rounded-3xl p-5 shadow-2xs border border-slate-100 space-y-4">
                 <div class="flex items-center justify-between">
                     <h2 class="font-bold text-slate-700 text-sm">สรุปพาร์ทไทม์สะสมเดือนนี้</h2>
@@ -398,7 +517,6 @@
                     </div>
                 </div>
 
-                <!-- Receive Actual Salary Box -->
                 <div class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-4 space-y-3">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-emerald-900">💰 บันทึกรับเงินพาร์ทไทม์จริงตอนสิ้นเดือน</span>
@@ -421,7 +539,7 @@
         </main>
 
         <!-- ========================================================= -->
-        <!-- TAB 5: รายจ่าย                                            -->
+        <!-- TAB 6: รายจ่าย                                            -->
         <!-- ========================================================= -->
         <main id="tab-expense" class="tab-panel hidden space-y-5">
             <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-2xs border border-slate-100 space-y-4">
@@ -472,7 +590,7 @@
         </main>
 
         <!-- ========================================================= -->
-        <!-- TAB 6: แบ่งเงิน %                                          -->
+        <!-- TAB 7: แบ่งเงิน %                                          -->
         <!-- ========================================================= -->
         <main id="tab-allocation" class="tab-panel hidden space-y-5">
             <section class="bg-gradient-to-br from-slate-800 to-slate-900 text-white rounded-3xl p-5 shadow-md space-y-3">
@@ -546,7 +664,7 @@
         </main>
 
         <!-- ========================================================= -->
-        <!-- TAB 7: ลงทุน (EXNESS XAUUSDm & EURUSDm + AUTO TP/SL CHECK)  -->
+        <!-- TAB 8: ลงทุน (EXNESS XAUUSDm & EURUSDm + CONFIDENCE % + TG) -->
         <!-- ========================================================= -->
         <main id="tab-invest" class="tab-panel hidden space-y-4">
 
@@ -593,7 +711,7 @@
                     <button type="button" id="pairBtnXAU" onclick="selectTradePair('XAUUSD')" class="p-3 rounded-2xl border-2 border-amber-500 bg-amber-50 text-left transition cursor-pointer">
                         <div class="flex items-center justify-between">
                             <span class="font-extrabold text-sm text-slate-900">🥇 XAUUSDm</span>
-                            <span id="pairXauBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700">BUY</span>
+                            <span id="pairXauBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700">BUY 85%</span>
                         </div>
                         <p id="pairXauPriceLabel" class="font-mono font-extrabold text-base text-slate-800 mt-1">3649.60</p>
                     </button>
@@ -601,7 +719,7 @@
                     <button type="button" id="pairBtnEUR" onclick="selectTradePair('EURUSD')" class="p-3 rounded-2xl border-2 border-slate-200 bg-white text-left transition cursor-pointer">
                         <div class="flex items-center justify-between">
                             <span class="font-extrabold text-sm text-slate-900">💶 EURUSDm</span>
-                            <span id="pairEurBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700">SELL</span>
+                            <span id="pairEurBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700">SELL 78%</span>
                         </div>
                         <p id="pairEurPriceLabel" class="font-mono font-extrabold text-base text-slate-800 mt-1">1.07664</p>
                     </button>
@@ -660,20 +778,35 @@
                     </div>
                 </div>
 
-                <!-- Trade Plan Box -->
+                <!-- Trade Plan Box + Confidence % Meter -->
                 <div id="tradePlanCard" class="rounded-2xl border-2 border-emerald-500 bg-emerald-50/50 p-4 space-y-3">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <span id="planSideBadge" class="px-3 py-1 rounded-xl bg-emerald-600 text-white font-extrabold text-sm">BUY</span>
                             <div>
                                 <p id="planLotText" class="font-bold text-xs text-slate-800">Lot: 0.01</p>
-                                <p id="planReasonText" class="text-[10px] text-slate-500">EMA5 ตัดขึ้น + MACD/CCI ยืนยัน</p>
+                                <p id="planReasonText" class="text-[10px] text-slate-500">EMA5 > EMA21 • โมเมนตัมขาขึ้น</p>
                             </div>
                         </div>
                         <div class="flex gap-1">
                             <button type="button" onclick="forceTradeDirection('BUY')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-[11px] cursor-pointer">BUY</button>
                             <button type="button" onclick="forceTradeDirection('SELL')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-bold text-[11px] cursor-pointer">SELL</button>
                         </div>
+                    </div>
+
+                    <!-- Confidence % Meter -->
+                    <div class="bg-white rounded-xl p-2.5 border border-slate-200/80 space-y-1.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-700 flex items-center gap-1">
+                                <i class="fa-solid fa-gauge-high text-amber-500"></i>
+                                <span>ความมั่นใจสัญญาณ (Confluence)</span>
+                            </span>
+                            <span id="planConfidenceBadge" class="font-mono font-extrabold text-sm text-emerald-600">85% (มั่นใจสูง)</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="planConfidenceBar" style="width: 85%" class="h-full bg-emerald-500 transition-all duration-300"></div>
+                        </div>
+                        <p id="planConfidenceFactors" class="text-[10px] text-slate-500">✓ EMA5/21 ✓ EMA55 ✓ เทรนด์ EMA200 ✓ MACD ✓ CCI</p>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2 text-xs font-mono">
@@ -700,7 +833,7 @@
 
                     <button type="button" onclick="openAndTrackTradePlan()" class="w-full py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-black text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-play text-amber-400"></i>
-                        <span>เปิดแผนเทรดนี้ (ระบบเช็กชน TP/SL & ส่ง Telegram อัตโนมัติ)</span>
+                        <span>เปิดแผนเทรดนี้ (เช็กชน TP/SL & ส่ง Telegram อัตโนมัติ)</span>
                     </button>
                 </div>
             </section>
@@ -733,7 +866,7 @@
                 <div id="tradeHistoryList" class="space-y-2.5"></div>
             </section>
 
-            <!-- 4. Easy Telegram Alert Setup -->
+            <!-- 4. Easy Telegram Alert Setup + Auto Signal Scanner -->
             <section class="bg-white rounded-3xl p-5 shadow-2xs border border-slate-100 space-y-3">
                 <div class="flex items-center justify-between">
                     <span class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
@@ -742,8 +875,24 @@
                     </span>
                     <label class="inline-flex items-center gap-1.5 cursor-pointer">
                         <input type="checkbox" id="tgAutoToggle" onchange="saveTelegramConfig()" class="w-4 h-4 accent-sky-600">
-                        <span class="text-xs font-bold text-sky-700">ส่งอัตโนมัติ</span>
+                        <span class="text-xs font-bold text-sky-700">เปิดส่งอัตโนมัติ</span>
                     </label>
+                </div>
+
+                <!-- Auto Signal Scan Threshold -->
+                <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="tgAutoScanSignalToggle" onchange="saveTelegramConfig()" class="w-4 h-4 accent-sky-600">
+                        <div>
+                            <span class="text-xs font-bold text-sky-950 block">บอทสแกนส่งซิกแนลเองทันที</span>
+                            <span class="text-[10px] text-sky-700">ยิงเข้า Telegram อัตโนมัติเมื่อความมั่นใจถึงเกณฑ์</span>
+                        </div>
+                    </label>
+                    <select id="tgMinConfidenceSelect" onchange="saveTelegramConfig()" class="px-2.5 py-1.5 rounded-xl bg-white border border-sky-300 text-xs font-mono font-bold text-sky-800 focus:outline-none">
+                        <option value="75">≥ 75%</option>
+                        <option value="80" selected>≥ 80%</option>
+                        <option value="90">≥ 90%</option>
+                    </select>
                 </div>
 
                 <div class="grid grid-cols-1 gap-2">
@@ -761,37 +910,41 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- FIXED 7-TAB BOTTOM NAVIGATION BAR                         -->
+    <!-- FIXED 8-TAB BOTTOM NAVIGATION BAR                         -->
     <!-- ========================================================= -->
     <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 z-40 pb-safe shadow-[0_-4px_20px_rgba(15,23,42,0.05)]">
-        <div class="max-w-md mx-auto grid grid-cols-7 px-1 pt-1.5 pb-1 gap-0.5">
-            <button type="button" data-tab="home" onclick="switchTab('home')" class="nav-tab-btn min-h-[52px] flex flex-col items-center justify-center gap-1 rounded-2xl bg-emerald-50 text-emerald-600 font-bold transition cursor-pointer">
-                <i class="fa-solid fa-house text-sm"></i>
-                <span class="text-[9px] leading-none">หน้าหลัก</span>
+        <div class="max-w-md mx-auto grid grid-cols-8 px-1 pt-1.5 pb-1 gap-0.5">
+            <button type="button" data-tab="home" onclick="switchTab('home')" class="nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl bg-emerald-50 text-emerald-600 font-bold transition cursor-pointer">
+                <i class="fa-solid fa-house text-xs"></i>
+                <span class="text-[8.5px] leading-none">หน้าหลัก</span>
             </button>
-            <button type="button" data-tab="income" onclick="switchTab('income')" class="nav-tab-btn min-h-[52px] flex flex-col items-center justify-center gap-1 rounded-2xl text-slate-400 font-medium transition cursor-pointer">
-                <i class="fa-solid fa-arrow-trend-up text-sm"></i>
-                <span class="text-[9px] leading-none">เงินเข้า</span>
+            <button type="button" data-tab="jobnotes" onclick="switchTab('jobnotes')" class="nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
+                <i class="fa-solid fa-clipboard-list text-xs"></i>
+                <span class="text-[8.5px] leading-none">โน้ตงาน</span>
             </button>
-            <button type="button" data-tab="freelance" onclick="switchTab('freelance')" class="nav-tab-btn min-h-[52px] flex flex-col items-center justify-center gap-1 rounded-2xl text-slate-400 font-medium transition cursor-pointer">
-                <i class="fa-solid fa-sack-dollar text-sm"></i>
-                <span class="text-[9px] leading-none">ฟรีแลนซ์</span>
+            <button type="button" data-tab="income" onclick="switchTab('income')" class="nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
+                <i class="fa-solid fa-arrow-trend-up text-xs"></i>
+                <span class="text-[8.5px] leading-none">เงินเข้า</span>
             </button>
-            <button type="button" data-tab="parttime" onclick="switchTab('parttime')" class="nav-tab-btn min-h-[52px] flex flex-col items-center justify-center gap-1 rounded-2xl text-slate-400 font-medium transition cursor-pointer">
-                <i class="fa-solid fa-clock text-sm"></i>
-                <span class="text-[9px] leading-none">พาร์ทไทม์</span>
+            <button type="button" data-tab="freelance" onclick="switchTab('freelance')" class="nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
+                <i class="fa-solid fa-sack-dollar text-xs"></i>
+                <span class="text-[8.5px] leading-none">ฟรีแลนซ์</span>
             </button>
-            <button type="button" data-tab="expense" onclick="switchTab('expense')" class="nav-tab-btn min-h-[52px] flex flex-col items-center justify-center gap-1 rounded-2xl text-slate-400 font-medium transition cursor-pointer">
-                <i class="fa-solid fa-receipt text-sm"></i>
-                <span class="text-[9px] leading-none">รายจ่าย</span>
+            <button type="button" data-tab="parttime" onclick="switchTab('parttime')" class="nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
+                <i class="fa-solid fa-clock text-xs"></i>
+                <span class="text-[8.5px] leading-none">พาร์ทไทม์</span>
             </button>
-            <button type="button" data-tab="allocation" onclick="switchTab('allocation')" class="nav-tab-btn min-h-[52px] flex flex-col items-center justify-center gap-1 rounded-2xl text-slate-400 font-medium transition cursor-pointer">
-                <i class="fa-solid fa-chart-pie text-sm"></i>
-                <span class="text-[9px] leading-none">แบ่งเงิน</span>
+            <button type="button" data-tab="expense" onclick="switchTab('expense')" class="nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
+                <i class="fa-solid fa-receipt text-xs"></i>
+                <span class="text-[8.5px] leading-none">รายจ่าย</span>
             </button>
-            <button type="button" data-tab="invest" onclick="switchTab('invest')" class="nav-tab-btn min-h-[52px] flex flex-col items-center justify-center gap-1 rounded-2xl text-slate-400 font-medium transition cursor-pointer">
-                <i class="fa-solid fa-chart-line text-sm"></i>
-                <span class="text-[9px] leading-none">ลงทุน</span>
+            <button type="button" data-tab="allocation" onclick="switchTab('allocation')" class="nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
+                <i class="fa-solid fa-chart-pie text-xs"></i>
+                <span class="text-[8.5px] leading-none">แบ่งเงิน</span>
+            </button>
+            <button type="button" data-tab="invest" onclick="switchTab('invest')" class="nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
+                <i class="fa-solid fa-chart-line text-xs"></i>
+                <span class="text-[8.5px] leading-none">ลงทุน</span>
             </button>
         </div>
     </nav>
@@ -831,8 +984,9 @@
             GENERAL_INCOME_LOGS: 'thai_finance_general_income_v1',
             EXPENSE_LOGS: 'thai_finance_expenses_v1',
             ALLOCATION_CFG: 'thai_finance_allocation_v1',
-            EXNESS_CFG: 'exness_trader_cfg_v2',
-            TRADE_PLANS: 'exness_auto_trade_plans_v2'
+            EXNESS_CFG: 'exness_trader_cfg_v3',
+            TRADE_PLANS: 'exness_auto_trade_plans_v2',
+            JOB_NOTES: 'thai_finance_job_notes_v1'
         };
 
         let activeTab = 'home';
@@ -851,13 +1005,18 @@
         let allocationConfig = { fixedFood: 6000, savingsPct: 40, emergencyPct: 30, investPct: 30 };
         let customAllocationBase = null;
 
+        let jobNotes = [];
+        let jobNoteFilter = 'PENDING';
+
         // Exness Trading State (ONLY XAUUSDm & EURUSDm)
         let exnessCfg = {
             accountType: 'USD',
             balance: 200,
             botToken: '',
             chatId: '',
-            autoSend: false,
+            autoSend: true,
+            autoScanSignal: false,
+            minConfidence: 80,
             xauOffset: 0,
             eurOffset: 0
         };
@@ -871,14 +1030,15 @@
         let tradePlansHistory = [];
         let liveTickerTimer = null;
         let chartCache = null;
+        let lastAutoSignalSentAt = { XAUUSD: 0, EURUSD: 0 };
 
-        const THAI_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
         const THAI_SHORT_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
         const THAI_DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
         const INCOME_EMOJIS = { 'เงินเดือน/โอนเข้า': '💵', 'โบนัส/รางวัล': '🎁', 'ทางบ้าน/ผู้ใหญ่ให้': '👨‍👩‍👧', 'คืนเงิน/อื่นๆ': '🔄' };
         const EXPENSE_EMOJIS = { 'ค่ากิน': '🍜', 'เดินทาง': '🚗', 'บิล/ค่าห้อง': '🏠', 'ช้อปปิ้ง': '🛍️', 'อื่นๆ': '📦' };
         const TAB_TITLES = {
             home: 'ภาพรวมบัญชี (หน้าหลัก)',
+            jobnotes: 'โน้ตงาน & ตารางนัดหมาย',
             income: 'จดบันทึกเงินเข้า',
             freelance: 'จดเงินเข้าฟรีแลนซ์',
             parttime: 'บันทึกงานพาร์ทไทม์',
@@ -893,6 +1053,8 @@
         function initApp() {
             activeMonthKey = getTodayYYYYMMDD().slice(0, 7);
             loadAllFromStorage();
+
+            document.getElementById('jnDateInput').value = getTodayYYYYMMDD();
 
             document.getElementById('incDateInput').value = getTodayYYYYMMDD();
             updateGeneralIncomeDateLabel();
@@ -942,11 +1104,14 @@
                 const al = localStorage.getItem(STORAGE_KEYS.ALLOCATION_CFG);
                 if (al) allocationConfig = { ...allocationConfig, ...JSON.parse(al) };
 
-                const exCfg = localStorage.getItem(STORAGE_KEYS.EXNESS_CFG);
+                const exCfg = localStorage.getItem(STORAGE_KEYS.EXNESS_CFG) || localStorage.getItem('exness_trader_cfg_v2');
                 if (exCfg) exnessCfg = { ...exnessCfg, ...JSON.parse(exCfg) };
 
                 const tp = localStorage.getItem(STORAGE_KEYS.TRADE_PLANS);
                 if (tp) tradePlansHistory = JSON.parse(tp);
+
+                const jn = localStorage.getItem(STORAGE_KEYS.JOB_NOTES);
+                if (jn) jobNotes = JSON.parse(jn);
             } catch (e) {
                 console.error(e);
             }
@@ -974,8 +1139,8 @@
             document.querySelectorAll('.nav-tab-btn').forEach(btn => {
                 const isTarget = btn.getAttribute('data-tab') === tabName;
                 btn.className = isTarget
-                    ? 'nav-tab-btn min-h-[52px] flex flex-col items-center justify-center gap-1 rounded-2xl bg-emerald-50 text-emerald-600 font-bold transition cursor-pointer'
-                    : 'nav-tab-btn min-h-[52px] flex flex-col items-center justify-center gap-1 rounded-2xl text-slate-400 font-medium transition cursor-pointer';
+                    ? 'nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl bg-emerald-50 text-emerald-600 font-bold transition cursor-pointer'
+                    : 'nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer';
             });
 
             refreshAllViews();
@@ -1002,6 +1167,7 @@
 
         function refreshAllViews() {
             renderDashboardTab();
+            renderJobNotesTab();
             renderGeneralIncomeTab();
             renderFreelanceTab();
             renderPartTimeTab();
@@ -1015,6 +1181,7 @@
         }
 
         function formatThaiShortDate(dateStr) {
+            if (!dateStr) return '-';
             const [y, m, d] = dateStr.split('-').map(Number);
             const dt = new Date(y, m - 1, d);
             return 'วัน' + THAI_DAYS[dt.getDay()] + 'ที่ ' + d + ' ' + THAI_SHORT_MONTHS[m - 1] + ' ' + (y + 543);
@@ -1050,6 +1217,23 @@
             const incFiltered = generalIncomeLogs.filter(filterFn);
             const flFiltered = freelanceLogs.filter(filterFn);
             const exFiltered = expenseLogs.filter(filterFn);
+
+            const pendingJobs = jobNotes.filter(j => j.status === 'PENDING');
+            const pendingJobsSum = pendingJobs.reduce((a, j) => a + (Number(j.price) || 0), 0);
+            document.getElementById('dashJobNotesAmount').textContent = '฿' + formatMoney(pendingJobsSum);
+            document.getElementById('dashJobNotesSub').textContent = pendingJobs.length + ' งานที่รอทำ/รอรับเงิน • ยังไม่เข้าบัญชี';
+
+            const previewEl = document.getElementById('dashPendingJobsPreview');
+            if (pendingJobs.length > 0) {
+                previewEl.innerHTML = pendingJobs.slice(0, 2).map(j =>
+                    '<div class="bg-white/80 rounded-xl px-3 py-1.5 flex items-center justify-between text-[11px] border border-indigo-100">' +
+                    '<div class="truncate pr-2"><b class="text-indigo-950">' + escapeHtml(j.title) + '</b> <span class="text-slate-500">(' + escapeHtml(j.client) + ')</span></div>' +
+                    '<span class="font-mono font-bold text-indigo-700 shrink-0">฿' + formatMoney(j.price) + '</span>' +
+                    '</div>'
+                ).join('');
+            } else {
+                previewEl.innerHTML = '';
+            }
 
             let ptReceivedSum = 0;
             if (dashboardScope === 'all') {
@@ -1124,7 +1308,182 @@
         }
 
         // ==========================================
-        // 5. TAB 2 & 3: INCOME & FREELANCE
+        // 5. TAB 2: JOB NOTES
+        // ==========================================
+        function handleSaveJobNote() {
+            const title = document.getElementById('jnTitleInput').value.trim();
+            const client = document.getElementById('jnClientInput').value.trim();
+            const price = parseFloat(document.getElementById('jnPriceInput').value) || 0;
+            const dateStr = document.getElementById('jnDateInput').value || getTodayYYYYMMDD();
+            const timeStr = document.getElementById('jnTimeInput').value || '09:00';
+            const location = document.getElementById('jnLocationInput').value.trim();
+            const note = document.getElementById('jnNoteInput').value.trim();
+
+            if (!title) { showToast('กรุณากรอกชื่องาน', true); return; }
+            if (!client) { showToast('กรุณากรอกชื่อผู้จ้าง / ลูกค้า', true); return; }
+            if (price <= 0) { showToast('กรุณากรอกค่าจ้าง', true); return; }
+
+            const newJob = {
+                id: 'jn_' + Date.now(),
+                title,
+                client,
+                price,
+                dateStr,
+                timeStr,
+                location,
+                note,
+                status: 'PENDING',
+                createdAt: Date.now()
+            };
+
+            jobNotes.unshift(newJob);
+            saveData(STORAGE_KEYS.JOB_NOTES, jobNotes);
+
+            document.getElementById('jnTitleInput').value = '';
+            document.getElementById('jnClientInput').value = '';
+            document.getElementById('jnPriceInput').value = '';
+            document.getElementById('jnLocationInput').value = '';
+            document.getElementById('jnNoteInput').value = '';
+
+            jobNoteFilter = 'PENDING';
+            refreshAllViews();
+            showToast('บันทึกโน้ตงาน "' + title + '" แล้ว (รอรับเงิน ฿' + formatMoney(price) + ')');
+        }
+
+        function setJobNoteFilter(filter) {
+            jobNoteFilter = filter;
+            renderJobNotesTab();
+        }
+
+        function buildGoogleCalendarUrl(job) {
+            const cleanDate = job.dateStr.replace(/-/g, '');
+            const [hh, mm] = (job.timeStr || '09:00').split(':').map(Number);
+            const startClock = String(hh).padStart(2, '0') + String(mm).padStart(2, '0') + '00';
+            const endHour = Math.min(23, hh + 2);
+            const endClock = String(endHour).padStart(2, '0') + String(mm).padStart(2, '0') + '00';
+            const datesParam = cleanDate + 'T' + startClock + '/' + cleanDate + 'T' + endClock;
+
+            const text = encodeURIComponent(job.title + ' (ผู้จ้าง: ' + job.client + ')');
+            const details = encodeURIComponent('ผู้จ้าง: ' + job.client + '\nค่าจ้าง: ฿' + formatMoney(job.price) + (job.note ? '\nโน้ต: ' + job.note : ''));
+            const location = encodeURIComponent(job.location || '');
+
+            return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + text + '&dates=' + datesParam + '&details=' + details + '&location=' + location;
+        }
+
+        function buildGoogleMapsUrl(location) {
+            if (!location) return '#';
+            if (location.startsWith('http://') || location.startsWith('https://')) return location;
+            return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(location);
+        }
+
+        function completeJobNoteAndReceiveMoney(jobId) {
+            const job = jobNotes.find(j => j.id === jobId);
+            if (!job || job.status === 'COMPLETED') return;
+
+            const todayStr = getTodayYYYYMMDD();
+            job.status = 'COMPLETED';
+            job.completedDate = todayStr;
+            saveData(STORAGE_KEYS.JOB_NOTES, jobNotes);
+
+            freelanceLogs.unshift({
+                id: 'fl_from_' + job.id,
+                dateStr: todayStr,
+                amount: job.price,
+                note: job.title + ' (ผู้จ้าง: ' + job.client + ')',
+                createdAt: Date.now()
+            });
+            saveData(STORAGE_KEYS.FREELANCE_LOGS, freelanceLogs);
+            activeMonthKey = todayStr.slice(0, 7);
+
+            updateGlobalMonthLabel();
+            refreshAllViews();
+            showToast('รับเงินค่าจ้าง +฿' + formatMoney(job.price) + ' เข้าบัญชีหลักแล้ว!');
+        }
+
+        function renderJobNotesTab() {
+            const pending = jobNotes.filter(j => j.status === 'PENDING');
+            const completed = jobNotes.filter(j => j.status === 'COMPLETED');
+
+            const sumPending = pending.reduce((a, j) => a + (Number(j.price) || 0), 0);
+            const sumCompleted = completed.reduce((a, j) => a + (Number(j.price) || 0), 0);
+            const sumAll = sumPending + sumCompleted;
+
+            document.getElementById('jnTotalCountBadge').textContent = jobNotes.length + ' งาน';
+            document.getElementById('jnSumPending').textContent = '฿' + formatMoney(sumPending);
+            document.getElementById('jnCountPending').textContent = pending.length + ' งาน';
+            document.getElementById('jnSumCompleted').textContent = '฿' + formatMoney(sumCompleted);
+            document.getElementById('jnCountCompleted').textContent = completed.length + ' งาน';
+            document.getElementById('jnSumAll').textContent = '฿' + formatMoney(sumAll);
+
+            ['PENDING', 'COMPLETED', 'ALL'].forEach(f => {
+                const btn = document.getElementById(f === 'PENDING' ? 'jnFilterPending' : f === 'COMPLETED' ? 'jnFilterCompleted' : 'jnFilterAll');
+                btn.className = jobNoteFilter === f
+                    ? 'py-1.5 rounded-lg bg-indigo-500 text-white transition cursor-pointer'
+                    : 'py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer';
+            });
+
+            let list = jobNotes;
+            if (jobNoteFilter === 'PENDING') list = pending;
+            if (jobNoteFilter === 'COMPLETED') list = completed;
+
+            list = [...list].sort((a, b) => a.dateStr.localeCompare(b.dateStr));
+
+            const listEl = document.getElementById('jnLogsList');
+            if (list.length === 0) {
+                listEl.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center border border-slate-100 text-slate-400 text-xs">ไม่มีรายการโน้ตงานในหมวดนี้</div>';
+                return;
+            }
+
+            const today = getTodayYYYYMMDD();
+            listEl.innerHTML = list.map(job => {
+                const isDone = job.status === 'COMPLETED';
+                const isToday = job.dateStr === today && !isDone;
+                const calUrl = buildGoogleCalendarUrl(job);
+                const mapUrl = buildGoogleMapsUrl(job.location);
+
+                return '<div class="bg-white rounded-3xl p-4 shadow-2xs border ' + (isToday ? 'border-amber-400 ring-2 ring-amber-100' : 'border-slate-100') + ' space-y-3">' +
+                    '<div class="flex items-start justify-between gap-2">' +
+                    '<div class="min-w-0">' +
+                    '<div class="flex items-center gap-1.5 flex-wrap">' +
+                    (isDone
+                        ? '<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-[10px]">✅ รับเงินเข้าบัญชีแล้ว</span>'
+                        : '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-[10px]">⏳ รอทำงาน / รอรับเงิน</span>') +
+                    (isToday ? '<span class="px-2 py-0.5 rounded-md bg-rose-500 text-white font-bold text-[10px]">วันนี้!</span>' : '') +
+                    '</div>' +
+                    '<h3 class="font-extrabold text-slate-800 text-base mt-1">' + escapeHtml(job.title) + '</h3>' +
+                    '<p class="text-xs text-indigo-700 font-semibold"><i class="fa-solid fa-user-tie mr-1"></i>ผู้จ้าง: ' + escapeHtml(job.client) + '</p>' +
+                    '</div>' +
+                    '<div class="text-right shrink-0">' +
+                    '<span class="font-extrabold font-mono text-lg ' + (isDone ? 'text-emerald-600' : 'text-indigo-700') + '">฿' + formatMoney(job.price) + '</span>' +
+                    '<button onclick="promptDeleteItem(\'jobnote\', \'' + job.id + '\')" class="block ml-auto mt-1 text-slate-300 hover:text-rose-500 text-xs cursor-pointer"><i class="fa-solid fa-trash-can"></i> ลบ</button>' +
+                    '</div></div>' +
+
+                    '<div class="bg-slate-50 rounded-2xl p-3 space-y-1.5 text-xs text-slate-600">' +
+                    '<div class="flex items-center justify-between">' +
+                    '<span><i class="fa-regular fa-calendar text-indigo-500 mr-1.5"></i>' + formatThaiShortDate(job.dateStr) + ' • ' + (job.timeStr || '09:00') + ' น.</span>' +
+                    '<a href="' + calUrl + '" target="_blank" rel="noopener" class="text-[11px] font-bold text-indigo-600 hover:underline"><i class="fa-solid fa-calendar-plus mr-1"></i>ลงปฏิทิน</a>' +
+                    '</div>' +
+                    (job.location
+                        ? '<div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/60">' +
+                          '<span class="truncate"><i class="fa-solid fa-location-dot text-rose-500 mr-1.5"></i>' + escapeHtml(job.location) + '</span>' +
+                          '<a href="' + mapUrl + '" target="_blank" rel="noopener" class="text-[11px] font-bold text-rose-600 hover:underline shrink-0"><i class="fa-solid fa-map-location-dot mr-1"></i>เปิดแผนที่</a>' +
+                          '</div>'
+                        : '') +
+                    (job.note ? '<p class="text-[11px] text-slate-500 pt-1 border-t border-slate-200/60">📝 ' + escapeHtml(job.note) + '</p>' : '') +
+                    '</div>' +
+
+                    (!isDone
+                        ? '<button type="button" onclick="completeJobNoteAndReceiveMoney(\'' + job.id + '\')" class="w-full py-2.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow-xs flex items-center justify-center gap-1.5 cursor-pointer">' +
+                          '<i class="fa-solid fa-circle-check"></i>' +
+                          '<span>ทำงานเสร็จ & รับเงิน ฿' + formatMoney(job.price) + ' เข้าบัญชีหลัก</span>' +
+                          '</button>'
+                        : '') +
+                    '</div>';
+            }).join('');
+        }
+
+        // ==========================================
+        // 6. TAB 3 & 4: INCOME & FREELANCE
         // ==========================================
         function updateGeneralIncomeDateLabel() {
             const val = document.getElementById('incDateInput').value || getTodayYYYYMMDD();
@@ -1216,7 +1575,7 @@
         }
 
         // ==========================================
-        // 6. TAB 4: PART-TIME
+        // 7. TAB 5: PART-TIME
         // ==========================================
         function setupRateInput() {
             const inp = document.getElementById('hourlyRateInput');
@@ -1324,7 +1683,7 @@
         }
 
         // ==========================================
-        // 7. TAB 5 & 6: EXPENSE & ALLOCATION
+        // 8. TAB 6 & 7: EXPENSE & ALLOCATION
         // ==========================================
         function updateExpenseDateLabel() {
             const val = document.getElementById('exDateInput').value || getTodayYYYYMMDD();
@@ -1434,17 +1793,19 @@
         }
 
         // ==========================================
-        // 8. TAB 7: EXNESS XAUUSDm & EURUSDm + LIVE CHART & AUTO TP/SL
+        // 9. TAB 8: EXNESS XAUUSDm & EURUSDm + CONFIDENCE % + TELEGRAM AUTO
         // ==========================================
         function initInvestTab() {
             document.getElementById('exBalanceInput').value = exnessCfg.balance;
             document.getElementById('tgBotTokenInput').value = exnessCfg.botToken || '';
             document.getElementById('tgChatIdInput').value = exnessCfg.chatId || '';
             document.getElementById('tgAutoToggle').checked = !!exnessCfg.autoSend;
+            document.getElementById('tgAutoScanSignalToggle').checked = !!exnessCfg.autoScanSignal;
+            document.getElementById('tgMinConfidenceSelect').value = String(exnessCfg.minConfidence || 80);
 
             setExnessAccountType(exnessCfg.accountType || 'USD', true);
             seedInitialCandles();
-            analyzePairAndBuildPlan();
+            updateMarketUIAndCheckPlans();
             fetchLiveMarketPrices();
 
             if (liveTickerTimer) clearInterval(liveTickerTimer);
@@ -1493,7 +1854,6 @@
                 : '$' + realUsd.toFixed(2) + ' USD';
         }
 
-        // Seed 230 candles so EMA 5, 21, 55, and 200 always compute cleanly without NaN
         function seedInitialCandles() {
             ['XAUUSD', 'EURUSD'].forEach(sym => {
                 const targetPrice = marketData[sym].price;
@@ -1520,7 +1880,6 @@
         let tickCounter = 0;
         function simulateLiveMarketTick() {
             tickCounter++;
-            // Every 15 seconds (5 ticks * 3s), try fetching external spot feed
             if (tickCounter % 5 === 0) {
                 fetchLiveMarketPrices();
                 return;
@@ -1580,10 +1939,128 @@
             updateMarketUIAndCheckPlans();
         }
 
+        function calcEMAArray(vals, period) {
+            if (!vals || vals.length === 0) return [];
+            const k = 2 / (period + 1);
+            let out = [vals[0]];
+            for (let i = 1; i < vals.length; i++) {
+                out.push(vals[i] * k + out[i - 1] * (1 - k));
+            }
+            return out;
+        }
+
+        // Compute confluence confidence % (55% - 95%) for any pair
+        function computePairSignal(sym, overrideDir = null) {
+            const info = marketData[sym];
+            const digits = info.digits;
+            const closes = info.candles.map(c => c.close);
+            const n = closes.length - 1;
+            const price = info.price;
+
+            const e5 = calcEMAArray(closes, 5);
+            const e21 = calcEMAArray(closes, 21);
+            const e55 = calcEMAArray(closes, 55);
+            const e200 = calcEMAArray(closes, 200);
+
+            const cci = ((price - e21[n]) / (sym === 'XAUUSD' ? 3.5 : 0.0008)) * 45;
+            const macdVal = e5[n] - e21[n];
+
+            const isBuy = overrideDir ? (overrideDir === 'BUY') : (e5[n] >= e21[n]);
+
+            // Weighted Confluence Scoring (Total 100%)
+            let score = 45; // Base structure
+            let factors = [];
+
+            const condEmaCross = isBuy ? (e5[n] > e21[n]) : (e5[n] < e21[n]);
+            if (condEmaCross) { score += 15; factors.push('✓ EMA5/21'); } else { factors.push('✗ EMA5/21'); }
+
+            const condEma55 = isBuy ? (price > e55[n]) : (price < e55[n]);
+            if (condEma55) { score += 10; factors.push('✓ EMA55'); } else { factors.push('✗ EMA55'); }
+
+            const condEma200 = isBuy ? (price > e200[n]) : (price < e200[n]);
+            if (condEma200) { score += 12; factors.push('✓ เทรนด์ EMA200'); } else { factors.push('✗ เทรนด์ EMA200'); }
+
+            const condMacd = isBuy ? (macdVal > 0) : (macdVal < 0);
+            if (condMacd) { score += 8; factors.push('✓ MACD'); } else { factors.push('✗ MACD'); }
+
+            const condCci = isBuy ? (cci > 20 && cci < 220) : (cci < -20 && cci > -220);
+            if (condCci) { score += 6; factors.push('✓ CCI'); } else { factors.push('✗ CCI'); }
+
+            const confidence = Math.min(96, Math.max(52, Math.round(score)));
+
+            const slDist = sym === 'XAUUSD' ? 5.0 : 0.00120;
+            const tp1Dist = slDist * 1.5;
+            const tp2Dist = slDist * 3.0;
+
+            const entry = price;
+            const sl = isBuy ? entry - slDist : entry + slDist;
+            const tp1 = isBuy ? entry + tp1Dist : entry - tp1Dist;
+            const tp2 = isBuy ? entry + tp2Dist : entry - tp2Dist;
+
+            const realUsd = Math.max(1, getRealUsdCapital());
+            const riskUsd = realUsd * 0.02;
+            let rawLot = 0.01;
+            if (exnessCfg.accountType === 'CENT') {
+                const lossPer1CentLot = sym === 'XAUUSD' ? slDist * 1 : slDist * 1000;
+                rawLot = Math.max(0.01, Math.min(50, Math.round((riskUsd / lossPer1CentLot) * 100) / 100));
+            } else {
+                const lossPer1StdLot = sym === 'XAUUSD' ? slDist * 100 : slDist * 100000;
+                rawLot = Math.max(0.01, Math.min(10, Math.round((riskUsd / lossPer1StdLot) * 100) / 100));
+            }
+
+            const unitMult = sym === 'XAUUSD' ? rawLot * 100 : rawLot * 100000;
+            return {
+                pair: sym + 'm',
+                rawPair: sym,
+                side: isBuy ? 'BUY' : 'SELL',
+                confidence,
+                factorsText: factors.join(' '),
+                lot: rawLot,
+                accountType: exnessCfg.accountType,
+                entry: Number(entry.toFixed(digits)),
+                sl: Number(sl.toFixed(digits)),
+                tp1: Number(tp1.toFixed(digits)),
+                tp2: Number(tp2.toFixed(digits)),
+                slMoney: Number((slDist * unitMult).toFixed(2)),
+                tp1Money: Number((tp1Dist * unitMult).toFixed(2)),
+                tp2Money: Number((tp2Dist * unitMult).toFixed(2)),
+                digits,
+                e5, e21, e55, e200, cci, macdVal
+            };
+        }
+
         function updateMarketUIAndCheckPlans() {
             autoEvaluateOpenTradePlans();
+
+            const xauSig = computePairSignal('XAUUSD');
+            const eurSig = computePairSignal('EURUSD');
+
             document.getElementById('pairXauPriceLabel').textContent = marketData.XAUUSD.price.toFixed(2);
+            const xBadge = document.getElementById('pairXauBadge');
+            xBadge.textContent = xauSig.side + ' ' + xauSig.confidence + '%';
+            xBadge.className = xauSig.side === 'BUY'
+                ? 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700'
+                : 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700';
+
             document.getElementById('pairEurPriceLabel').textContent = marketData.EURUSD.price.toFixed(5);
+            const eBadge = document.getElementById('pairEurBadge');
+            eBadge.textContent = eurSig.side + ' ' + eurSig.confidence + '%';
+            eBadge.className = eurSig.side === 'BUY'
+                ? 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700'
+                : 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700';
+
+            // Auto Scanner: send signal to Telegram if confidence >= minConfidence (cooldown 15 mins per pair)
+            if (exnessCfg.autoScanSignal && exnessCfg.botToken && exnessCfg.chatId) {
+                const minConf = Number(exnessCfg.minConfidence) || 80;
+                const now = Date.now();
+                [xauSig, eurSig].forEach(sig => {
+                    if (sig.confidence >= minConf && (now - (lastAutoSignalSentAt[sig.rawPair] || 0) > 15 * 60 * 1000)) {
+                        lastAutoSignalSentAt[sig.rawPair] = now;
+                        sendPlanToTelegram(sig, 'SIGNAL');
+                    }
+                });
+            }
+
             analyzePairAndBuildPlan();
         }
 
@@ -1602,7 +2079,6 @@
             saveData(STORAGE_KEYS.EXNESS_CFG, exnessCfg);
             document.getElementById('exnessSyncPriceInput').value = '';
 
-            // Shift candle history smoothly to match Exness MT5 price
             marketData[activePair].candles.forEach(c => {
                 c.open += diff;
                 c.high += diff;
@@ -1631,94 +2107,36 @@
             analyzePairAndBuildPlan();
         }
 
-        function calcEMAArray(vals, period) {
-            if (!vals || vals.length === 0) return [];
-            const k = 2 / (period + 1);
-            let out = [vals[0]];
-            for (let i = 1; i < vals.length; i++) {
-                out.push(vals[i] * k + out[i - 1] * (1 - k));
-            }
-            return out;
-        }
-
         function analyzePairAndBuildPlan() {
             const info = marketData[activePair];
             if (!info || !info.candles || info.candles.length === 0) return;
 
-            const digits = info.digits;
-            const closes = info.candles.map(c => c.close);
-            const n = closes.length - 1;
-            const price = info.price;
+            const sig = computePairSignal(activePair, forcedDirection);
+            const digits = sig.digits;
+            const n = sig.e5.length - 1;
 
-            const e5 = calcEMAArray(closes, 5);
-            const e21 = calcEMAArray(closes, 21);
-            const e55 = calcEMAArray(closes, 55);
-            const e200 = calcEMAArray(closes, 200);
+            document.getElementById('chartPairTitle').textContent = sig.pair;
+            document.getElementById('chartLivePrice').textContent = sig.entry.toFixed(digits);
+            document.getElementById('indEma5').textContent = sig.e5[n].toFixed(digits);
+            document.getElementById('indEma21').textContent = sig.e21[n].toFixed(digits);
+            document.getElementById('indEma55').textContent = sig.e55[n].toFixed(digits);
+            document.getElementById('indEma200').textContent = sig.e200[n].toFixed(digits);
+            document.getElementById('indCciVal').textContent = (sig.cci >= 0 ? '+' : '') + sig.cci.toFixed(1);
+            document.getElementById('indMacdVal').textContent = sig.macdVal >= 0 ? 'Bullish (+)' : 'Bearish (-)';
 
-            const cci = ((price - e21[n]) / (activePair === 'XAUUSD' ? 3.5 : 0.0008)) * 45;
-            const macdVal = e5[n] - e21[n];
+            document.getElementById('exAutoLotBadge').textContent = 'Lot: ' + sig.lot.toFixed(2) + (exnessCfg.accountType === 'CENT' ? ' Cent Lot' : ' Std Lot');
 
-            document.getElementById('chartPairTitle').textContent = activePair + 'm';
-            document.getElementById('chartLivePrice').textContent = price.toFixed(digits);
-            document.getElementById('indEma5').textContent = e5[n].toFixed(digits);
-            document.getElementById('indEma21').textContent = e21[n].toFixed(digits);
-            document.getElementById('indEma55').textContent = e55[n].toFixed(digits);
-            document.getElementById('indEma200').textContent = e200[n].toFixed(digits);
-            document.getElementById('indCciVal').textContent = (cci >= 0 ? '+' : '') + cci.toFixed(1);
-            document.getElementById('indMacdVal').textContent = macdVal >= 0 ? 'Bullish (+)' : 'Bearish (-)';
-
-            const isBuy = forcedDirection ? (forcedDirection === 'BUY') : (e5[n] >= e21[n]);
-            const slDist = activePair === 'XAUUSD' ? 5.0 : 0.00120;
-            const tp1Dist = slDist * 1.5;
-            const tp2Dist = slDist * 3.0;
-
-            const entry = price;
-            const sl = isBuy ? entry - slDist : entry + slDist;
-            const tp1 = isBuy ? entry + tp1Dist : entry - tp1Dist;
-            const tp2 = isBuy ? entry + tp2Dist : entry - tp2Dist;
-
-            const realUsd = Math.max(1, getRealUsdCapital());
-            const riskUsd = realUsd * 0.02;
-            let rawLot = 0.01;
-            if (exnessCfg.accountType === 'CENT') {
-                const lossPer1CentLot = activePair === 'XAUUSD' ? slDist * 1 : slDist * 1000;
-                rawLot = Math.max(0.01, Math.min(50, Math.round((riskUsd / lossPer1CentLot) * 100) / 100));
-            } else {
-                const lossPer1StdLot = activePair === 'XAUUSD' ? slDist * 100 : slDist * 100000;
-                rawLot = Math.max(0.01, Math.min(10, Math.round((riskUsd / lossPer1StdLot) * 100) / 100));
-            }
-
-            document.getElementById('exAutoLotBadge').textContent = 'Lot: ' + rawLot.toFixed(2) + (exnessCfg.accountType === 'CENT' ? ' Cent Lot' : ' Std Lot');
-
-            const unitMult = activePair === 'XAUUSD' ? rawLot * 100 : rawLot * 100000;
-            const slMoney = slDist * unitMult;
-            const tp1Money = tp1Dist * unitMult;
-            const tp2Money = tp2Dist * unitMult;
-            const currSym = exnessCfg.accountType === 'CENT' ? ' USC' : ' USD';
-
-            currentPlan = {
-                pair: activePair + 'm',
-                rawPair: activePair,
-                side: isBuy ? 'BUY' : 'SELL',
-                lot: rawLot,
-                accountType: exnessCfg.accountType,
-                entry: Number(entry.toFixed(digits)),
-                sl: Number(sl.toFixed(digits)),
-                tp1: Number(tp1.toFixed(digits)),
-                tp2: Number(tp2.toFixed(digits)),
-                slMoney: Number(slMoney.toFixed(2)),
-                tp1Money: Number(tp1Money.toFixed(2)),
-                tp2Money: Number(tp2Money.toFixed(2)),
-                digits
-            };
-
+            currentPlan = sig;
             chartCache = {
                 candles: info.candles.slice(-40),
-                e5: e5.slice(-40),
-                e21: e21.slice(-40),
-                e55: e55.slice(-40),
-                e200: e200.slice(-40)
+                e5: sig.e5.slice(-40),
+                e21: sig.e21.slice(-40),
+                e55: sig.e55.slice(-40),
+                e200: sig.e200.slice(-40)
             };
+
+            const isBuy = sig.side === 'BUY';
+            const currSym = exnessCfg.accountType === 'CENT' ? ' USC' : ' USD';
 
             const card = document.getElementById('tradePlanCard');
             const badge = document.getElementById('planSideBadge');
@@ -1728,19 +2146,34 @@
             badge.className = isBuy
                 ? 'px-3 py-1 rounded-xl bg-emerald-600 text-white font-extrabold text-sm'
                 : 'px-3 py-1 rounded-xl bg-rose-600 text-white font-extrabold text-sm';
-            badge.textContent = currentPlan.side;
+            badge.textContent = sig.side;
 
-            document.getElementById('planLotText').textContent = 'Lot: ' + rawLot.toFixed(2) + (exnessCfg.accountType === 'CENT' ? ' (Cent)' : ' (USD)');
+            document.getElementById('planLotText').textContent = 'Lot: ' + sig.lot.toFixed(2) + (exnessCfg.accountType === 'CENT' ? ' (Cent)' : ' (USD)');
             document.getElementById('planReasonText').textContent = isBuy ? 'EMA5 > EMA21 • โมเมนตัมขาขึ้น' : 'EMA5 < EMA21 • โมเมนตัมขาลง';
 
-            document.getElementById('planEntryVal').textContent = currentPlan.entry.toFixed(digits);
-            document.getElementById('planSlVal').textContent = currentPlan.sl.toFixed(digits);
-            document.getElementById('planTp1Val').textContent = currentPlan.tp1.toFixed(digits);
-            document.getElementById('planTp2Val').textContent = currentPlan.tp2.toFixed(digits);
+            // Update Confidence % UI
+            const confBadge = document.getElementById('planConfidenceBadge');
+            const confBar = document.getElementById('planConfidenceBar');
+            let confLabel = 'ปานกลาง';
+            let confColor = 'text-amber-600';
+            let barColor = 'bg-amber-500';
+            if (sig.confidence >= 80) { confLabel = 'มั่นใจสูง'; confColor = 'text-emerald-600'; barColor = 'bg-emerald-500'; }
+            else if (sig.confidence < 65) { confLabel = 'รอจังหวะเพิ่ม'; confColor = 'text-rose-600'; barColor = 'bg-rose-500'; }
 
-            document.getElementById('planSlMoney').textContent = '(-' + slMoney.toFixed(2) + currSym + ')';
-            document.getElementById('planTp1Money').textContent = '(+' + tp1Money.toFixed(2) + currSym + ')';
-            document.getElementById('planTp2Money').textContent = '(+' + tp2Money.toFixed(2) + currSym + ')';
+            confBadge.textContent = sig.confidence + '% (' + confLabel + ')';
+            confBadge.className = 'font-mono font-extrabold text-sm ' + confColor;
+            confBar.style.width = sig.confidence + '%';
+            confBar.className = 'h-full transition-all duration-300 ' + barColor;
+            document.getElementById('planConfidenceFactors').textContent = sig.factorsText;
+
+            document.getElementById('planEntryVal').textContent = sig.entry.toFixed(digits);
+            document.getElementById('planSlVal').textContent = sig.sl.toFixed(digits);
+            document.getElementById('planTp1Val').textContent = sig.tp1.toFixed(digits);
+            document.getElementById('planTp2Val').textContent = sig.tp2.toFixed(digits);
+
+            document.getElementById('planSlMoney').textContent = '(-' + sig.slMoney.toFixed(2) + currSym + ')';
+            document.getElementById('planTp1Money').textContent = '(+' + sig.tp1Money.toFixed(2) + currSym + ')';
+            document.getElementById('planTp2Money').textContent = '(+' + sig.tp2Money.toFixed(2) + currSym + ')';
 
             if (activeTab === 'invest') {
                 drawTradeChart();
@@ -1780,7 +2213,6 @@
             const toY = p => h - ((p - minP) / (maxP - minP)) * h;
             const stepW = w / candles.length;
 
-            // Subtle horizontal grid
             ctx.strokeStyle = 'rgba(255,255,255,0.06)';
             ctx.lineWidth = 1;
             for (let g = 1; g <= 3; g++) {
@@ -1791,7 +2223,6 @@
                 ctx.stroke();
             }
 
-            // SL & TP1 dashed lines
             if (currentPlan) {
                 ctx.save();
                 ctx.setLineDash([4, 4]);
@@ -1811,7 +2242,6 @@
                 ctx.restore();
             }
 
-            // Candlesticks
             candles.forEach((c, idx) => {
                 const x = idx * stepW + stepW * 0.5;
                 const isUp = c.close >= c.open;
@@ -1828,7 +2258,6 @@
                 ctx.fillRect(x - stepW * 0.28, top, Math.max(2, stepW * 0.56), Math.max(2, bot - top));
             });
 
-            // Helper to draw EMA lines
             const drawLine = (series, color, width) => {
                 ctx.strokeStyle = color;
                 ctx.lineWidth = width;
@@ -1842,13 +2271,12 @@
                 ctx.stroke();
             };
 
-            drawLine(e200, '#c084fc', 1.8); // Purple EMA 200
-            drawLine(e55, '#fb923c', 1.4);  // Orange EMA 55
-            drawLine(e21, '#fde047', 1.4);  // Yellow EMA 21
-            drawLine(e5, '#22d3ee', 1.2);   // Cyan EMA 5
+            drawLine(e200, '#c084fc', 1.8);
+            drawLine(e55, '#fb923c', 1.4);
+            drawLine(e21, '#fde047', 1.4);
+            drawLine(e5, '#22d3ee', 1.2);
         }
 
-        // Open Trade Plan & Let System Auto-Check TP/SL
         function openAndTrackTradePlan() {
             if (!currentPlan) return;
             const newPlan = {
@@ -1868,7 +2296,7 @@
             if (exnessCfg.autoSend && exnessCfg.botToken && exnessCfg.chatId) {
                 sendPlanToTelegram(newPlan, 'OPEN');
             }
-            showToast('เปิดแผน ' + newPlan.side + ' ' + newPlan.pair + ' แล้ว! ระบบจะสรุปผลชน TP/SL ให้เอง');
+            showToast('เปิดแผน ' + newPlan.side + ' ' + newPlan.pair + ' (' + newPlan.confidence + '%) แล้ว!');
         }
 
         function autoEvaluateOpenTradePlans() {
@@ -1961,7 +2389,7 @@
                     '<div class="flex items-center justify-between">' +
                     '<div class="flex items-center gap-1.5">' +
                     '<span class="font-extrabold text-xs ' + (p.side === 'BUY' ? 'text-emerald-700' : 'text-rose-700') + '">' + p.side + ' ' + p.pair + '</span>' +
-                    '<span class="text-[10px] text-slate-400">(' + p.lot + ' Lot • ' + p.time + ')</span>' +
+                    '<span class="text-[10px] text-slate-500 font-semibold">(' + (p.confidence || 80) + '% • ' + p.lot + ' Lot)</span>' +
                     '</div>' + badgeHtml + '</div>' +
                     '<div class="flex items-center justify-between text-[11px] font-mono text-slate-600">' +
                     '<span>Entry: ' + p.entry.toFixed(p.digits) + ' | SL: ' + p.sl.toFixed(p.digits) + ' | TP1: ' + p.tp1.toFixed(p.digits) + '</span>' +
@@ -1983,16 +2411,22 @@
             exnessCfg.botToken = document.getElementById('tgBotTokenInput').value.trim();
             exnessCfg.chatId = document.getElementById('tgChatIdInput').value.trim();
             exnessCfg.autoSend = document.getElementById('tgAutoToggle').checked;
+            exnessCfg.autoScanSignal = document.getElementById('tgAutoScanSignalToggle').checked;
+            exnessCfg.minConfidence = Number(document.getElementById('tgMinConfidenceSelect').value) || 80;
             saveData(STORAGE_KEYS.EXNESS_CFG, exnessCfg);
         }
 
         async function sendPlanToTelegram(plan, eventType) {
-            if (!exnessCfg.botToken || !exnessCfg.chatId) return;
+            if (!exnessCfg.botToken || !exnessCfg.chatId) return false;
             const unit = plan.accountType === 'CENT' ? ' USC (Cent)' : ' USD';
+            const conf = plan.confidence || 80;
             let text = '';
-            if (eventType === 'OPEN') {
-                text = (plan.side === 'BUY' ? '🟢' : '🔴') + ' <b>EXNESS PLAN: ' + plan.side + ' ' + plan.pair + '</b>\n' +
-                    '💼 Lot: ' + plan.lot + '\n' +
+            if (eventType === 'OPEN' || eventType === 'SIGNAL') {
+                const header = eventType === 'SIGNAL' ? '🤖 <b>AUTO SIGNAL ALERT</b>' : '📌 <b>เปิดแผนเทรด EXNESS</b>';
+                text = header + '\n' +
+                    (plan.side === 'BUY' ? '🟢' : '🔴') + ' <b>' + plan.side + ' ' + plan.pair + '</b>\n' +
+                    '📊 ความมั่นใจสัญญาณ: <b>' + conf + '%</b>\n' +
+                    '💼 Lot แนะนำ: ' + plan.lot + '\n' +
                     '📍 ENTRY: ' + plan.entry.toFixed(plan.digits) + '\n' +
                     '🛑 SL: ' + plan.sl.toFixed(plan.digits) + ' (-' + plan.slMoney.toFixed(2) + unit + ')\n' +
                     '🎯 TP 1: ' + plan.tp1.toFixed(plan.digits) + ' (+' + plan.tp1Money.toFixed(2) + unit + ')\n' +
@@ -2005,13 +2439,16 @@
             }
 
             try {
-                await fetch('https://api.telegram.org/bot' + exnessCfg.botToken + '/sendMessage', {
+                const res = await fetch('https://api.telegram.org/bot' + exnessCfg.botToken + '/sendMessage', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ chat_id: exnessCfg.chatId, text: text, parse_mode: 'HTML' })
                 });
+                const json = await res.json();
+                return !!json.ok;
             } catch (e) {
                 console.error(e);
+                return false;
             }
         }
 
@@ -2019,18 +2456,20 @@
             saveTelegramConfig();
             if (!exnessCfg.botToken || !exnessCfg.chatId) { showToast('กรุณากรอก Bot Token และ Chat ID ก่อน', true); return; }
             if (currentPlan) {
-                await sendPlanToTelegram(currentPlan, 'OPEN');
-                showToast('ส่งแผนเทรด ' + currentPlan.pair + ' เข้า Telegram แล้ว!');
+                const ok = await sendPlanToTelegram(currentPlan, 'OPEN');
+                if (ok) showToast('ส่งเข้า Telegram สำเร็จแล้ว!');
+                else showToast('ส่งไม่สำเร็จ เช็ก Token/Chat ID หรือกด /start ในแชทบอทก่อน', true);
             }
         }
 
         // ==========================================
-        // 9. DELETE MODAL & TOAST
+        // 10. DELETE MODAL & TOAST
         // ==========================================
         function promptDeleteItem(type, id) {
             const modal = document.getElementById('deleteModal');
             modal.classList.remove('hidden'); modal.classList.add('flex');
             document.getElementById('confirmDeleteBtn').onclick = () => {
+                if (type === 'jobnote') { jobNotes = jobNotes.filter(x => x.id !== id); saveData(STORAGE_KEYS.JOB_NOTES, jobNotes); }
                 if (type === 'income') { generalIncomeLogs = generalIncomeLogs.filter(x => x.id !== id); saveData(STORAGE_KEYS.GENERAL_INCOME_LOGS, generalIncomeLogs); }
                 if (type === 'parttime') { partTimeLogs = partTimeLogs.filter(x => x.id !== id); saveData(STORAGE_KEYS.PARTTIME_LOGS, partTimeLogs); }
                 if (type === 'freelance') { freelanceLogs = freelanceLogs.filter(x => x.id !== id); saveData(STORAGE_KEYS.FREELANCE_LOGS, freelanceLogs); }
