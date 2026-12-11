@@ -129,7 +129,7 @@
                 </div>
             </section>
 
-            <!-- Pending Part-Time Banner (แยกยอดรอรับสิ้นเดือน) -->
+            <!-- Pending Part-Time Banner -->
             <section onclick="switchTab('parttime')" class="bg-amber-50 hover:bg-amber-100/80 border border-amber-200 rounded-2xl p-4 flex items-center justify-between gap-3 cursor-pointer transition">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
@@ -320,7 +320,7 @@
         </main>
 
         <!-- ========================================================= -->
-        <!-- TAB 4: พาร์ทไทม์ (แยกยอดสะสมรอรับ + รับเงินจริงสิ้นเดือน)   -->
+        <!-- TAB 4: พาร์ทไทม์                                          -->
         <!-- ========================================================= -->
         <main id="tab-parttime" class="tab-panel hidden space-y-5">
             <div class="flex items-center justify-between bg-white p-4 rounded-2xl shadow-2xs border border-slate-100">
@@ -561,7 +561,6 @@
                         </div>
                     </div>
 
-                    <!-- Cent vs USD Toggle -->
                     <div class="flex bg-black/40 p-1 rounded-xl border border-white/10 text-xs font-bold">
                         <button type="button" id="accTypeUsdBtn" onclick="setExnessAccountType('USD')" class="px-3 py-1 rounded-lg bg-amber-400 text-slate-900 transition cursor-pointer">
                             USD ($)
@@ -572,7 +571,6 @@
                     </div>
                 </div>
 
-                <!-- Balance Input + Real Value Display -->
                 <div class="grid grid-cols-2 gap-2.5">
                     <div class="bg-white/10 rounded-2xl p-3 border border-white/10">
                         <label id="exBalanceInputLabel" class="text-[10px] text-slate-300 block">ยอดเงินในพอร์ต (USD)</label>
@@ -613,7 +611,7 @@
                 <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <span class="text-[10px] font-bold text-slate-500 block">ซิงค์ราคาจากแอป Exness MT5</span>
-                        <span id="liveFeedStatusText" class="text-[10px] text-emerald-600 font-medium">● อัปเดตราคาอัตโนมัติทุก 10 วิ</span>
+                        <span id="liveFeedStatusText" class="text-[10px] text-emerald-600 font-medium">● กำลังดึงราคาสด...</span>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <input type="number" id="exnessSyncPriceInput" step="any" placeholder="กรอกราคา MT5" class="w-28 px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-mono font-bold text-right focus:outline-none focus:border-amber-500">
@@ -642,7 +640,9 @@
                         <span class="text-purple-400">EMA200: <b id="indEma200">-</b></span>
                     </div>
 
-                    <canvas id="tradeChartCanvas" width="360" height="145" class="w-full h-36 rounded-xl bg-slate-950/80"></canvas>
+                    <div class="w-full h-40 rounded-xl bg-slate-950/90 overflow-hidden relative">
+                        <canvas id="tradeChartCanvas" class="w-full h-full block"></canvas>
+                    </div>
 
                     <div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
                         <div class="bg-white/5 rounded-xl p-1.5">
@@ -660,7 +660,7 @@
                     </div>
                 </div>
 
-                <!-- Trade Plan Box (BUY / SELL + ENTRY / SL / TP1 / TP2 + Expected Profit/Loss) -->
+                <!-- Trade Plan Box -->
                 <div id="tradePlanCard" class="rounded-2xl border-2 border-emerald-500 bg-emerald-50/50 p-4 space-y-3">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
@@ -698,7 +698,6 @@
                         </div>
                     </div>
 
-                    <!-- Open Plan Button (Auto-monitors TP/SL + Sends Telegram) -->
                     <button type="button" onclick="openAndTrackTradePlan()" class="w-full py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-black text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-play text-amber-400"></i>
                         <span>เปิดแผนเทรดนี้ (ระบบเช็กชน TP/SL & ส่ง Telegram อัตโนมัติ)</span>
@@ -706,7 +705,7 @@
                 </div>
             </section>
 
-            <!-- 3. Auto-Evaluated Trade Plan History (ระบบสรุปผลชน TP / SL ให้เอง) -->
+            <!-- 3. Auto-Evaluated Trade Plan History -->
             <section class="bg-white rounded-3xl p-5 shadow-2xs border border-slate-100 space-y-3.5">
                 <div class="flex items-center justify-between">
                     <div>
@@ -716,7 +715,6 @@
                     <button type="button" onclick="clearTradeHistory()" class="text-[11px] text-slate-400 hover:text-rose-500 cursor-pointer">ล้างประวัติ</button>
                 </div>
 
-                <!-- Summary Metrics -->
                 <div class="grid grid-cols-3 gap-2 text-center">
                     <div class="bg-slate-50 rounded-2xl p-2.5 border border-slate-100">
                         <span class="text-[10px] text-slate-400 block">ชนะ / แพ้</span>
@@ -844,7 +842,7 @@
         let hourlyRate = 50;
         let selectedHours = 8;
         let partTimeLogs = [];
-        let partTimePayouts = {}; // { "YYYY-MM": amount }
+        let partTimePayouts = {};
         let freelanceLogs = [];
         let selectedGeneralIncomeCat = 'เงินเดือน/โอนเข้า';
         let generalIncomeLogs = [];
@@ -855,23 +853,24 @@
 
         // Exness Trading State (ONLY XAUUSDm & EURUSDm)
         let exnessCfg = {
-            accountType: 'USD', // 'USD' | 'CENT'
-            balance: 200,       // In USD if USD account, in USC (Cents) if CENT account
+            accountType: 'USD',
+            balance: 200,
             botToken: '',
             chatId: '',
             autoSend: false,
             xauOffset: 0,
             eurOffset: 0
         };
-        let activePair = 'XAUUSD'; // 'XAUUSD' | 'EURUSD'
+        let activePair = 'XAUUSD';
         let forcedDirection = null;
         let marketData = {
-            XAUUSD: { price: 3649.60, digits: 2, contractSize: 100, candles: [] },
-            EURUSD: { price: 1.07664, digits: 5, contractSize: 100000, candles: [] }
+            XAUUSD: { price: 3649.60, digits: 2, candles: [] },
+            EURUSD: { price: 1.07664, digits: 5, candles: [] }
         };
         let currentPlan = null;
         let tradePlansHistory = [];
         let liveTickerTimer = null;
+        let chartCache = null;
 
         const THAI_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
         const THAI_SHORT_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -980,7 +979,10 @@
             });
 
             refreshAllViews();
-            if (tabName === 'invest') drawTradeChart();
+            if (tabName === 'invest') {
+                analyzePairAndBuildPlan();
+                requestAnimationFrame(() => drawTradeChart());
+            }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -1024,7 +1026,7 @@
         }
 
         // ==========================================
-        // 4. TAB 1: DASHBOARD (ไม่รวมยอดพาร์ทไทม์ที่ยังไม่รับจริง)
+        // 4. TAB 1: DASHBOARD
         // ==========================================
         function setDashboardScope(scope) {
             dashboardScope = scope;
@@ -1049,7 +1051,6 @@
             const flFiltered = freelanceLogs.filter(filterFn);
             const exFiltered = expenseLogs.filter(filterFn);
 
-            // Actual received Part-Time money
             let ptReceivedSum = 0;
             if (dashboardScope === 'all') {
                 ptReceivedSum = Object.values(partTimePayouts).reduce((a, b) => a + (Number(b) || 0), 0);
@@ -1057,7 +1058,6 @@
                 ptReceivedSum = Number(partTimePayouts[activeMonthKey]) || 0;
             }
 
-            // Pending Part-Time for active month
             const ptMonthLogs = partTimeLogs.filter(x => x.dateStr && x.dateStr.startsWith(activeMonthKey));
             const ptPendingHours = ptMonthLogs.reduce((a, x) => a + (x.hours || 0), 0);
             const ptPendingEarnings = ptMonthLogs.reduce((a, x) => a + (x.earnings || 0), 0);
@@ -1216,7 +1216,7 @@
         }
 
         // ==========================================
-        // 6. TAB 4: PART-TIME (ACCRUED + END-OF-MONTH PAYOUT)
+        // 6. TAB 4: PART-TIME
         // ==========================================
         function setupRateInput() {
             const inp = document.getElementById('hourlyRateInput');
@@ -1292,7 +1292,7 @@
 
             const paidAmount = Number(partTimePayouts[activeMonthKey]) || 0;
             const inp = document.getElementById('ptActualReceivedInput');
-            if (!inp.value || Number(inp.getAttribute('data-month')) !== activeMonthKey) {
+            if (inp.getAttribute('data-month') !== activeMonthKey) {
                 inp.value = paidAmount > 0 ? paidAmount : totalEarnings;
                 inp.setAttribute('data-month', activeMonthKey);
             }
@@ -1434,7 +1434,7 @@
         }
 
         // ==========================================
-        // 8. TAB 7: EXNESS XAUUSDm & EURUSDm + AUTO TP/SL CHECKER
+        // 8. TAB 7: EXNESS XAUUSDm & EURUSDm + LIVE CHART & AUTO TP/SL
         // ==========================================
         function initInvestTab() {
             document.getElementById('exBalanceInput').value = exnessCfg.balance;
@@ -1444,12 +1444,13 @@
 
             setExnessAccountType(exnessCfg.accountType || 'USD', true);
             seedInitialCandles();
+            analyzePairAndBuildPlan();
             fetchLiveMarketPrices();
 
             if (liveTickerTimer) clearInterval(liveTickerTimer);
             liveTickerTimer = setInterval(() => {
-                fetchLiveMarketPrices();
-            }, 10000);
+                simulateLiveMarketTick();
+            }, 3000);
         }
 
         function setExnessAccountType(type, skipSave = false) {
@@ -1492,28 +1493,57 @@
                 : '$' + realUsd.toFixed(2) + ' USD';
         }
 
+        // Seed 230 candles so EMA 5, 21, 55, and 200 always compute cleanly without NaN
         function seedInitialCandles() {
             ['XAUUSD', 'EURUSD'].forEach(sym => {
-                const base = marketData[sym].price;
-                const step = sym === 'XAUUSD' ? 2.2 : 0.00045;
+                const targetPrice = marketData[sym].price;
+                const step = sym === 'XAUUSD' ? 1.8 : 0.00038;
+                const count = 230;
                 let arr = [];
-                let p = base - step * 18;
-                for (let i = 0; i < 65; i++) {
-                    const wave = Math.sin(i * 0.35) * step * 1.4 + (i * step * 0.28);
+                let p = targetPrice - step * 25;
+
+                for (let i = 0; i < count; i++) {
+                    const progress = i / (count - 1);
+                    const trend = (targetPrice - step * 25) + (step * 25 * progress);
+                    const wave = Math.sin(i * 0.25) * step * 2.2 + Math.cos(i * 0.11) * step * 1.4;
+                    const close = i === count - 1 ? targetPrice : trend + wave;
                     const open = p;
-                    const close = base - step * 18 + wave;
-                    const high = Math.max(open, close) + step * 0.5;
-                    const low = Math.min(open, close) - step * 0.5;
-                    arr.push({ open, high, low, close, vol: 120 + (i % 7) * 25 });
+                    const high = Math.max(open, close) + step * 0.65;
+                    const low = Math.min(open, close) - step * 0.65;
+                    arr.push({ open, high, low, close, vol: 120 + (i % 9) * 22 });
                     p = close;
                 }
                 marketData[sym].candles = arr;
             });
         }
 
+        let tickCounter = 0;
+        function simulateLiveMarketTick() {
+            tickCounter++;
+            // Every 15 seconds (5 ticks * 3s), try fetching external spot feed
+            if (tickCounter % 5 === 0) {
+                fetchLiveMarketPrices();
+                return;
+            }
+
+            ['XAUUSD', 'EURUSD'].forEach(sym => {
+                const step = sym === 'XAUUSD' ? 0.55 : 0.00009;
+                const delta = (Math.random() - 0.48) * step;
+                marketData[sym].price = Math.max(0.0001, marketData[sym].price + delta);
+                const c = marketData[sym].candles;
+                if (c.length > 0) {
+                    const last = c[c.length - 1];
+                    last.close = marketData[sym].price;
+                    last.high = Math.max(last.high, last.close);
+                    last.low = Math.min(last.low, last.close);
+                }
+            });
+
+            updateMarketUIAndCheckPlans();
+        }
+
         async function fetchLiveMarketPrices() {
             try {
-                // Fetch live XAUUSD (PAXG proxy) and EURUSD
                 const [xauRes, eurRes] = await Promise.allSettled([
                     fetch('https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT').then(r => r.json()),
                     fetch('https://open.er-api.com/v6/latest/USD').then(r => r.json())
@@ -1531,14 +1561,11 @@
                         marketData.EURUSD.price = rawEur + (exnessCfg.eurOffset || 0);
                     }
                 }
-                document.getElementById('liveFeedStatusText').textContent = '● อัปเดตราคาล่าสุด ' + new Date().toLocaleTimeString('th-TH');
+                document.getElementById('liveFeedStatusText').textContent = '● อัปเดตราคาสด ' + new Date().toLocaleTimeString('th-TH');
             } catch (e) {
-                // Micro-tick fallback if offline
-                marketData.XAUUSD.price += (Math.random() - 0.48) * 0.6;
-                marketData.EURUSD.price += (Math.random() - 0.48) * 0.00012;
+                document.getElementById('liveFeedStatusText').textContent = '● โหมดจำลองราคาต่อเนื่อง';
             }
 
-            // Push latest candle tick
             ['XAUUSD', 'EURUSD'].forEach(sym => {
                 const c = marketData[sym].candles;
                 const p = marketData[sym].price;
@@ -1550,9 +1577,11 @@
                 }
             });
 
-            // Auto-check all open trade plans against current price (TP1 / TP2 / SL)
-            autoEvaluateOpenTradePlans();
+            updateMarketUIAndCheckPlans();
+        }
 
+        function updateMarketUIAndCheckPlans() {
+            autoEvaluateOpenTradePlans();
             document.getElementById('pairXauPriceLabel').textContent = marketData.XAUUSD.price.toFixed(2);
             document.getElementById('pairEurPriceLabel').textContent = marketData.EURUSD.price.toFixed(5);
             analyzePairAndBuildPlan();
@@ -1573,10 +1602,15 @@
             saveData(STORAGE_KEYS.EXNESS_CFG, exnessCfg);
             document.getElementById('exnessSyncPriceInput').value = '';
 
-            autoEvaluateOpenTradePlans();
-            document.getElementById('pairXauPriceLabel').textContent = marketData.XAUUSD.price.toFixed(2);
-            document.getElementById('pairEurPriceLabel').textContent = marketData.EURUSD.price.toFixed(5);
-            analyzePairAndBuildPlan();
+            // Shift candle history smoothly to match Exness MT5 price
+            marketData[activePair].candles.forEach(c => {
+                c.open += diff;
+                c.high += diff;
+                c.low += diff;
+                c.close += diff;
+            });
+
+            updateMarketUIAndCheckPlans();
             showToast('ซิงค์ราคา ' + activePair + 'm ตรงกับ Exness แล้ว!');
         }
 
@@ -1598,14 +1632,19 @@
         }
 
         function calcEMAArray(vals, period) {
+            if (!vals || vals.length === 0) return [];
             const k = 2 / (period + 1);
             let out = [vals[0]];
-            for (let i = 1; i < vals.length; i++) out.push(vals[i] * k + out[i - 1] * (1 - k));
+            for (let i = 1; i < vals.length; i++) {
+                out.push(vals[i] * k + out[i - 1] * (1 - k));
+            }
             return out;
         }
 
         function analyzePairAndBuildPlan() {
             const info = marketData[activePair];
+            if (!info || !info.candles || info.candles.length === 0) return;
+
             const digits = info.digits;
             const closes = info.candles.map(c => c.close);
             const n = closes.length - 1;
@@ -1616,7 +1655,6 @@
             const e55 = calcEMAArray(closes, 55);
             const e200 = calcEMAArray(closes, 200);
 
-            // CCI & MACD simplified calculation from closes
             const cci = ((price - e21[n]) / (activePair === 'XAUUSD' ? 3.5 : 0.0008)) * 45;
             const macdVal = e5[n] - e21[n];
 
@@ -1630,7 +1668,7 @@
             document.getElementById('indMacdVal').textContent = macdVal >= 0 ? 'Bullish (+)' : 'Bearish (-)';
 
             const isBuy = forcedDirection ? (forcedDirection === 'BUY') : (e5[n] >= e21[n]);
-            const slDist = activePair === 'XAUUSD' ? 5.0 : 0.00120; // $5 on Gold or 12 pips on EURUSD
+            const slDist = activePair === 'XAUUSD' ? 5.0 : 0.00120;
             const tp1Dist = slDist * 1.5;
             const tp2Dist = slDist * 3.0;
 
@@ -1639,14 +1677,10 @@
             const tp1 = isBuy ? entry + tp1Dist : entry - tp1Dist;
             const tp2 = isBuy ? entry + tp2Dist : entry - tp2Dist;
 
-            // Calculate Recommended Lot based on 2% risk of real USD capital
-            // For Exness Standard (USD or Cent): 1.00 Lot XAUUSD = $100 per $1 move ($1 per 0.01 move); 1.00 Lot EURUSD = $100,000 * price move
-            // Note: In Exness Standard Cent, 1.00 Cent Lot = 0.01 Standard Lot ($1 per $1 Gold move)
             const realUsd = Math.max(1, getRealUsdCapital());
             const riskUsd = realUsd * 0.02;
             let rawLot = 0.01;
             if (exnessCfg.accountType === 'CENT') {
-                // Cent lot: 1 lot = $1 per $1 gold move (or $1 per 10 pips EURUSD)
                 const lossPer1CentLot = activePair === 'XAUUSD' ? slDist * 1 : slDist * 1000;
                 rawLot = Math.max(0.01, Math.min(50, Math.round((riskUsd / lossPer1CentLot) * 100) / 100));
             } else {
@@ -1656,11 +1690,7 @@
 
             document.getElementById('exAutoLotBadge').textContent = 'Lot: ' + rawLot.toFixed(2) + (exnessCfg.accountType === 'CENT' ? ' Cent Lot' : ' Std Lot');
 
-            // Compute Money PnL in Account Currency (USD or USC)
-            const unitMult = exnessCfg.accountType === 'CENT'
-                ? (activePair === 'XAUUSD' ? rawLot * 100 : rawLot * 100000) // in USC (cents)
-                : (activePair === 'XAUUSD' ? rawLot * 100 : rawLot * 100000); // in USD
-
+            const unitMult = activePair === 'XAUUSD' ? rawLot * 100 : rawLot * 100000;
             const slMoney = slDist * unitMult;
             const tp1Money = tp1Dist * unitMult;
             const tp2Money = tp2Dist * unitMult;
@@ -1682,7 +1712,14 @@
                 digits
             };
 
-            // Update UI Card
+            chartCache = {
+                candles: info.candles.slice(-40),
+                e5: e5.slice(-40),
+                e21: e21.slice(-40),
+                e55: e55.slice(-40),
+                e200: e200.slice(-40)
+            };
+
             const card = document.getElementById('tradePlanCard');
             const badge = document.getElementById('planSideBadge');
             card.className = isBuy
@@ -1705,52 +1742,110 @@
             document.getElementById('planTp1Money').textContent = '(+' + tp1Money.toFixed(2) + currSym + ')';
             document.getElementById('planTp2Money').textContent = '(+' + tp2Money.toFixed(2) + currSym + ')';
 
-            drawTradeChart();
+            if (activeTab === 'invest') {
+                drawTradeChart();
+            }
         }
 
         function drawTradeChart() {
             const canvas = document.getElementById('tradeChartCanvas');
-            if (!canvas) return;
+            if (!canvas || !chartCache || chartCache.candles.length === 0) return;
+
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            const w = Math.max(300, rect.width || 340);
+            const h = Math.max(150, rect.height || 160);
+
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
             const ctx = canvas.getContext('2d');
-            const w = canvas.width, h = canvas.height;
+            ctx.scale(dpr, dpr);
             ctx.clearRect(0, 0, w, h);
 
-            const candles = marketData[activePair].candles.slice(-36);
-            if (candles.length === 0) return;
-
-            let minP = Math.min(...candles.map(c => c.low));
-            let maxP = Math.max(...candles.map(c => c.high));
+            const { candles, e5, e21, e55, e200 } = chartCache;
+            let allVals = [
+                ...candles.map(c => c.low),
+                ...candles.map(c => c.high),
+                ...e5, ...e21, ...e55, ...e200
+            ];
             if (currentPlan) {
-                minP = Math.min(minP, currentPlan.sl, currentPlan.tp1);
-                maxP = Math.max(maxP, currentPlan.sl, currentPlan.tp1);
+                allVals.push(currentPlan.sl, currentPlan.tp1);
             }
-            const pad = (maxP - minP) * 0.12 || 1;
-            minP -= pad; maxP += pad;
-            const toY = p => h - ((p - minP) / (maxP - minP)) * h;
 
-            // Draw SL and TP1 dashed lines
+            let minP = Math.min(...allVals);
+            let maxP = Math.max(...allVals);
+            const pad = (maxP - minP) * 0.12 || 1;
+            minP -= pad;
+            maxP += pad;
+            const toY = p => h - ((p - minP) / (maxP - minP)) * h;
+            const stepW = w / candles.length;
+
+            // Subtle horizontal grid
+            ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+            ctx.lineWidth = 1;
+            for (let g = 1; g <= 3; g++) {
+                const gy = (h / 4) * g;
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(w, gy);
+                ctx.stroke();
+            }
+
+            // SL & TP1 dashed lines
             if (currentPlan) {
+                ctx.save();
                 ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.2;
+
                 ctx.strokeStyle = '#fb7185';
-                ctx.beginPath(); ctx.moveTo(0, toY(currentPlan.sl)); ctx.lineTo(w, toY(currentPlan.sl)); ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(0, toY(currentPlan.sl));
+                ctx.lineTo(w, toY(currentPlan.sl));
+                ctx.stroke();
 
                 ctx.strokeStyle = '#34d399';
-                ctx.beginPath(); ctx.moveTo(0, toY(currentPlan.tp1)); ctx.lineTo(w, toY(currentPlan.tp1)); ctx.stroke();
-                ctx.setLineDash([]);
+                ctx.beginPath();
+                ctx.moveTo(0, toY(currentPlan.tp1));
+                ctx.lineTo(w, toY(currentPlan.tp1));
+                ctx.stroke();
+                ctx.restore();
             }
 
-            // Draw Candles
-            const stepW = w / candles.length;
+            // Candlesticks
             candles.forEach((c, idx) => {
                 const x = idx * stepW + stepW * 0.5;
                 const isUp = c.close >= c.open;
                 ctx.strokeStyle = isUp ? '#10b981' : '#f43f5e';
                 ctx.fillStyle = isUp ? '#10b981' : '#f43f5e';
-                ctx.beginPath(); ctx.moveTo(x, toY(c.high)); ctx.lineTo(x, toY(c.low)); ctx.stroke();
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(x, toY(c.high));
+                ctx.lineTo(x, toY(c.low));
+                ctx.stroke();
+
                 const top = toY(Math.max(c.open, c.close));
                 const bot = toY(Math.min(c.open, c.close));
-                ctx.fillRect(x - stepW * 0.3, top, stepW * 0.6, Math.max(2, bot - top));
+                ctx.fillRect(x - stepW * 0.28, top, Math.max(2, stepW * 0.56), Math.max(2, bot - top));
             });
+
+            // Helper to draw EMA lines
+            const drawLine = (series, color, width) => {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = width;
+                ctx.beginPath();
+                series.forEach((val, idx) => {
+                    const x = idx * stepW + stepW * 0.5;
+                    const y = toY(val);
+                    if (idx === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
+            };
+
+            drawLine(e200, '#c084fc', 1.8); // Purple EMA 200
+            drawLine(e55, '#fb923c', 1.4);  // Orange EMA 55
+            drawLine(e21, '#fde047', 1.4);  // Yellow EMA 21
+            drawLine(e5, '#22d3ee', 1.2);   // Cyan EMA 5
         }
 
         // Open Trade Plan & Let System Auto-Check TP/SL
@@ -1761,7 +1856,7 @@
                 time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }),
                 dateStr: getTodayYYYYMMDD(),
                 ...currentPlan,
-                status: 'OPEN', // 'OPEN' | 'TP1' | 'TP2' | 'SL'
+                status: 'OPEN',
                 realizedPnl: 0,
                 closeReason: 'กำลังติดตามราคาตลาด...'
             };
@@ -1776,7 +1871,6 @@
             showToast('เปิดแผน ' + newPlan.side + ' ' + newPlan.pair + ' แล้ว! ระบบจะสรุปผลชน TP/SL ให้เอง');
         }
 
-        // Automatic Market Check against Open Trade Plans (No manual input needed)
         function autoEvaluateOpenTradePlans() {
             let changed = false;
 
@@ -1805,7 +1899,6 @@
                     plan.closeReason = reason + ' ที่ราคา ' + livePrice.toFixed(plan.digits);
                     changed = true;
 
-                    // Auto-update Exness Account Balance
                     if (plan.accountType === exnessCfg.accountType) {
                         exnessCfg.balance = Math.max(0, Number((exnessCfg.balance + plan.realizedPnl).toFixed(2)));
                         document.getElementById('exBalanceInput').value = exnessCfg.balance;
@@ -1813,7 +1906,6 @@
                         updateExnessCapitalDisplay();
                     }
 
-                    // Notify Telegram automatically when TP or SL is hit
                     if (exnessCfg.autoSend && exnessCfg.botToken && exnessCfg.chatId) {
                         sendPlanToTelegram(plan, hitStatus);
                     }
@@ -1887,7 +1979,6 @@
             showToast('ล้างประวัติแผนเทรดแล้ว');
         }
 
-        // Telegram Helpers
         function saveTelegramConfig() {
             exnessCfg.botToken = document.getElementById('tgBotTokenInput').value.trim();
             exnessCfg.chatId = document.getElementById('tgChatIdInput').value.trim();
@@ -1963,6 +2054,7 @@
         }
 
         window.addEventListener('DOMContentLoaded', initApp);
+        window.addEventListener('resize', () => { if (activeTab === 'invest') drawTradeChart(); });
     </script>
 </body>
 </html>
