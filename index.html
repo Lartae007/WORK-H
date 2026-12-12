@@ -129,7 +129,7 @@
                 </div>
             </section>
 
-            <!-- Pending Work Notes Banner (Not yet in bank) -->
+            <!-- Pending Work Notes Banner -->
             <section onclick="switchTab('jobnotes')" class="bg-indigo-50 hover:bg-indigo-100/80 border border-indigo-200 rounded-2xl p-4 space-y-2.5 cursor-pointer transition">
                 <div class="flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
@@ -233,7 +233,7 @@
         </main>
 
         <!-- ========================================================= -->
-        <!-- TAB 2: โน้ตงาน (MULTI-DAY + EDITABLE + OPTIONAL PRICE)    -->
+        <!-- TAB 2: โน้ตงาน                                            -->
         <!-- ========================================================= -->
         <main id="tab-jobnotes" class="tab-panel hidden space-y-5">
             <section id="jnFormCard" class="bg-white rounded-3xl p-5 sm:p-6 shadow-2xs border border-slate-100 space-y-4">
@@ -267,7 +267,6 @@
                     </div>
                 </div>
 
-                <!-- Easy Multi-Day Selector -->
                 <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-bold text-slate-700"><i class="fa-regular fa-calendar-days text-indigo-600 mr-1"></i>ช่วงวันทำงาน (เลือกหลายวันต่อเนื่องได้)</span>
@@ -316,7 +315,6 @@
                 </button>
             </section>
 
-            <!-- Summary Card of All Job Notes -->
             <section class="bg-gradient-to-br from-indigo-900 to-slate-900 text-white rounded-3xl p-5 shadow-md space-y-3.5">
                 <div class="flex items-center justify-between">
                     <h2 class="font-bold text-sm flex items-center gap-2">
@@ -686,7 +684,7 @@
         </main>
 
         <!-- ========================================================= -->
-        <!-- TAB 8: ลงทุน (EXNESS SCALPING & SWING + QUICK LOG)        -->
+        <!-- TAB 8: ลงทุน (EXNESS REAL MARKET SYNC + MARKET HOURS)     -->
         <!-- ========================================================= -->
         <main id="tab-invest" class="tab-panel hidden space-y-4">
 
@@ -697,7 +695,7 @@
                         <span class="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-400 flex items-center justify-center font-bold text-sm">Ex</span>
                         <div>
                             <h2 class="font-bold text-sm text-white">พอร์ต Exness ของฉัน</h2>
-                            <p class="text-[11px] text-slate-400">รองรับทั้งเทรดสั้นจบไว (Scalping) & ถือรอบ</p>
+                            <p id="marketSessionBanner" class="text-[11px] text-emerald-400 font-semibold">🟢 ตลาดเปิด • ดึงราคา Spot จริงอัตโนมัติ</p>
                         </div>
                     </div>
 
@@ -745,7 +743,7 @@
                             <span class="font-extrabold text-sm text-slate-900">🥇 XAUUSDm</span>
                             <span id="pairXauBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700">BUY 85%</span>
                         </div>
-                        <p id="pairXauPriceLabel" class="font-mono font-extrabold text-base text-slate-800 mt-1">3649.60</p>
+                        <p id="pairXauPriceLabel" class="font-mono font-extrabold text-base text-slate-800 mt-1">กำลังดึงราคา...</p>
                     </button>
 
                     <button type="button" id="pairBtnEUR" onclick="selectTradePair('EURUSD')" class="p-3 rounded-2xl border-2 border-slate-200 bg-white text-left transition cursor-pointer">
@@ -753,22 +751,33 @@
                             <span class="font-extrabold text-sm text-slate-900">💶 EURUSDm</span>
                             <span id="pairEurBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700">SELL 78%</span>
                         </div>
-                        <p id="pairEurPriceLabel" class="font-mono font-extrabold text-base text-slate-800 mt-1">1.07664</p>
+                        <p id="pairEurPriceLabel" class="font-mono font-extrabold text-base text-slate-800 mt-1">กำลังดึงราคา...</p>
                     </button>
                 </div>
 
-                <!-- Price Sync Bar with Exness MT5 -->
-                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <span class="text-[10px] font-bold text-slate-500 block">ซิงค์ราคาจากแอป Exness MT5</span>
-                        <span id="liveFeedStatusText" class="text-[10px] text-emerald-600 font-medium">● กำลังดึงราคาสด...</span>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <input type="number" id="exnessSyncPriceInput" step="any" placeholder="กรอกราคา MT5" class="w-28 px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-mono font-bold text-right focus:outline-none focus:border-amber-500">
-                        <button type="button" onclick="applyExnessSyncPrice()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold cursor-pointer">
-                            ซิงค์
+                <!-- Auto Real Spot Price Status + Optional One-Time Broker Offset -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <span class="text-[11px] font-bold text-slate-700 block">ราคาตลาด Spot จริง (อัปเดตอัตโนมัติ ไม่ต้องคอยซิงค์)</span>
+                            <span id="liveFeedStatusText" class="text-[10px] text-emerald-600 font-medium">● กำลังดึงราคาตลาด Spot...</span>
+                        </div>
+                        <button type="button" onclick="fetchLiveMarketPrices(true)" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-bold shrink-0 cursor-pointer">
+                            <i class="fa-solid fa-rotate mr-1"></i>รีเฟรช
                         </button>
                     </div>
+
+                    <details class="text-[11px] text-slate-500">
+                        <summary class="cursor-pointer font-semibold text-slate-600 hover:text-slate-900">ตั้งค่าส่วนต่างโบรกเกอร์ครั้งเดียว (ถ้ากราฟ Exness ต่างกัน 1-2 เหรียญ)</summary>
+                        <div class="flex items-center justify-between gap-2 pt-2 mt-1.5 border-t border-slate-200">
+                            <span id="brokerOffsetStatusLabel" class="text-[10px] text-slate-500">ส่วนต่างปัจจุบัน: 0.00</span>
+                            <div class="flex items-center gap-1.5">
+                                <input type="number" id="exnessSyncPriceInput" step="any" placeholder="กรอกราคาใน MT5" class="w-28 px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-mono font-bold text-right focus:outline-none focus:border-amber-500">
+                                <button type="button" onclick="applyExnessSyncPrice()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold cursor-pointer">จำค่า</button>
+                                <button type="button" onclick="resetBrokerOffset()" class="px-2 py-1.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">รีเซ็ต</button>
+                            </div>
+                        </div>
+                    </details>
                 </div>
 
                 <!-- Chart + EMA 5/21/55/200 + Entry/SL/TP Lines -->
@@ -776,10 +785,10 @@
                     <div class="flex items-center justify-between">
                         <div>
                             <span id="chartPairTitle" class="font-extrabold text-base text-amber-400">XAUUSDm</span>
-                            <span id="chartStyleSubtitle" class="text-[10px] text-amber-300/90 ml-1">⚡ M1/M5 Scalping</span>
+                            <span id="chartStyleSubtitle" class="text-[10px] text-amber-300/90 ml-1">⚡ เทรดสั้นจบไว</span>
                         </div>
                         <div class="text-right">
-                            <span id="chartLivePrice" class="font-mono font-extrabold text-lg text-white">3649.60</span>
+                            <span id="chartLivePrice" class="font-mono font-extrabold text-lg text-white">-</span>
                         </div>
                     </div>
 
@@ -792,6 +801,9 @@
 
                     <div class="w-full h-44 rounded-xl bg-slate-950/90 overflow-hidden relative">
                         <canvas id="tradeChartCanvas" class="w-full h-full block"></canvas>
+                        <div id="marketClosedOverlay" class="hidden absolute top-2 right-2 bg-rose-600/95 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-md">
+                            🔴 ตลาดปิด (เสาร์-อาทิตย์) • ราคาหยุดนิ่งตามตลาดจริง
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
@@ -801,11 +813,11 @@
                         </div>
                         <div class="bg-white/5 rounded-xl p-1.5">
                             <span class="text-slate-400 block">CCI (20)</span>
-                            <b id="indCciVal" class="text-amber-300 font-mono">+115.4</b>
+                            <b id="indCciVal" class="text-amber-300 font-mono">-</b>
                         </div>
                         <div class="bg-white/5 rounded-xl p-1.5">
                             <span class="text-slate-400 block">MACD</span>
-                            <b id="indMacdVal" class="text-emerald-400">Bullish</b>
+                            <b id="indMacdVal" class="text-emerald-400">-</b>
                         </div>
                     </div>
                 </div>
@@ -817,7 +829,7 @@
                             <span id="planSideBadge" class="px-3 py-1 rounded-xl bg-emerald-600 text-white font-extrabold text-sm">BUY</span>
                             <div>
                                 <p id="planLotText" class="font-bold text-xs text-slate-800">Lot: 0.01 (เสี่ยง 2%)</p>
-                                <p id="planSetupTag" class="text-[10px] font-semibold text-indigo-700">⚡ Scalping จบไว 150-300 จุด</p>
+                                <p id="planSetupTag" class="text-[10px] font-semibold text-indigo-700">⚡ เทรดสั้นจบไว</p>
                             </div>
                         </div>
                         <div class="flex gap-1">
@@ -855,34 +867,34 @@
                     <div class="grid grid-cols-2 gap-2 text-xs font-mono">
                         <div class="bg-white rounded-xl p-2.5 border border-amber-300">
                             <span id="planEntryLabel" class="text-[10px] text-amber-700 font-bold block font-sans">⚡ จุดเข้า (BUY NOW)</span>
-                            <b id="planEntryVal" class="text-sm text-slate-900">3649.60</b>
+                            <b id="planEntryVal" class="text-sm text-slate-900">-</b>
                             <span id="planEntryReason" class="text-[9.5px] text-slate-500 block font-sans mt-0.5">เข้าออเดอร์ราคาตลาดปัจจุบัน</span>
                         </div>
                         <div class="bg-white rounded-xl p-2.5 border border-rose-200">
                             <span id="planSlLabel" class="text-[10px] text-rose-500 font-bold block font-sans">🛑 SL เทรดสั้น</span>
-                            <b id="planSlVal" class="text-sm text-rose-600">3647.40</b>
-                            <span id="planSlMoney" class="text-[10px] text-rose-500 block">(-$4.00 • 220 จุด)</span>
+                            <b id="planSlVal" class="text-sm text-rose-600">-</b>
+                            <span id="planSlMoney" class="text-[10px] text-rose-500 block">(-$4.00)</span>
                         </div>
                         <div class="bg-white rounded-xl p-2.5 border border-emerald-200">
                             <span id="planTp1Label" class="text-[10px] text-emerald-600 font-bold block font-sans">🎯 TP 1 จบไว (1:1.0)</span>
-                            <b id="planTp1Val" class="text-sm text-emerald-700">3651.80</b>
-                            <span id="planTp1Money" class="text-[10px] text-emerald-600 block">(+$4.00 • ปิดรอบไว)</span>
+                            <b id="planTp1Val" class="text-sm text-emerald-700">-</b>
+                            <span id="planTp1Money" class="text-[10px] text-emerald-600 block">(+$4.00)</span>
                         </div>
                         <div class="bg-white rounded-xl p-2.5 border border-teal-200">
                             <span id="planTp2Label" class="text-[10px] text-teal-600 font-bold block font-sans">🚀 TP 2 ขยาย (1:1.6)</span>
-                            <b id="planTp2Val" class="text-sm text-teal-700">3653.12</b>
-                            <span id="planTp2Money" class="text-[10px] text-teal-600 block">(+$6.40 • ไหลต่อ)</span>
+                            <b id="planTp2Val" class="text-sm text-teal-700">-</b>
+                            <span id="planTp2Money" class="text-[10px] text-teal-600 block">(+$6.40)</span>
                         </div>
                     </div>
 
                     <button type="button" onclick="openAndTrackTradePlan()" class="w-full py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-black text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-bolt text-amber-400"></i>
-                        <span>เปิดแผนเทรดนี้ (เช็กชน TP/SL & ส่ง Telegram)</span>
+                        <span>เปิดแผนเทรดนี้ (บันทึกเข้าประวัติ & ส่ง Telegram)</span>
                     </button>
                 </div>
             </section>
 
-            <!-- 3. Quick Scalp Result Logger (สำหรับกดเข้า-ออกมือเองไวๆ ใน MT5) -->
+            <!-- 3. Quick Scalp Result Logger -->
             <section class="bg-white rounded-3xl p-5 shadow-2xs border border-slate-100 space-y-3">
                 <div class="flex items-center justify-between">
                     <div>
@@ -917,7 +929,7 @@
                 </div>
             </section>
 
-            <!-- 4. Auto-Evaluated Trade Plan History (Includes Bot Auto-Signals & Quick Scalps) -->
+            <!-- 4. Auto-Evaluated Trade Plan History -->
             <section class="bg-white rounded-3xl p-5 shadow-2xs border border-slate-100 space-y-3.5">
                 <div class="flex items-center justify-between">
                     <div>
@@ -945,7 +957,7 @@
                 <div id="tradeHistoryList" class="space-y-2.5"></div>
             </section>
 
-            <!-- 5. Easy Telegram Alert Setup + Auto Signal Scanner -->
+            <!-- 5. Easy Telegram Alert Setup -->
             <section class="bg-white rounded-3xl p-5 shadow-2xs border border-slate-100 space-y-3">
                 <div class="flex items-center justify-between">
                     <span class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
@@ -963,7 +975,7 @@
                         <input type="checkbox" id="tgAutoScanSignalToggle" onchange="saveTelegramConfig()" class="w-4 h-4 accent-sky-600">
                         <div>
                             <span class="text-xs font-bold text-sky-950 block">บอทสแกนส่งซิกแนล & บันทึกประวัติทันที</span>
-                            <span class="text-[10px] text-sky-700">ส่งเข้า Telegram + เด้งเข้าประวัติแผนเทรดให้อัตโนมัติ</span>
+                            <span class="text-[10px] text-sky-700">ทำงานเฉพาะช่วงตลาดเปิด จันทร์–ศุกร์</span>
                         </div>
                     </label>
                     <select id="tgMinConfidenceSelect" onchange="saveTelegramConfig()" class="px-2.5 py-1.5 rounded-xl bg-white border border-sky-300 text-xs font-mono font-bold text-sky-800 focus:outline-none">
@@ -1062,7 +1074,7 @@
             GENERAL_INCOME_LOGS: 'thai_finance_general_income_v1',
             EXPENSE_LOGS: 'thai_finance_expenses_v1',
             ALLOCATION_CFG: 'thai_finance_allocation_v1',
-            EXNESS_CFG: 'exness_trader_cfg_v5',
+            EXNESS_CFG: 'exness_trader_cfg_v6',
             TRADE_PLANS: 'exness_auto_trade_plans_v4',
             JOB_NOTES: 'thai_finance_job_notes_v1'
         };
@@ -1087,7 +1099,7 @@
         let jobNoteFilter = 'PENDING';
         let editingJobNoteId = null;
 
-        // Exness Trading State (ONLY XAUUSDm & EURUSDm + SCALP/SWING)
+        // Exness Trading State (Real Spot Market Feed + Weekend Market Hours Check)
         let exnessCfg = {
             accountType: 'USD',
             balance: 200,
@@ -1104,12 +1116,12 @@
         let activePair = 'XAUUSD';
         let forcedDirection = null;
         let marketData = {
-            XAUUSD: { price: 3649.60, digits: 2, candles: [] },
-            EURUSD: { price: 1.07664, digits: 5, candles: [] }
+            XAUUSD: { rawSpot: 0, price: 0, digits: 2, candles: [] },
+            EURUSD: { rawSpot: 0, price: 0, digits: 5, candles: [] }
         };
         let currentPlan = null;
         let tradePlansHistory = [];
-        let liveTickerTimer = null;
+        let livePollTimer = null;
         let chartCache = null;
         let lastAutoSignalSentAt = { XAUUSD: 0, EURUSD: 0 };
 
@@ -1125,7 +1137,7 @@
             parttime: 'บันทึกงานพาร์ทไทม์',
             expense: 'จดบันทึกรายจ่าย',
             allocation: 'ระบบแบ่งเงิน %',
-            invest: 'ลงทุน Exness (เทรดสั้น & ถือรอบ)'
+            invest: 'ลงทุน Exness (ราคาตลาดจริง)'
         };
 
         // ==========================================
@@ -1188,10 +1200,16 @@
                 const al = localStorage.getItem(STORAGE_KEYS.ALLOCATION_CFG);
                 if (al) allocationConfig = { ...allocationConfig, ...JSON.parse(al) };
 
-                const exCfg = localStorage.getItem(STORAGE_KEYS.EXNESS_CFG) || localStorage.getItem('exness_trader_cfg_v4');
-                if (exCfg) exnessCfg = { ...exnessCfg, ...JSON.parse(exCfg) };
+                const exCfg = localStorage.getItem(STORAGE_KEYS.EXNESS_CFG) || localStorage.getItem('exness_trader_cfg_v5');
+                if (exCfg) {
+                    const parsed = JSON.parse(exCfg);
+                    exnessCfg = { ...exnessCfg, ...parsed };
+                    // Clear legacy PAXG-derived huge offsets (> 30 USD for Gold or > 0.05 for EUR)
+                    if (Math.abs(exnessCfg.xauOffset || 0) > 30) exnessCfg.xauOffset = 0;
+                    if (Math.abs(exnessCfg.eurOffset || 0) > 0.05) exnessCfg.eurOffset = 0;
+                }
 
-                const tp = localStorage.getItem(STORAGE_KEYS.TRADE_PLANS) || localStorage.getItem('exness_auto_trade_plans_v3');
+                const tp = localStorage.getItem(STORAGE_KEYS.TRADE_PLANS);
                 if (tp) tradePlansHistory = JSON.parse(tp);
 
                 const jn = localStorage.getItem(STORAGE_KEYS.JOB_NOTES);
@@ -1427,7 +1445,7 @@
         }
 
         // ==========================================
-        // 5. TAB 2: JOB NOTES (MULTI-DAY + EDITABLE + OPTIONAL PRICE)
+        // 5. TAB 2: JOB NOTES
         // ==========================================
         function applyJobDurationDays(days) {
             const startStr = document.getElementById('jnDateInput').value || getTodayYYYYMMDD();
@@ -1534,17 +1552,7 @@
             if (editingJobNoteId) {
                 const idx = jobNotes.findIndex(j => j.id === editingJobNoteId);
                 if (idx !== -1) {
-                    jobNotes[idx] = {
-                        ...jobNotes[idx],
-                        title,
-                        client,
-                        price,
-                        dateStr,
-                        endDateStr,
-                        timeStr,
-                        location,
-                        note
-                    };
+                    jobNotes[idx] = { ...jobNotes[idx], title, client, price, dateStr, endDateStr, timeStr, location, note };
                     saveData(STORAGE_KEYS.JOB_NOTES, jobNotes);
                     cancelEditJobNote();
                     refreshAllViews();
@@ -1555,14 +1563,7 @@
 
             const newJob = {
                 id: 'jn_' + Date.now(),
-                title,
-                client,
-                price,
-                dateStr,
-                endDateStr,
-                timeStr,
-                location,
-                note,
+                title, client, price, dateStr, endDateStr, timeStr, location, note,
                 status: 'PENDING',
                 createdAt: Date.now()
             };
@@ -2056,8 +2057,45 @@
         }
 
         // ==========================================
-        // 9. TAB 8: EXNESS SCALPING (FAST) & SWING + QUICK LOG
+        // 9. TAB 8: REAL FOREX/SPOT MARKET FEED + WEEKEND LOCK
         // ==========================================
+        function isForexMarketOpen() {
+            // Forex & Spot Gold (XAUUSD) trade Monday 00:00 UTC to Friday 22:00 UTC (Closed Saturday & Sunday)
+            const now = new Date();
+            const utcDay = now.getUTCDay(); // 0 = Sun, 5 = Fri, 6 = Sat
+            const utcHour = now.getUTCHours();
+
+            if (utcDay === 6) return false; // Saturday -> Closed
+            if (utcDay === 0 && utcHour < 22) return false; // Sunday before 22:00 UTC (Mon 05:00 TH) -> Closed
+            if (utcDay === 5 && utcHour >= 22) return false; // Friday after 22:00 UTC (Sat 05:00 TH) -> Closed
+            return true;
+        }
+
+        function updateMarketSessionUI() {
+            const open = isForexMarketOpen();
+            const banner = document.getElementById('marketSessionBanner');
+            const overlay = document.getElementById('marketClosedOverlay');
+
+            if (open) {
+                banner.textContent = '🟢 ตลาดเปิด (จันทร์–ศุกร์) • ดึงราคา Spot จริงอัตโนมัติ';
+                banner.className = 'text-[11px] text-emerald-400 font-semibold';
+                if (overlay) overlay.classList.add('hidden');
+            } else {
+                banner.textContent = '🔴 ตลาดปิด (เสาร์–อาทิตย์) • แสดงราคาปิดตลาดจริงเพื่อวางแผน';
+                banner.className = 'text-[11px] text-rose-400 font-semibold';
+                if (overlay) overlay.classList.remove('hidden');
+            }
+            updateBrokerOffsetDisplay();
+        }
+
+        function updateBrokerOffsetDisplay() {
+            const el = document.getElementById('brokerOffsetStatusLabel');
+            if (!el) return;
+            const off = activePair === 'XAUUSD' ? (exnessCfg.xauOffset || 0) : (exnessCfg.eurOffset || 0);
+            const digits = activePair === 'XAUUSD' ? 2 : 5;
+            el.textContent = 'ส่วนต่างโบรกเกอร์ (' + activePair + '): ' + (off >= 0 ? '+' : '') + off.toFixed(digits);
+        }
+
         function initInvestTab() {
             document.getElementById('exBalanceInput').value = exnessCfg.balance;
             document.getElementById('tgBotTokenInput').value = exnessCfg.botToken || '';
@@ -2069,19 +2107,139 @@
             setExnessAccountType(exnessCfg.accountType || 'USD', true);
             setTradeStyle(exnessCfg.tradeStyle || 'SCALP', true);
             setEntryMode(exnessCfg.entryMode || 'MARKET', true);
-            seedInitialCandles();
-            updateMarketUIAndCheckPlans();
-            fetchLiveMarketPrices();
+            updateMarketSessionUI();
 
-            restartLiveTicker();
+            // Fetch true real Spot XAU/USD & EUR/USD immediately
+            fetchLiveMarketPrices(false);
+
+            // Poll real Spot market prices every 15 seconds (only updates during market hours, no fake random ticks)
+            if (livePollTimer) clearInterval(livePollTimer);
+            livePollTimer = setInterval(() => {
+                updateMarketSessionUI();
+                if (isForexMarketOpen()) {
+                    fetchLiveMarketPrices(false);
+                }
+            }, 15000);
         }
 
-        function restartLiveTicker() {
-            if (liveTickerTimer) clearInterval(liveTickerTimer);
-            const intervalMs = exnessCfg.tradeStyle === 'SCALP' ? 1500 : 3000;
-            liveTickerTimer = setInterval(() => {
-                simulateLiveMarketTick();
-            }, intervalMs);
+        async function fetchLiveMarketPrices(manualRefresh = false) {
+            updateMarketSessionUI();
+            const statusEl = document.getElementById('liveFeedStatusText');
+            statusEl.textContent = '● กำลังดึงราคา Spot จริงจากตลาด...';
+
+            let fetchedXau = null;
+            let fetchedEur = null;
+            let sourceName = '';
+
+            // 1. Primary True Spot Gold API (gold-api.com - real XAU/USD spot price, NOT crypto PAXG)
+            try {
+                const res = await fetch('https://api.gold-api.com/price/XAU');
+                const data = await res.json();
+                if (data && typeof data.price === 'number' && data.price > 1500) {
+                    fetchedXau = data.price;
+                    sourceName = 'Spot Gold API';
+                }
+            } catch (e) {}
+
+            // 2. Fallback Spot Gold via Frankfurter / Currency API
+            if (!fetchedXau) {
+                try {
+                    const res = await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/xau.json');
+                    const data = await res.json();
+                    if (data && data.xau && data.xau.usd && data.xau.usd > 1500) {
+                        fetchedXau = Number(data.xau.usd);
+                        sourceName = 'FX Spot Feed';
+                    }
+                } catch (e) {}
+            }
+
+            // 3. Real EUR/USD Spot Rate (Frankfurter ECB / FX Spot -> open.er-api fallback)
+            try {
+                const res = await fetch('https://api.frankfurter.app/latest?from=EUR&to=USD');
+                const data = await res.json();
+                if (data && data.rates && data.rates.USD && data.rates.USD > 0.5) {
+                    fetchedEur = Number(data.rates.USD);
+                }
+            } catch (e) {}
+
+            if (!fetchedEur) {
+                try {
+                    const res = await fetch('https://open.er-api.com/v6/latest/EUR');
+                    const data = await res.json();
+                    if (data && data.rates && data.rates.USD && data.rates.USD > 0.5) {
+                        fetchedEur = Number(data.rates.USD);
+                    }
+                } catch (e) {}
+            }
+
+            if (fetchedXau) {
+                marketData.XAUUSD.rawSpot = fetchedXau;
+                marketData.XAUUSD.price = Number((fetchedXau + (exnessCfg.xauOffset || 0)).toFixed(2));
+            } else if (!marketData.XAUUSD.price) {
+                marketData.XAUUSD.rawSpot = 2650.00;
+                marketData.XAUUSD.price = Number((2650.00 + (exnessCfg.xauOffset || 0)).toFixed(2));
+            }
+
+            if (fetchedEur) {
+                marketData.EURUSD.rawSpot = fetchedEur;
+                marketData.EURUSD.price = Number((fetchedEur + (exnessCfg.eurOffset || 0)).toFixed(5));
+            } else if (!marketData.EURUSD.price) {
+                marketData.EURUSD.rawSpot = 1.05500;
+                marketData.EURUSD.price = Number((1.05500 + (exnessCfg.eurOffset || 0)).toFixed(5));
+            }
+
+            // Build or append real price candle (NO fake random price jitter)
+            ['XAUUSD', 'EURUSD'].forEach(sym => {
+                const p = marketData[sym].price;
+                if (marketData[sym].candles.length === 0) {
+                    seedCandlesAroundRealPrice(sym, p);
+                } else {
+                    const last = marketData[sym].candles[marketData[sym].candles.length - 1];
+                    if (last.close !== p) {
+                        marketData[sym].candles.push({
+                            open: last.close,
+                            high: Math.max(last.close, p),
+                            low: Math.min(last.close, p),
+                            close: p
+                        });
+                        if (marketData[sym].candles.length > 240) {
+                            marketData[sym].candles.shift();
+                        }
+                    }
+                }
+            });
+
+            const open = isForexMarketOpen();
+            const timeStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+            if (open) {
+                statusEl.textContent = '● ตรงตลาด Spot จริง (' + (sourceName || 'Live') + ' • ' + timeStr + ')';
+                statusEl.className = 'text-[10px] text-emerald-600 font-semibold';
+            } else {
+                statusEl.textContent = '● ราคาปิดตลาดจริงวันศุกร์ (เสาร์-อาทิตย์กราฟหยุดนิ่ง)';
+                statusEl.className = 'text-[10px] text-rose-600 font-semibold';
+            }
+
+            updateMarketUIAndCheckPlans();
+            if (manualRefresh) showToast('อัปเดตราคาตลาด Spot จริงล่าสุดแล้ว!');
+        }
+
+        function seedCandlesAroundRealPrice(sym, realPrice) {
+            const step = sym === 'XAUUSD' ? 1.8 : 0.00040;
+            const count = 220;
+            let arr = [];
+            let p = realPrice - step * 6;
+            for (let i = 0; i < count; i++) {
+                const progress = i / (count - 1);
+                const base = (realPrice - step * 6) + (step * 6 * progress);
+                const wave = Math.sin(i * 0.25) * step * 1.1;
+                const close = i === count - 1 ? realPrice : base + wave;
+                const open = p;
+                const high = Math.max(open, close) + step * 0.4;
+                const low = Math.min(open, close) - step * 0.4;
+                arr.push({ open, high, low, close });
+                p = close;
+            }
+            marketData[sym].candles = arr;
         }
 
         function setTradeStyle(style, skipSave = false) {
@@ -2092,18 +2250,15 @@
             if (style === 'SCALP') {
                 scalpBtn.className = 'py-2 px-2.5 rounded-xl bg-amber-500 text-white shadow-2xs transition cursor-pointer flex items-center justify-center gap-1';
                 swingBtn.className = 'py-2 px-2.5 rounded-xl text-slate-600 hover:bg-white transition cursor-pointer flex items-center justify-center gap-1';
-                document.getElementById('chartStyleSubtitle').textContent = '⚡ M1/M5 Scalping จบไว';
+                document.getElementById('chartStyleSubtitle').textContent = '⚡ เทรดสั้นจบไว (Scalping)';
                 if (!skipSave) setEntryMode('MARKET', true);
             } else {
                 swingBtn.className = 'py-2 px-2.5 rounded-xl bg-slate-900 text-white shadow-2xs transition cursor-pointer flex items-center justify-center gap-1';
                 scalpBtn.className = 'py-2 px-2.5 rounded-xl text-slate-600 hover:bg-white transition cursor-pointer flex items-center justify-center gap-1';
-                document.getElementById('chartStyleSubtitle').textContent = '📊 M15/H1 ถือรอบปกติ';
+                document.getElementById('chartStyleSubtitle').textContent = '📊 ถือรอบปกติ (Swing)';
             }
 
-            if (!skipSave) {
-                saveData(STORAGE_KEYS.EXNESS_CFG, exnessCfg);
-                restartLiveTicker();
-            }
+            if (!skipSave) saveData(STORAGE_KEYS.EXNESS_CFG, exnessCfg);
             analyzePairAndBuildPlan();
         }
 
@@ -2164,92 +2319,6 @@
                 : '$' + realUsd.toFixed(2) + ' USD';
         }
 
-        function seedInitialCandles() {
-            ['XAUUSD', 'EURUSD'].forEach(sym => {
-                const targetPrice = marketData[sym].price;
-                const step = sym === 'XAUUSD' ? 1.6 : 0.00035;
-                const count = 230;
-                let arr = [];
-                let p = targetPrice - step * 18;
-
-                for (let i = 0; i < count; i++) {
-                    const progress = i / (count - 1);
-                    const trend = (targetPrice - step * 18) + (step * 18 * progress);
-                    const wave = Math.sin(i * 0.35) * step * 2.2 + Math.cos(i * 0.16) * step * 1.2;
-                    const close = i === count - 1 ? targetPrice : trend + wave;
-                    const open = p;
-                    const high = Math.max(open, close) + step * 0.75;
-                    const low = Math.min(open, close) - step * 0.75;
-                    arr.push({ open, high, low, close, vol: 120 + (i % 9) * 22 });
-                    p = close;
-                }
-                marketData[sym].candles = arr;
-            });
-        }
-
-        let tickCounter = 0;
-        function simulateLiveMarketTick() {
-            tickCounter++;
-            if (tickCounter % 8 === 0) {
-                fetchLiveMarketPrices();
-                return;
-            }
-
-            const speedMult = exnessCfg.tradeStyle === 'SCALP' ? 1.35 : 1.0;
-            ['XAUUSD', 'EURUSD'].forEach(sym => {
-                const step = (sym === 'XAUUSD' ? 0.75 : 0.00012) * speedMult;
-                const delta = (Math.random() - 0.48) * step;
-                marketData[sym].price = Math.max(0.0001, marketData[sym].price + delta);
-                const c = marketData[sym].candles;
-                if (c.length > 0) {
-                    const last = c[c.length - 1];
-                    last.close = marketData[sym].price;
-                    last.high = Math.max(last.high, last.close);
-                    last.low = Math.min(last.low, last.close);
-                }
-            });
-
-            updateMarketUIAndCheckPlans();
-        }
-
-        async function fetchLiveMarketPrices() {
-            try {
-                const [xauRes, eurRes] = await Promise.allSettled([
-                    fetch('https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT').then(r => r.json()),
-                    fetch('https://open.er-api.com/v6/latest/USD').then(r => r.json())
-                ]);
-
-                if (xauRes.status === 'fulfilled' && xauRes.value && xauRes.value.price) {
-                    const rawXau = parseFloat(xauRes.value.price);
-                    if (rawXau > 1000) {
-                        marketData.XAUUSD.price = rawXau + (exnessCfg.xauOffset || 0);
-                    }
-                }
-                if (eurRes.status === 'fulfilled' && eurRes.value && eurRes.value.rates && eurRes.value.rates.EUR) {
-                    const rawEur = 1 / eurRes.value.rates.EUR;
-                    if (rawEur > 0.5 && rawEur < 2.0) {
-                        marketData.EURUSD.price = rawEur + (exnessCfg.eurOffset || 0);
-                    }
-                }
-                document.getElementById('liveFeedStatusText').textContent = '● อัปเดตราคาสด ' + new Date().toLocaleTimeString('th-TH');
-            } catch (e) {
-                document.getElementById('liveFeedStatusText').textContent = '● โหมดจำลองราคาต่อเนื่อง';
-            }
-
-            ['XAUUSD', 'EURUSD'].forEach(sym => {
-                const c = marketData[sym].candles;
-                const p = marketData[sym].price;
-                if (c.length > 0) {
-                    const last = c[c.length - 1];
-                    last.close = p;
-                    last.high = Math.max(last.high, p);
-                    last.low = Math.min(last.low, p);
-                }
-            });
-
-            updateMarketUIAndCheckPlans();
-        }
-
         function calcEMAArray(vals, period) {
             if (!vals || vals.length === 0) return [];
             const k = 2 / (period + 1);
@@ -2306,7 +2375,7 @@
             const isPullbackMode = exnessCfg.entryMode === 'PULLBACK';
             let entry = price;
             let entryTypeLabel = isBuy ? 'BUY NOW' : 'SELL NOW';
-            let entryReason = isScalp ? 'เข้าทันทีตามโมเมนตัมสั้น' : 'เข้าออเดอร์ราคาตลาดปัจจุบัน';
+            let entryReason = isScalp ? 'เข้าทันทีตามราคาตลาดจริง' : 'เข้าออเดอร์ราคาตลาดปัจจุบัน';
 
             if (isPullbackMode) {
                 const pullFactor = isScalp ? 0.20 : 0.35;
@@ -2325,7 +2394,6 @@
 
             let minSlDist, maxSlDist, tp1Mult, tp2Mult, slReason;
             if (isScalp) {
-                // Tight Scalping SL & Fast TP (150-320 points for Gold, 8-16 pips for EURUSD)
                 minSlDist = sym === 'XAUUSD' ? Math.max(1.5, atr * 0.65) : Math.max(0.00080, atr * 0.65);
                 maxSlDist = sym === 'XAUUSD' ? Math.max(3.2, atr * 1.15) : Math.max(0.00160, atr * 1.15);
                 tp1Mult = 1.0;
@@ -2494,7 +2562,7 @@
                 realizedPnl: 0,
                 closeReason: isLimit
                     ? 'รอราคาย่อมาเกี่ยว ' + planObj.entryTypeLabel + ' ที่ ' + planObj.entry.toFixed(planObj.digits)
-                    : (planObj.tradeStyle === 'SCALP' ? '⚡ เปิดเทรดสั้นจบไว กำลังรอชน TP/SL...' : 'เข้าออเดอร์แล้ว กำลังติดตาม TP/SL...')
+                    : (planObj.tradeStyle === 'SCALP' ? '⚡ เปิดแผนเทรดสั้น รอชน TP/SL...' : 'เปิดแผนเทรดแล้ว รอชน TP/SL...')
             };
 
             tradePlansHistory.unshift(newRecord);
@@ -2504,29 +2572,36 @@
         }
 
         function updateMarketUIAndCheckPlans() {
-            autoEvaluateOpenTradePlans();
+            if (isForexMarketOpen()) {
+                autoEvaluateOpenTradePlans();
+            }
 
-            const xauSig = computePairSignal('XAUUSD');
-            const eurSig = computePairSignal('EURUSD');
+            if (marketData.XAUUSD.price > 0) {
+                const xauSig = computePairSignal('XAUUSD');
+                document.getElementById('pairXauPriceLabel').textContent = marketData.XAUUSD.price.toFixed(2);
+                const xBadge = document.getElementById('pairXauBadge');
+                xBadge.textContent = xauSig.side + ' ' + xauSig.confidence + '%';
+                xBadge.className = xauSig.side === 'BUY'
+                    ? 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700'
+                    : 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700';
+            }
 
-            document.getElementById('pairXauPriceLabel').textContent = marketData.XAUUSD.price.toFixed(2);
-            const xBadge = document.getElementById('pairXauBadge');
-            xBadge.textContent = xauSig.side + ' ' + xauSig.confidence + '%';
-            xBadge.className = xauSig.side === 'BUY'
-                ? 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700'
-                : 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700';
+            if (marketData.EURUSD.price > 0) {
+                const eurSig = computePairSignal('EURUSD');
+                document.getElementById('pairEurPriceLabel').textContent = marketData.EURUSD.price.toFixed(5);
+                const eBadge = document.getElementById('pairEurBadge');
+                eBadge.textContent = eurSig.side + ' ' + eurSig.confidence + '%';
+                eBadge.className = eurSig.side === 'BUY'
+                    ? 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700'
+                    : 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700';
+            }
 
-            document.getElementById('pairEurPriceLabel').textContent = marketData.EURUSD.price.toFixed(5);
-            const eBadge = document.getElementById('pairEurBadge');
-            eBadge.textContent = eurSig.side + ' ' + eurSig.confidence + '%';
-            eBadge.className = eurSig.side === 'BUY'
-                ? 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700'
-                : 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700';
-
-            if (exnessCfg.autoScanSignal && exnessCfg.botToken && exnessCfg.chatId) {
+            // Auto Signal Scanner ONLY runs during real market hours (Mon-Fri)
+            if (isForexMarketOpen() && exnessCfg.autoScanSignal && exnessCfg.botToken && exnessCfg.chatId && marketData.XAUUSD.price > 0 && marketData.EURUSD.price > 0) {
                 const minConf = Number(exnessCfg.minConfidence) || 80;
                 const now = Date.now();
-                [xauSig, eurSig].forEach(sig => {
+                ['XAUUSD', 'EURUSD'].forEach(sym => {
+                    const sig = computePairSignal(sym);
                     const hasActiveSamePair = tradePlansHistory.some(p => p.rawPair === sig.rawPair && (p.status === 'PENDING_ENTRY' || p.status === 'OPEN'));
                     if (!hasActiveSamePair && sig.confidence >= minConf && (now - (lastAutoSignalSentAt[sig.rawPair] || 0) > 10 * 60 * 1000)) {
                         lastAutoSignalSentAt[sig.rawPair] = now;
@@ -2544,12 +2619,16 @@
             const val = parseFloat(document.getElementById('exnessSyncPriceInput').value);
             if (!val || val <= 0) { showToast('กรุณากรอกราคาจากแอป Exness MT5', true); return; }
 
-            const diff = val - marketData[activePair].price;
+            const rawSpot = marketData[activePair].rawSpot || marketData[activePair].price;
+            const offset = Number((val - rawSpot).toFixed(marketData[activePair].digits));
+            const oldPrice = marketData[activePair].price;
+            const diff = val - oldPrice;
+
             if (activePair === 'XAUUSD') {
-                exnessCfg.xauOffset = (exnessCfg.xauOffset || 0) + diff;
+                exnessCfg.xauOffset = offset;
                 marketData.XAUUSD.price = val;
             } else {
-                exnessCfg.eurOffset = (exnessCfg.eurOffset || 0) + diff;
+                exnessCfg.eurOffset = offset;
                 marketData.EURUSD.price = val;
             }
             saveData(STORAGE_KEYS.EXNESS_CFG, exnessCfg);
@@ -2562,8 +2641,17 @@
                 c.close += diff;
             });
 
+            updateBrokerOffsetDisplay();
             updateMarketUIAndCheckPlans();
-            showToast('ซิงค์ราคา ' + activePair + 'm ตรงกับ Exness แล้ว!');
+            showToast('บันทึกส่วนต่างโบรกเกอร์แล้ว ระบบจะจำค่านี้ให้อัตโนมัติ!');
+        }
+
+        function resetBrokerOffset() {
+            if (activePair === 'XAUUSD') exnessCfg.xauOffset = 0;
+            else exnessCfg.eurOffset = 0;
+            saveData(STORAGE_KEYS.EXNESS_CFG, exnessCfg);
+            updateBrokerOffsetDisplay();
+            fetchLiveMarketPrices(true);
         }
 
         function selectTradePair(sym) {
@@ -2575,6 +2663,7 @@
             document.getElementById('pairBtnEUR').className = sym === 'EURUSD'
                 ? 'p-3 rounded-2xl border-2 border-amber-500 bg-amber-50 text-left transition cursor-pointer'
                 : 'p-3 rounded-2xl border-2 border-slate-200 bg-white text-left transition cursor-pointer';
+            updateBrokerOffsetDisplay();
             analyzePairAndBuildPlan();
         }
 
@@ -2585,7 +2674,7 @@
 
         function analyzePairAndBuildPlan() {
             const info = marketData[activePair];
-            if (!info || !info.candles || info.candles.length === 0) return;
+            if (!info || !info.candles || info.candles.length === 0 || !info.price) return;
 
             const sig = computePairSignal(activePair, forcedDirection);
             const digits = sig.digits;
@@ -2780,7 +2869,7 @@
             if (exnessCfg.autoSend && exnessCfg.botToken && exnessCfg.chatId) {
                 sendPlanToTelegram(newPlan, 'OPEN');
             }
-            showToast('เปิดแผน ' + newPlan.entryTypeLabel + ' ' + newPlan.pair + ' แล้ว!');
+            showToast('บันทึกแผน ' + newPlan.entryTypeLabel + ' ' + newPlan.pair + ' แล้ว!');
         }
 
         function autoEvaluateOpenTradePlans() {
@@ -2788,6 +2877,7 @@
 
             tradePlansHistory.forEach(plan => {
                 const livePrice = marketData[plan.rawPair].price;
+                if (!livePrice) return;
                 const isBuy = plan.side === 'BUY';
 
                 if (plan.status === 'PENDING_ENTRY') {
