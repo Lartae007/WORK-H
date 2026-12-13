@@ -690,22 +690,27 @@
 
             <!-- 1. Exness Account Capital + Daily Trade Quota Guard (2 Trades/Day) -->
             <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 text-white rounded-3xl p-5 shadow-lg space-y-3.5">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-400 flex items-center justify-center font-bold text-sm">Ex</span>
-                        <div>
-                            <h2 class="font-bold text-sm text-white">พอร์ต Exness ของฉัน</h2>
-                            <p id="marketSessionBanner" class="text-[11px] text-emerald-400 font-semibold">🟢 กำลังตรวจสอบสถานะตลาด...</p>
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-400 flex items-center justify-center font-bold text-sm shrink-0">Ex</span>
+                        <div class="min-w-0">
+                            <h2 class="font-bold text-sm text-white truncate">พอร์ต Exness ของฉัน</h2>
+                            <p id="marketSessionBanner" class="text-[11px] text-emerald-400 font-semibold truncate">🟢 กำลังตรวจสอบสถานะตลาด...</p>
                         </div>
                     </div>
 
-                    <div class="flex bg-black/40 p-1 rounded-xl border border-white/10 text-xs font-bold">
-                        <button type="button" id="accTypeUsdBtn" onclick="setExnessAccountType('USD')" class="px-3 py-1 rounded-lg bg-amber-400 text-slate-900 transition cursor-pointer">
-                            USD ($)
-                        </button>
-                        <button type="button" id="accTypeCentBtn" onclick="setExnessAccountType('CENT')" class="px-3 py-1 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">
-                            Cent (USC)
-                        </button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <a href="https://www.forexfactory.com/calendar?day=today" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[10px] shadow-xs transition">
+                            🚨 เช็กข่าวแดง
+                        </a>
+                        <div class="flex bg-black/40 p-1 rounded-xl border border-white/10 text-[11px] font-bold">
+                            <button type="button" id="accTypeUsdBtn" onclick="setExnessAccountType('USD')" class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-900 transition cursor-pointer">
+                                USD
+                            </button>
+                            <button type="button" id="accTypeCentBtn" onclick="setExnessAccountType('CENT')" class="px-2 py-0.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">
+                                Cent
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -931,6 +936,44 @@
                 </div>
             </section>
 
+            <!-- 3.5 Custom Risk & Lot Calculator -->
+            <section class="bg-white rounded-3xl p-5 shadow-2xs border border-slate-100 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-calculator text-indigo-600"></i>
+                            <span>คำนวณ Lot Size & ความเสี่ยง (กำหนดเอง)</span>
+                        </h3>
+                        <p class="text-[11px] text-slate-400">คำนวณขนาด Lot จากพอร์ต <b id="calcAccountModeLabel">USD</b></p>
+                    </div>
+                    <button type="button" onclick="syncCalcFromCurrentPlan()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px] cursor-pointer">
+                        ดึง SL จากแผนบน
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="bg-slate-50 rounded-2xl p-2.5 border border-slate-200">
+                        <label class="text-[10px] font-semibold text-slate-500 block">ความเสี่ยงที่รับได้ (%)</label>
+                        <input type="number" id="customRiskPctInput" value="2" step="0.5" min="0.1" max="50" oninput="recalcCustomLot()" class="w-full font-extrabold font-mono text-base text-slate-800 bg-transparent focus:outline-none mt-0.5">
+                    </div>
+                    <div class="bg-slate-50 rounded-2xl p-2.5 border border-slate-200">
+                        <label class="text-[10px] font-semibold text-slate-500 block">ระยะ SL (จุด / Points)</label>
+                        <input type="number" id="customSlPointsInput" value="350" step="10" min="10" oninput="recalcCustomLot()" class="w-full font-extrabold font-mono text-base text-slate-800 bg-transparent focus:outline-none mt-0.5">
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 text-white rounded-2xl p-3 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] text-slate-400 block">เงินที่ยอมเสียได้สูงสุด</span>
+                        <b id="customRiskMoneyOut" class="font-mono text-sm text-rose-400">-$4.00 USD</b>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[10px] text-slate-400 block">ขนาด Lot ที่แนะนำ</span>
+                        <b id="customLotOut" class="font-mono text-lg text-emerald-400">0.01 Lot</b>
+                    </div>
+                </div>
+            </section>
+
             <!-- 4. Quick Result Logger -->
             <section class="bg-white rounded-3xl p-5 shadow-2xs border border-slate-100 space-y-3">
                 <div>
@@ -1024,10 +1067,11 @@
                     <input type="text" id="tgBotTokenInput" oninput="saveTelegramConfig()" placeholder="วาง Bot Token (จาก @BotFather)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono focus:outline-none focus:border-sky-500">
                     <div class="flex gap-2">
                         <input type="text" id="tgChatIdInput" oninput="saveTelegramConfig()" placeholder="วาง Chat ID (จาก @userinfobot)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono focus:outline-none focus:border-sky-500">
-                        <button type="button" onclick="sendTestTelegramAlert()" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs shrink-0 cursor-pointer">
-                            ทดสอบส่ง
+                        <button type="button" onclick="sendTestTelegramAlert()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-xs shrink-0 cursor-pointer">
+                            🧪 ทดสอบส่ง
                         </button>
                     </div>
+                    <p class="text-[10px] text-slate-400">ปุ่ม "🧪 ทดสอบส่ง" จะส่งข้อความระบุป้ายกำกับ <b>[ข้อความทดสอบระบบ]</b> ชัดเจน และไม่บันทึกเข้าประวัติเทรด</p>
                 </div>
             </section>
         </main>
@@ -2103,7 +2147,6 @@
 
         function getThaiTradingSessionInfo() {
             const now = new Date();
-            // Convert current time to Asia/Bangkok hour (UTC+7)
             const utcMinutes = now.getUTCHours() * 60 + now.getUTCMinutes();
             const thMinutes = (utcMinutes + 7 * 60) % (24 * 60);
             const thHour = Math.floor(thMinutes / 60);
@@ -2122,7 +2165,7 @@
 
         function getTodayTradeStats() {
             const todayStr = getTodayYYYYMMDD();
-            const todayTrades = tradePlansHistory.filter(p => p.dateStr === todayStr);
+            const todayTrades = tradePlansHistory.filter(p => p.dateStr === todayStr && !p.isTest);
             const count = todayTrades.length;
             const consecutiveLosses = (() => {
                 let streak = 0;
@@ -2142,15 +2185,14 @@
 
             if (open) {
                 banner.textContent = '🟢 ตลาดเปิด (จันทร์–ศุกร์) • ระบบสแกน H1 + M15 ทำงาน';
-                banner.className = 'text-[11px] text-emerald-400 font-semibold';
+                banner.className = 'text-[11px] text-emerald-400 font-semibold truncate';
                 if (overlay) overlay.classList.add('hidden');
             } else {
                 banner.textContent = '🔴 ตลาดปิด (เสาร์–อาทิตย์) • ราคาปิดวันศุกร์';
-                banner.className = 'text-[11px] text-rose-400 font-semibold';
+                banner.className = 'text-[11px] text-rose-400 font-semibold truncate';
                 if (overlay) overlay.classList.remove('hidden');
             }
 
-            // Update Session Quality & Daily 2-Trade Quota Guard
             const sess = getThaiTradingSessionInfo();
             const sessEl = document.getElementById('sessionQualityText');
             if (sessEl) {
@@ -2244,10 +2286,10 @@
             setTradeStyle(exnessCfg.tradeStyle || 'SWING', true);
             setEntryMode(exnessCfg.entryMode || 'PULLBACK', true);
             updateMarketSessionUI();
+            recalcCustomLot();
 
             fetchLiveMarketPrices(false);
 
-            // Auto-poll every 30 seconds (conserves Twelve Data 8 req/min free quota)
             if (livePollTimer) clearInterval(livePollTimer);
             livePollTimer = setInterval(() => {
                 updateMarketSessionUI();
@@ -2283,7 +2325,6 @@
 
             if (key.length >= 16) {
                 try {
-                    // Fetch M15 for both pairs every cycle
                     const [xauM15, eurM15] = await Promise.all([
                         fetchTwelveDataTimeframe('XAU/USD', '15min', 120, key),
                         fetchTwelveDataTimeframe('EUR/USD', '15min', 120, key)
@@ -2300,7 +2341,6 @@
                         usedTwelveData = true;
                     }
 
-                    // Fetch H1 trend candles once every 5 minutes to stay well within free API limits
                     const now = Date.now();
                     if (manualRefresh || (now - lastH1FetchAt > 5 * 60 * 1000) || marketData.XAUUSD.h1Candles.length === 0) {
                         const [xauH1, eurH1] = await Promise.all([
@@ -2316,7 +2356,6 @@
                 }
             }
 
-            // Fallback Free Spot Feed if no Twelve Data API Key
             if (!usedTwelveData) {
                 let fetchedXau = null;
                 let fetchedEur = null;
@@ -2441,23 +2480,27 @@
             exnessCfg.accountType = type;
             const usdBtn = document.getElementById('accTypeUsdBtn');
             const centBtn = document.getElementById('accTypeCentBtn');
+            const calcModeLbl = document.getElementById('calcAccountModeLabel');
 
             if (type === 'USD') {
-                usdBtn.className = 'px-3 py-1 rounded-lg bg-amber-400 text-slate-900 transition cursor-pointer';
-                centBtn.className = 'px-3 py-1 rounded-lg text-slate-300 hover:text-white transition cursor-pointer';
+                usdBtn.className = 'px-2 py-0.5 rounded-lg bg-amber-400 text-slate-900 transition cursor-pointer';
+                centBtn.className = 'px-2 py-0.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer';
                 document.getElementById('exBalanceInputLabel').textContent = 'ยอดเงินในพอร์ต (USD)';
                 document.getElementById('exBalancePrefix').textContent = '$';
                 document.getElementById('qsCurrencyHint').textContent = '$';
+                if (calcModeLbl) calcModeLbl.textContent = 'USD';
             } else {
-                centBtn.className = 'px-3 py-1 rounded-lg bg-amber-400 text-slate-900 transition cursor-pointer';
-                usdBtn.className = 'px-3 py-1 rounded-lg text-slate-300 hover:text-white transition cursor-pointer';
+                centBtn.className = 'px-2 py-0.5 rounded-lg bg-amber-400 text-slate-900 transition cursor-pointer';
+                usdBtn.className = 'px-2 py-0.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer';
                 document.getElementById('exBalanceInputLabel').textContent = 'ยอดเงินในพอร์ต (Cent / USC)';
                 document.getElementById('exBalancePrefix').textContent = '¢';
                 document.getElementById('qsCurrencyHint').textContent = '¢';
+                if (calcModeLbl) calcModeLbl.textContent = 'Cent (USC)';
             }
 
             if (!skipSave) saveData(STORAGE_KEYS.EXNESS_CFG, exnessCfg);
             updateExnessCapitalDisplay();
+            recalcCustomLot();
             analyzePairAndBuildPlan();
         }
 
@@ -2465,6 +2508,7 @@
             exnessCfg.balance = Math.max(0, parseFloat(document.getElementById('exBalanceInput').value) || 0);
             saveData(STORAGE_KEYS.EXNESS_CFG, exnessCfg);
             updateExnessCapitalDisplay();
+            recalcCustomLot();
             analyzePairAndBuildPlan();
         }
 
@@ -2477,6 +2521,36 @@
             document.getElementById('exRealUsdValue').textContent = exnessCfg.accountType === 'CENT'
                 ? formatMoney(exnessCfg.balance) + ' USC ($' + realUsd.toFixed(2) + ')'
                 : '$' + realUsd.toFixed(2) + ' USD';
+        }
+
+        // Custom Risk & Lot Calculator Functions
+        function syncCalcFromCurrentPlan() {
+            if (!currentPlan) return;
+            document.getElementById('customSlPointsInput').value = currentPlan.pipsCount || 350;
+            recalcCustomLot();
+            showToast('ดึงระยะ SL ' + (currentPlan.pipsCount || 350) + ' จุด จากแผนปัจจุบันแล้ว');
+        }
+
+        function recalcCustomLot() {
+            const riskPct = Math.max(0, parseFloat(document.getElementById('customRiskPctInput')?.value) || 0);
+            const slPoints = Math.max(1, parseFloat(document.getElementById('customSlPointsInput')?.value) || 350);
+            const balance = Math.max(0, exnessCfg.balance || 0);
+            const isCent = exnessCfg.accountType === 'CENT';
+
+            const riskMoney = balance * (riskPct / 100);
+            // XAUUSD: 1.00 Std Lot = $1 per point (100 pts = $100) | EURUSD: 1.00 Std Lot = $1 per point (10 pts = $10)
+            const dollarPerPointAt1Lot = activePair === 'XAUUSD' ? 1 : 1;
+            let lot = riskMoney / (slPoints * dollarPerPointAt1Lot);
+            lot = Math.max(0.01, Math.min(isCent ? 50 : 10, Math.round(lot * 100) / 100));
+
+            const riskOut = document.getElementById('customRiskMoneyOut');
+            const lotOut = document.getElementById('customLotOut');
+            if (riskOut) {
+                riskOut.textContent = '-' + riskMoney.toFixed(2) + (isCent ? ' USC' : ' USD');
+            }
+            if (lotOut) {
+                lotOut.textContent = lot.toFixed(2) + (isCent ? ' Cent Lot' : ' Std Lot');
+            }
         }
 
         function calcEMAArray(vals, period) {
@@ -2509,7 +2583,6 @@
         }
 
         function detectLiquiditySweep(candles, isBuy) {
-            // Checks if any of the last 4 candles wicked below/above prior 12-candle swing high/low and closed back inside
             if (!candles || candles.length < 18) return false;
             const lookbackPool = candles.slice(-17, -4);
             const recentCandles = candles.slice(-4);
@@ -2532,14 +2605,12 @@
             const price = info.price;
             const isScalp = exnessCfg.tradeStyle === 'SCALP';
 
-            // M15 Indicators
             const e5 = calcEMAArray(closes, 5);
             const e21 = calcEMAArray(closes, 21);
             const e55 = calcEMAArray(closes, 55);
             const atr = calcATR(candles, isScalp ? 7 : 14);
             const macdVal = e5[n] - e21[n];
 
-            // H1 Higher-Timeframe Trend Filter
             const h1Source = (info.h1Candles && info.h1Candles.length > 10) ? info.h1Candles : candles;
             const h1Closes = h1Source.map(c => c.close);
             const h1Ema55Arr = calcEMAArray(h1Closes, 55);
@@ -2550,14 +2621,11 @@
             const h1IsBullish = price >= h1Ema55 && h1Ema55 >= h1Ema200 * 0.998;
             const h1TrendDir = h1IsBullish ? 'BUY' : 'SELL';
 
-            // Default direction follows H1 Trend unless user forces a side
             const isBuy = overrideDir ? (overrideDir === 'BUY') : h1IsBullish;
             const isAlignedWithH1 = (isBuy && h1TrendDir === 'BUY') || (!isBuy && h1TrendDir === 'SELL');
 
-            // Detect Liquidity Sweep (SMC Stop Hunt Reversal)
             const hasSweep = detectLiquiditySweep(candles, isBuy);
 
-            // Overextended Check (Price stretched > 1.6x ATR away from EMA21 = Chasing risk)
             const distFromEma21 = Math.abs(price - e21[n]);
             const isOverextended = distFromEma21 > (atr * 1.6);
 
@@ -2585,7 +2653,6 @@
                 }
             }
 
-            // Research Asymmetric Risk-Reward (1:1.5 TP1, 1:2.5 TP2 for Trend Pullback)
             let minSlDist, maxSlDist, tp1Mult, tp2Mult, slReason;
             if (isScalp) {
                 minSlDist = sym === 'XAUUSD' ? Math.max(1.8, atr * 0.7) : Math.max(0.00080, atr * 0.7);
@@ -2618,7 +2685,6 @@
             const tp1 = isBuy ? entry + tp1Dist : entry - tp1Dist;
             const tp2 = isBuy ? entry + tp2Dist : entry - tp2Dist;
 
-            // Fixed 2% Risk Lot Sizing
             const realUsd = Math.max(1, getRealUsdCapital());
             const riskUsd = realUsd * 0.02;
             let rawLot = 0.01;
@@ -2630,7 +2696,6 @@
                 rawLot = Math.max(0.01, Math.min(10, Math.round((riskUsd / lossPer1StdLot) * 100) / 100));
             }
 
-            // Confidence Score based on Research Filters
             let score = 45;
             let factors = [];
             if (isAlignedWithH1) { score += 22; factors.push('✓ ตรงเทรนด์ H1'); } else { score -= 12; factors.push('✗ สวนเทรนด์ H1'); }
@@ -2727,6 +2792,7 @@
             saveData(STORAGE_KEYS.EXNESS_CFG, exnessCfg);
             updateExnessCapitalDisplay();
             updateMarketSessionUI();
+            recalcCustomLot();
 
             document.getElementById('qsPnlInput').value = '';
             renderTradeHistory();
@@ -2801,7 +2867,6 @@
                     : 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700';
             }
 
-            // Auto Bot respects Daily 2-Trade Limit & H1 Trend Alignment
             const quota = getTodayTradeStats();
             if (isForexMarketOpen() && !quota.isLimitReached && exnessCfg.autoScanSignal && exnessCfg.botToken && exnessCfg.chatId && marketData.XAUUSD.price > 0 && marketData.EURUSD.price > 0) {
                 const minConf = Number(exnessCfg.minConfidence) || 80;
@@ -2831,6 +2896,7 @@
             document.getElementById('pairBtnEUR').className = sym === 'EURUSD'
                 ? 'p-3 rounded-2xl border-2 border-amber-500 bg-amber-50 text-left transition cursor-pointer'
                 : 'p-3 rounded-2xl border-2 border-slate-200 bg-white text-left transition cursor-pointer';
+            recalcCustomLot();
             analyzePairAndBuildPlan();
         }
 
@@ -2848,7 +2914,6 @@
             const n = sig.e5.length - 1;
             const isScalp = sig.tradeStyle === 'SCALP';
 
-            // Update Multi-Timeframe H1 + Liquidity Sweep Banner
             const mtfBanner = document.getElementById('mtfFilterBanner');
             const mtfHeadline = document.getElementById('mtfTrendHeadline');
             const mtfSweep = document.getElementById('mtfSweepStatus');
@@ -2911,7 +2976,6 @@
                 : 'px-3 py-1 rounded-xl bg-rose-600 text-white font-extrabold text-sm';
             badge.textContent = sig.side;
 
-            // Show Guard Warning if counter-trend H1 or overextended
             const warnEl = document.getElementById('planGuardWarning');
             if (!sig.isAlignedWithH1 || sig.isOverextended) {
                 warnEl.classList.remove('hidden');
@@ -3129,6 +3193,7 @@
                         document.getElementById('exBalanceInput').value = exnessCfg.balance;
                         saveData(STORAGE_KEYS.EXNESS_CFG, exnessCfg);
                         updateExnessCapitalDisplay();
+                        recalcCustomLot();
                     }
 
                     if (exnessCfg.autoSend && exnessCfg.botToken && exnessCfg.chatId) {
@@ -3149,7 +3214,7 @@
             const listEl = document.getElementById('tradeHistoryList');
             if (!listEl) return;
 
-            const closed = tradePlansHistory.filter(p => p.status === 'TP1' || p.status === 'TP2' || p.status === 'SL');
+            const closed = tradePlansHistory.filter(p => !p.isTest && (p.status === 'TP1' || p.status === 'TP2' || p.status === 'SL'));
             const wins = closed.filter(p => p.realizedPnl > 0).length;
             const losses = closed.filter(p => p.realizedPnl < 0).length;
             const winRate = closed.length > 0 ? Math.round((wins / closed.length) * 100) : 0;
@@ -3267,13 +3332,47 @@
             }
         }
 
+        // Send explicitly labeled TEST MESSAGE so user never confuses it with real signals
         async function sendTestTelegramAlert() {
             saveTelegramConfig();
-            if (!exnessCfg.botToken || !exnessCfg.chatId) { showToast('กรุณากรอก Bot Token และ Chat ID ก่อน', true); return; }
-            if (currentPlan) {
-                const ok = await sendPlanToTelegram(currentPlan, 'OPEN');
-                if (ok) showToast('ส่งเข้า Telegram สำเร็จแล้ว!');
-                else showToast('ส่งไม่สำเร็จ เช็ก Token/Chat ID หรือกด /start ในแชทบอทก่อน', true);
+            if (!exnessCfg.botToken || !exnessCfg.chatId) {
+                showToast('กรุณากรอก Bot Token และ Chat ID ก่อน', true);
+                return;
+            }
+
+            const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const liveGold = marketData.XAUUSD.price > 0 ? marketData.XAUUSD.price.toFixed(2) : '-';
+
+            const testText = [
+                '🧪 <b>[ข้อความทดสอบระบบ - TEST MESSAGE]</b>',
+                '────────────────────',
+                '⚠️ <i>นี่คือการทดสอบการเชื่อมต่อบอท (ไม่ใช่ซิกแนลเทรดจริง)</i>',
+                '🥇 คู่เงินอ้างอิง: XAUUSDm (ราคาล่าสุด: ' + liveGold + ')',
+                '🕒 เวลาทดสอบ: ' + nowStr + ' น.',
+                '✅ สถานะ: เชื่อมต่อ Telegram สำเร็จพร้อมใช้งาน',
+                '────────────────────',
+                '🧪 <b>[จบข้อความทดสอบ - ห้ามเปิดออเดอร์ตาม]</b>'
+            ].join('\n');
+
+            try {
+                const res = await fetch('https://api.telegram.org/bot' + exnessCfg.botToken + '/sendMessage', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: exnessCfg.chatId,
+                        text: testText,
+                        parse_mode: 'HTML'
+                    })
+                });
+                const json = await res.json();
+                if (json && json.ok) {
+                    showToast('✅ ส่งข้อความทดสอบเข้า Telegram สำเร็จ! (ระบุป้ายทดสอบชัดเจน)');
+                } else {
+                    showToast('ส่งไม่สำเร็จ เช็ก Token/Chat ID หรือกด /start ในแชทบอทก่อน', true);
+                }
+            } catch (e) {
+                console.error(e);
+                showToast('เกิดข้อผิดพลาดในการส่งข้อความทดสอบ', true);
             }
         }
 
