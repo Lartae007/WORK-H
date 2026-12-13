@@ -684,7 +684,7 @@
         </main>
 
         <!-- ========================================================= -->
-        <!-- TAB 8: ลงทุน (PRO RESEARCH UPGRADE: H1+M15 / SWEEP / GUARD)-->
+        <!-- TAB 8: ลงทุน (PRO RESEARCH UPGRADE: H1+M15 / BE / SPREAD)  -->
         <!-- ========================================================= -->
         <main id="tab-invest" class="tab-panel hidden space-y-4">
 
@@ -714,7 +714,7 @@
                     </div>
                 </div>
 
-                <!-- Session Quality & Daily Quota Bar (From Research) -->
+                <!-- Session Quality & Daily Quota Bar -->
                 <div class="grid grid-cols-2 gap-2 text-[10.5px]">
                     <div id="sessionQualityBox" class="bg-white/10 rounded-xl px-3 py-2 border border-white/10">
                         <span class="text-slate-300 block">ช่วงเวลาตลาด (ไทย)</span>
@@ -778,7 +778,7 @@
 
             <!-- 3. Pair Selector + Multi-Timeframe H1 Filter + Trade Style -->
             <section class="bg-white rounded-3xl p-5 shadow-2xs border border-slate-100 space-y-4">
-                <!-- Trade Style Switcher: Intraday Pullback (Research Top Pick) vs Scalping -->
+                <!-- Trade Style Switcher -->
                 <div class="bg-slate-100 border border-slate-200 rounded-2xl p-1.5 grid grid-cols-2 gap-1.5 text-xs font-bold">
                     <button type="button" id="tradeStyleSwingBtn" onclick="setTradeStyle('SWING')" class="py-2 px-2 rounded-xl bg-emerald-600 text-white shadow-2xs transition cursor-pointer flex items-center justify-center gap-1">
                         <span>🏆 ตามเทรนด์ H1 (R:R 1:2)</span>
@@ -859,7 +859,7 @@
                     </div>
                 </div>
 
-                <!-- Smart Structure Trade Plan Box -->
+                <!-- Smart Structure Trade Plan Box (1-Tap Copy Enabled + Spread Buffered) -->
                 <div id="tradePlanCard" class="rounded-2xl border-2 border-emerald-500 bg-emerald-50/50 p-4 space-y-3">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
@@ -880,7 +880,7 @@
                         ⚠️ คำเตือน: สัญญาณนี้สวนเทรนด์ H1 หรือกราฟวิ่งห่างเส้น EMA มากเกินไป แนะนำให้รอย่อ (Limit)
                     </div>
 
-                    <!-- Entry Mode Toggle: Pullback Limit (Research Recommended) vs Market Now -->
+                    <!-- Entry Mode Toggle -->
                     <div class="grid grid-cols-2 gap-1.5 bg-white p-1 rounded-xl border border-slate-200 text-[11px] font-bold">
                         <button type="button" id="entryModePullbackBtn" onclick="setEntryMode('PULLBACK')" class="py-1.5 px-2 rounded-lg bg-slate-900 text-white transition cursor-pointer">
                             🎯 จุดรอย่อสวย (Limit แนะนำ)
@@ -895,38 +895,58 @@
                         <div class="flex items-center justify-between text-xs">
                             <span class="font-bold text-slate-700 flex items-center gap-1">
                                 <i class="fa-solid fa-gauge-high text-amber-500"></i>
-                                <span>ความมั่นใจสัญญาณ (H1 + M15 + Sweep)</span>
+                                <span>ความมั่นใจสัญญาณ (H1 + M15 + Spread)</span>
                             </span>
                             <span id="planConfidenceBadge" class="font-mono font-extrabold text-sm text-emerald-600">85% (มั่นใจสูง)</span>
                         </div>
                         <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                             <div id="planConfidenceBar" style="width: 85%" class="h-full bg-emerald-500 transition-all duration-300"></div>
                         </div>
-                        <p id="planConfidenceFactors" class="text-[10px] text-slate-500">✓ เทรนด์ H1 ✓ EMA5/21 ✓ ไม่ไล่ราคา ✓ MACD</p>
+                        <p id="planConfidenceFactors" class="text-[10px] text-slate-500">✓ เทรนด์ H1 ✓ EMA5/21 ✓ เผื่อ Spread 20 จุด</p>
                     </div>
 
-                    <!-- Entry / SL / TP1 / TP2 Cards -->
+                    <div class="flex items-center justify-between text-[10.5px] text-slate-600 px-1">
+                        <span><i class="fa-regular fa-hand-pointer text-indigo-600 mr-1"></i>แตะที่ตัวเลขด้านล่างเพื่อคัดลอกไปวางใน Exness / MT5</span>
+                        <span id="planSpreadNote" class="font-mono text-slate-400">+Spread 20 จุด</span>
+                    </div>
+
+                    <!-- Entry / SL / TP1 / TP2 Cards (1-Tap Copy) -->
                     <div class="grid grid-cols-2 gap-2 text-xs font-mono">
-                        <div class="bg-white rounded-xl p-2.5 border border-amber-300">
-                            <span id="planEntryLabel" class="text-[10px] text-amber-700 font-bold block font-sans">🎯 จุดเข้า (BUY LIMIT)</span>
-                            <b id="planEntryVal" class="text-sm text-slate-900">-</b>
+                        <button type="button" onclick="copyPlanPriceValue('entry', 'จุดเข้า Entry')" class="text-left bg-white hover:bg-amber-50/60 active:scale-[0.98] transition rounded-xl p-2.5 border border-amber-300 cursor-pointer relative group">
+                            <div class="flex items-center justify-between">
+                                <span id="planEntryLabel" class="text-[10px] text-amber-700 font-bold font-sans">🎯 จุดเข้า (BUY LIMIT)</span>
+                                <i class="fa-regular fa-copy text-amber-500 text-[11px]"></i>
+                            </div>
+                            <b id="planEntryVal" class="text-sm text-slate-900 block mt-0.5">-</b>
                             <span id="planEntryReason" class="text-[9.5px] text-slate-500 block font-sans mt-0.5">รอย่อรับโซน EMA21</span>
-                        </div>
-                        <div class="bg-white rounded-xl p-2.5 border border-rose-200">
-                            <span id="planSlLabel" class="text-[10px] text-rose-500 font-bold block font-sans">🛑 SL โครงสร้าง</span>
-                            <b id="planSlVal" class="text-sm text-rose-600">-</b>
+                        </button>
+
+                        <button type="button" onclick="copyPlanPriceValue('sl', 'จุดตัดขาดทุน SL')" class="text-left bg-white hover:bg-rose-50/60 active:scale-[0.98] transition rounded-xl p-2.5 border border-rose-200 cursor-pointer relative group">
+                            <div class="flex items-center justify-between">
+                                <span id="planSlLabel" class="text-[10px] text-rose-500 font-bold font-sans">🛑 SL โครงสร้าง</span>
+                                <i class="fa-regular fa-copy text-rose-400 text-[11px]"></i>
+                            </div>
+                            <b id="planSlVal" class="text-sm text-rose-600 block mt-0.5">-</b>
                             <span id="planSlMoney" class="text-[10px] text-rose-500 block">(-$4.00)</span>
-                        </div>
-                        <div class="bg-white rounded-xl p-2.5 border border-emerald-200">
-                            <span id="planTp1Label" class="text-[10px] text-emerald-600 font-bold block font-sans">🎯 TP 1 (R:R 1:1.5)</span>
-                            <b id="planTp1Val" class="text-sm text-emerald-700">-</b>
+                        </button>
+
+                        <button type="button" onclick="copyPlanPriceValue('tp1', 'เป้าหมาย TP 1')" class="text-left bg-white hover:bg-emerald-50/60 active:scale-[0.98] transition rounded-xl p-2.5 border border-emerald-200 cursor-pointer relative group">
+                            <div class="flex items-center justify-between">
+                                <span id="planTp1Label" class="text-[10px] text-emerald-600 font-bold font-sans">🎯 TP 1 (ชนแล้วบังทุน)</span>
+                                <i class="fa-regular fa-copy text-emerald-500 text-[11px]"></i>
+                            </div>
+                            <b id="planTp1Val" class="text-sm text-emerald-700 block mt-0.5">-</b>
                             <span id="planTp1Money" class="text-[10px] text-emerald-600 block">(+$6.00)</span>
-                        </div>
-                        <div class="bg-white rounded-xl p-2.5 border border-teal-200">
-                            <span id="planTp2Label" class="text-[10px] text-teal-600 font-bold block font-sans">🚀 TP 2 (R:R 1:2.5)</span>
-                            <b id="planTp2Val" class="text-sm text-teal-700">-</b>
+                        </button>
+
+                        <button type="button" onclick="copyPlanPriceValue('tp2', 'เป้าหมาย TP 2')" class="text-left bg-white hover:bg-teal-50/60 active:scale-[0.98] transition rounded-xl p-2.5 border border-teal-200 cursor-pointer relative group">
+                            <div class="flex items-center justify-between">
+                                <span id="planTp2Label" class="text-[10px] text-teal-600 font-bold font-sans">🚀 TP 2 (ลุ้นกำไรต่อ)</span>
+                                <i class="fa-regular fa-copy text-teal-500 text-[11px]"></i>
+                            </div>
+                            <b id="planTp2Val" class="text-sm text-teal-700 block mt-0.5">-</b>
                             <span id="planTp2Money" class="text-[10px] text-teal-600 block">(+$10.00)</span>
-                        </div>
+                        </button>
                     </div>
 
                     <button type="button" id="openPlanSubmitBtn" onclick="openAndTrackTradePlan()" class="w-full py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-black text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer">
@@ -936,7 +956,7 @@
                 </div>
             </section>
 
-            <!-- 3.5 Custom Risk & Lot Calculator -->
+            <!-- 3.5 Custom Risk & Lot Calculator (Fixed Cent & USD Formula) -->
             <section class="bg-white rounded-3xl p-5 shadow-2xs border border-slate-100 space-y-3">
                 <div class="flex items-center justify-between">
                     <div>
@@ -944,7 +964,7 @@
                             <i class="fa-solid fa-calculator text-indigo-600"></i>
                             <span>คำนวณ Lot Size & ความเสี่ยง (กำหนดเอง)</span>
                         </h3>
-                        <p class="text-[11px] text-slate-400">คำนวณขนาด Lot จากพอร์ต <b id="calcAccountModeLabel">USD</b></p>
+                        <p class="text-[11px] text-slate-400">คำนวณขนาด Lot จากพอร์ต <b id="calcAccountModeLabel">USD</b> (ตรงกับ Exness)</p>
                     </div>
                     <button type="button" onclick="syncCalcFromCurrentPlan()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px] cursor-pointer">
                         ดึง SL จากแผนบน
@@ -1007,12 +1027,12 @@
                 </div>
             </section>
 
-            <!-- 5. Auto-Evaluated Trade Plan History -->
+            <!-- 5. Auto-Evaluated Trade Plan History (With TP1 Break-Even Logic) -->
             <section class="bg-white rounded-3xl p-5 shadow-2xs border border-slate-100 space-y-3.5">
                 <div class="flex items-center justify-between">
                     <div>
                         <h3 class="font-bold text-slate-800 text-sm">ประวัติเทรด & แผนเทรดทั้งหมด</h3>
-                        <p class="text-[11px] text-slate-400">เก็บสถิติ Win Rate และกำไรสุทธิจริงของพอร์ต</p>
+                        <p class="text-[11px] text-slate-400">ชน TP1 ล็อกกำไรครึ่งไม้ + เลื่อน SL บังทุนอัตโนมัติ</p>
                     </div>
                     <button type="button" onclick="clearTradeHistory()" class="text-[11px] text-slate-400 hover:text-rose-500 cursor-pointer">ล้างประวัติ</button>
                 </div>
@@ -1040,7 +1060,7 @@
                 <div class="flex items-center justify-between">
                     <span class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
                         <i class="fa-brands fa-telegram text-sky-500 text-lg"></i>
-                        <span>แจ้งเตือนเข้า Telegram อัตโนมัติ</span>
+                        <span>แจ้งเตือนเข้า Telegram (รูปแบบกระชับอ่านไว)</span>
                     </span>
                     <label class="inline-flex items-center gap-1.5 cursor-pointer">
                         <input type="checkbox" id="tgAutoToggle" onchange="saveTelegramConfig()" class="w-4 h-4 accent-sky-600">
@@ -1068,10 +1088,10 @@
                     <div class="flex gap-2">
                         <input type="text" id="tgChatIdInput" oninput="saveTelegramConfig()" placeholder="วาง Chat ID (จาก @userinfobot)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono focus:outline-none focus:border-sky-500">
                         <button type="button" onclick="sendTestTelegramAlert()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-xs shrink-0 cursor-pointer">
-                            🧪 ทดสอบส่ง
+                            ทดสอบส่ง
                         </button>
                     </div>
-                    <p class="text-[10px] text-slate-400">ปุ่ม "🧪 ทดสอบส่ง" จะส่งข้อความระบุป้ายกำกับ <b>[ข้อความทดสอบระบบ]</b> ชัดเจน และไม่บันทึกเข้าประวัติเทรด</p>
+                    <p class="text-[10px] text-slate-400">ปุ่ม "ทดสอบส่ง" จะส่งข้อความสั้นๆ ระบุป้ายกำกับ <b>[ข้อความทดสอบระบบ]</b> ชัดเจน และไม่บันทึกเข้าประวัติเทรด</p>
                 </div>
             </section>
         </main>
@@ -1178,7 +1198,7 @@
         let jobNoteFilter = 'PENDING';
         let editingJobNoteId = null;
 
-        // Exness Trading State (Research Upgrade: H1+M15 Multi-Timeframe, Liquidity Sweep, 2-Trades/Day Guard)
+        // Exness Trading State (H1+M15, Spread Buffer, TP1 Break-Even)
         let exnessCfg = {
             accountType: 'USD',
             balance: 200,
@@ -1194,8 +1214,8 @@
         let activePair = 'XAUUSD';
         let forcedDirection = null;
         let marketData = {
-            XAUUSD: { price: 0, digits: 2, candles: [], h1Candles: [] },
-            EURUSD: { price: 0, digits: 5, candles: [], h1Candles: [] }
+            XAUUSD: { price: 0, digits: 2, spreadPoints: 20, candles: [], h1Candles: [] },
+            EURUSD: { price: 0, digits: 5, spreadPoints: 12, candles: [], h1Candles: [] }
         };
         let currentPlan = null;
         let tradePlansHistory = [];
@@ -1300,6 +1320,30 @@
             } catch (e) {
                 showToast('ไม่สามารถบันทึกข้อมูลได้', true);
             }
+        }
+
+        function copyTextToClipboard(text, toastMsg) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast(toastMsg);
+                }).catch(() => {
+                    fallbackCopyText(text, toastMsg);
+                });
+            } else {
+                fallbackCopyText(text, toastMsg);
+            }
+        }
+
+        function fallbackCopyText(text, toastMsg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(toastMsg);
         }
 
         // ==========================================
@@ -2125,15 +2169,18 @@
                 '\nออมเก็บ (' + allocationConfig.savingsPct + '%): ฿' + formatMoney((rem * allocationConfig.savingsPct) / 100) +
                 '\nสำรอง (' + allocationConfig.emergencyPct + '%): ฿' + formatMoney((rem * allocationConfig.emergencyPct) / 100) +
                 '\nลงทุน (' + allocationConfig.investPct + '%): ฿' + formatMoney((rem * allocationConfig.investPct) / 100);
-            const ta = document.createElement('textarea');
-            ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
-            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
-            showToast('คัดลอกสรุปแบ่งเงินแล้ว!');
+            copyTextToClipboard(txt, 'คัดลอกสรุปแบ่งเงินแล้ว!');
         }
 
         // ==========================================
-        // 9. TAB 8: RESEARCH-UPGRADED TRADING ENGINE
+        // 9. TAB 8: EXNESS TRADING ENGINE (SPREAD + TP1 BE + CENT FIX + 1-TAP COPY)
         // ==========================================
+        function copyPlanPriceValue(field, labelName) {
+            if (!currentPlan || currentPlan[field] === undefined) return;
+            const valStr = Number(currentPlan[field]).toFixed(currentPlan.digits);
+            copyTextToClipboard(valStr, 'คัดลอก ' + labelName + ': ' + valStr + ' แล้ว');
+        }
+
         function isForexMarketOpen() {
             const now = new Date();
             const utcDay = now.getUTCDay();
@@ -2171,7 +2218,7 @@
                 let streak = 0;
                 for (let i = 0; i < todayTrades.length; i++) {
                     if (todayTrades[i].status === 'SL') streak++;
-                    else if (todayTrades[i].status === 'TP1' || todayTrades[i].status === 'TP2') break;
+                    else if (todayTrades[i].status === 'TP1_HIT' || todayTrades[i].status === 'TP2' || todayTrades[i].status === 'TP1') break;
                 }
                 return streak;
             })();
@@ -2523,7 +2570,7 @@
                 : '$' + realUsd.toFixed(2) + ' USD';
         }
 
-        // Custom Risk & Lot Calculator Functions
+        // Fixed Custom Risk & Lot Calculator (Accurate for both USD & CENT on XAUUSD & EURUSD)
         function syncCalcFromCurrentPlan() {
             if (!currentPlan) return;
             document.getElementById('customSlPointsInput').value = currentPlan.pipsCount || 350;
@@ -2537,16 +2584,19 @@
             const balance = Math.max(0, exnessCfg.balance || 0);
             const isCent = exnessCfg.accountType === 'CENT';
 
-            const riskMoney = balance * (riskPct / 100);
-            // XAUUSD: 1.00 Std Lot = $1 per point (100 pts = $100) | EURUSD: 1.00 Std Lot = $1 per point (10 pts = $10)
-            const dollarPerPointAt1Lot = activePair === 'XAUUSD' ? 1 : 1;
-            let lot = riskMoney / (slPoints * dollarPerPointAt1Lot);
+            // On Exness 5-digit / 2-digit:
+            // Standard (USD): 1.00 Std Lot = $1.00 per point (100 points = $100)
+            // Cent (USC): 1.00 Cent Lot = 0.01 USD (1 USC) per point -> 100x smaller than Standard Lot!
+            const riskMoneyInAccUnit = balance * (riskPct / 100);
+            const unitPerPointAt1Lot = isCent ? 0.01 : 1.0;
+
+            let lot = riskMoneyInAccUnit / (slPoints * unitPerPointAt1Lot);
             lot = Math.max(0.01, Math.min(isCent ? 50 : 10, Math.round(lot * 100) / 100));
 
             const riskOut = document.getElementById('customRiskMoneyOut');
             const lotOut = document.getElementById('customLotOut');
             if (riskOut) {
-                riskOut.textContent = '-' + riskMoney.toFixed(2) + (isCent ? ' USC' : ' USD');
+                riskOut.textContent = '-' + riskMoneyInAccUnit.toFixed(2) + (isCent ? ' USC' : ' USD');
             }
             if (lotOut) {
                 lotOut.textContent = lot.toFixed(2) + (isCent ? ' Cent Lot' : ' Std Lot');
@@ -2599,6 +2649,10 @@
         function computePairSignal(sym, overrideDir = null) {
             const info = marketData[sym];
             const digits = info.digits;
+            const pointSize = sym === 'XAUUSD' ? 0.01 : 0.00001;
+            const spreadPoints = info.spreadPoints || (sym === 'XAUUSD' ? 20 : 12);
+            const spreadPrice = spreadPoints * pointSize;
+
             const candles = info.candles;
             const closes = candles.map(c => c.close);
             const n = closes.length - 1;
@@ -2625,7 +2679,6 @@
             const isAlignedWithH1 = (isBuy && h1TrendDir === 'BUY') || (!isBuy && h1TrendDir === 'SELL');
 
             const hasSweep = detectLiquiditySweep(candles, isBuy);
-
             const distFromEma21 = Math.abs(price - e21[n]);
             const isOverextended = distFromEma21 > (atr * 1.6);
 
@@ -2634,7 +2687,7 @@
             const swingHigh = Math.max(...recentWindow.map(c => c.high));
 
             const isPullbackMode = exnessCfg.entryMode === 'PULLBACK';
-            let entry = price;
+            let rawEntry = price;
             let entryTypeLabel = isBuy ? 'BUY NOW' : 'SELL NOW';
             let entryReason = 'เข้าออเดอร์ราคาตลาดปัจจุบัน';
 
@@ -2642,16 +2695,21 @@
                 const pullFactor = isScalp ? 0.22 : 0.38;
                 if (isBuy) {
                     const demandZone = Math.max(e21[n], swingLow + (swingHigh - swingLow) * 0.35);
-                    entry = demandZone < price ? demandZone : (price - atr * pullFactor);
+                    rawEntry = demandZone < price ? demandZone : (price - atr * pullFactor);
                     entryTypeLabel = 'BUY LIMIT';
-                    entryReason = hasSweep ? 'รอย่อหลัง Sweep โซนรับ EMA21' : 'รอย่อรับโซน EMA21 (ไม่ไล่ราคา)';
+                    entryReason = hasSweep ? 'รอย่อหลัง Sweep โซนรับ EMA21' : 'รอย่อรับโซน EMA21 (เผื่อ Spread)';
                 } else {
                     const supplyZone = Math.min(e21[n], swingHigh - (swingHigh - swingLow) * 0.35);
-                    entry = supplyZone > price ? supplyZone : (price + atr * pullFactor);
+                    rawEntry = supplyZone > price ? supplyZone : (price + atr * pullFactor);
                     entryTypeLabel = 'SELL LIMIT';
-                    entryReason = hasSweep ? 'รอเด้งหลัง Sweep โซนต้าน EMA21' : 'รอเด้งต้านโซน EMA21 (ไม่ไล่ราคา)';
+                    entryReason = hasSweep ? 'รอเด้งหลัง Sweep โซนต้าน EMA21' : 'รอเด้งต้านโซน EMA21 (เผื่อ Spread)';
                 }
             }
+
+            // Apply Exness Spread Buffer so orders fill & survive wicks accurately:
+            // - BUY orders trigger on Ask (Bid + Spread), SL closes on Bid -> pad SL down by Spread
+            // - SELL orders trigger on Bid, SL/TP close on Ask (Bid + Spread) -> pad SL up by Spread
+            const entry = isBuy ? (rawEntry + spreadPrice) : rawEntry;
 
             let minSlDist, maxSlDist, tp1Mult, tp2Mult, slReason;
             if (isScalp) {
@@ -2659,22 +2717,22 @@
                 maxSlDist = sym === 'XAUUSD' ? Math.max(3.8, atr * 1.2) : Math.max(0.00180, atr * 1.2);
                 tp1Mult = 1.2;
                 tp2Mult = 1.8;
-                slReason = 'SL สั้นเก็บไว';
+                slReason = 'SL สั้นเก็บไว (+Spread)';
             } else {
                 minSlDist = sym === 'XAUUSD' ? Math.max(3.5, atr * 1.1) : Math.max(0.00080, atr * 1.1);
                 maxSlDist = sym === 'XAUUSD' ? Math.max(13.0, atr * 2.5) : Math.max(0.00300, atr * 2.5);
                 tp1Mult = 1.5;
                 tp2Mult = 2.5;
-                slReason = 'ใต้/เหนือ Swing + ATR';
+                slReason = 'ใต้/เหนือ Swing (+Spread)';
             }
 
             let sl = entry;
             if (isBuy) {
-                const rawStructSl = swingLow - (atr * (isScalp ? 0.25 : 0.5));
+                const rawStructSl = swingLow - (atr * (isScalp ? 0.25 : 0.5)) - spreadPrice;
                 const dist = Math.min(maxSlDist, Math.max(minSlDist, entry - rawStructSl));
                 sl = entry - dist;
             } else {
-                const rawStructSl = swingHigh + (atr * (isScalp ? 0.25 : 0.5));
+                const rawStructSl = swingHigh + (atr * (isScalp ? 0.25 : 0.5)) + spreadPrice;
                 const dist = Math.min(maxSlDist, Math.max(minSlDist, rawStructSl - entry));
                 sl = entry + dist;
             }
@@ -2721,6 +2779,7 @@
                 entryTypeLabel,
                 entryReason,
                 slReason,
+                spreadPoints,
                 isPullbackOrder: isPullbackMode,
                 confidence,
                 factorsText: factors.join(' '),
@@ -2779,7 +2838,7 @@
                 tp1Money: Math.abs(pnl),
                 tp2Money: Math.abs(pnl),
                 digits,
-                status: isWin ? 'TP1' : 'SL',
+                status: isWin ? 'TP2' : 'SL',
                 realizedPnl: Number(pnl.toFixed(2)),
                 closeReason: 'บันทึกผลเทรดจริง (' + (isWin ? 'กำไร' : 'ขาดทุน') + ')'
             };
@@ -2820,6 +2879,7 @@
                 accountType: planObj.accountType,
                 entry: planObj.entry,
                 sl: planObj.sl,
+                activeSl: planObj.sl,
                 tp1: planObj.tp1,
                 tp2: planObj.tp2,
                 slMoney: planObj.slMoney,
@@ -2830,7 +2890,7 @@
                 realizedPnl: 0,
                 closeReason: isLimit
                     ? 'รอราคาย่อมาเกี่ยว ' + planObj.entryTypeLabel + ' ที่ ' + planObj.entry.toFixed(planObj.digits)
-                    : 'เปิดแผนเทรดแล้ว รอชน TP/SL...'
+                    : 'เปิดแผนเทรดแล้ว รอชน TP1 / SL...'
             };
 
             tradePlansHistory.unshift(newRecord);
@@ -2874,12 +2934,12 @@
                 ['XAUUSD', 'EURUSD'].forEach(sym => {
                     if (getTodayTradeStats().isLimitReached) return;
                     const sig = computePairSignal(sym);
-                    const hasActiveSamePair = tradePlansHistory.some(p => p.rawPair === sig.rawPair && (p.status === 'PENDING_ENTRY' || p.status === 'OPEN'));
+                    const hasActiveSamePair = tradePlansHistory.some(p => p.rawPair === sig.rawPair && (p.status === 'PENDING_ENTRY' || p.status === 'OPEN' || p.status === 'TP1_HIT'));
                     if (!hasActiveSamePair && sig.isAlignedWithH1 && sig.confidence >= minConf && (now - (lastAutoSignalSentAt[sig.rawPair] || 0) > 15 * 60 * 1000)) {
                         lastAutoSignalSentAt[sig.rawPair] = now;
                         const savedPlan = createTradeHistoryRecord(sig, 'AUTO_BOT');
                         sendPlanToTelegram(savedPlan, 'SIGNAL');
-                        showToast('🤖 บอทส่งซิกแนล ' + sig.pair + ' (' + sig.confidence + '%) + บันทึกประวัติแล้ว!');
+                        showToast('บอทส่งซิกแนล ' + sig.pair + ' (' + sig.confidence + '%) + บันทึกประวัติแล้ว!');
                     }
                 });
             }
@@ -2990,6 +3050,7 @@
             document.getElementById('planSetupTag').textContent = isScalp
                 ? '⚡ เทรดสั้น (' + sig.pipsCount + ' จุด)'
                 : '🏆 ตามเทรนด์ H1 • R:R 1:' + sig.tp1Mult;
+            document.getElementById('planSpreadNote').textContent = '+Spread ' + sig.spreadPoints + ' จุด';
 
             const confBadge = document.getElementById('planConfidenceBadge');
             const confBar = document.getElementById('planConfidenceBar');
@@ -3013,11 +3074,11 @@
             document.getElementById('planSlVal').textContent = sig.sl.toFixed(digits);
             document.getElementById('planSlMoney').textContent = '(-' + sig.slMoney.toFixed(2) + currSym + ' • ' + sig.pipsCount + ' จุด)';
 
-            document.getElementById('planTp1Label').textContent = '🎯 TP 1 (R:R 1:' + sig.tp1Mult + ')';
+            document.getElementById('planTp1Label').textContent = '🎯 TP 1 (ชนแล้วบังทุน)';
             document.getElementById('planTp1Val').textContent = sig.tp1.toFixed(digits);
             document.getElementById('planTp1Money').textContent = '(+' + sig.tp1Money.toFixed(2) + currSym + ')';
 
-            document.getElementById('planTp2Label').textContent = '🚀 TP 2 (R:R 1:' + sig.tp2Mult + ')';
+            document.getElementById('planTp2Label').textContent = '🚀 TP 2 (ลุ้นกำไรต่อ)';
             document.getElementById('planTp2Val').textContent = sig.tp2.toFixed(digits);
             document.getElementById('planTp2Money').textContent = '(+' + sig.tp2Money.toFixed(2) + currSym + ')';
 
@@ -3147,6 +3208,7 @@
             showToast('บันทึกแผน ' + newPlan.entryTypeLabel + ' ' + newPlan.pair + ' แล้ว!');
         }
 
+        // Auto-Evaluate Open Plans with TP1 Partial Close + Break-Even SL Protection
         function autoEvaluateOpenTradePlans() {
             let changed = false;
 
@@ -3155,51 +3217,101 @@
                 if (!livePrice) return;
                 const isBuy = plan.side === 'BUY';
 
+                // 1. Check Pending Entry Trigger
                 if (plan.status === 'PENDING_ENTRY') {
                     const triggered = isBuy ? (livePrice <= plan.entry) : (livePrice >= plan.entry);
                     if (triggered) {
                         plan.status = 'OPEN';
-                        plan.closeReason = 'เกี่ยวออเดอร์ ' + plan.entryTypeLabel + ' แล้ว • รอชน TP/SL';
+                        plan.activeSl = plan.sl;
+                        plan.closeReason = 'เกี่ยวออเดอร์ ' + plan.entryTypeLabel + ' แล้ว • รอชน TP1/SL';
                         changed = true;
                         showToast('เกี่ยวออเดอร์ ' + plan.entryTypeLabel + ' ' + plan.pair + ' แล้ว!');
                     }
                     return;
                 }
 
-                if (plan.status !== 'OPEN') return;
+                // 2. Stage 1: OPEN -> Check TP1 (Lock 50% Profit & Move SL to Break-Even Entry) or Full SL
+                if (plan.status === 'OPEN') {
+                    const hitTp1 = isBuy ? (livePrice >= plan.tp1) : (livePrice <= plan.tp1);
+                    const hitSl = isBuy ? (livePrice <= (plan.activeSl || plan.sl)) : (livePrice >= (plan.activeSl || plan.sl));
 
-                let hitStatus = null;
-                let pnl = 0;
-                let reason = '';
+                    if (hitTp1) {
+                        const halfProfit = Number((plan.tp1Money * 0.5).toFixed(2));
+                        plan.status = 'TP1_HIT';
+                        plan.activeSl = plan.entry; // Move SL to Break-Even!
+                        plan.realizedPnl = halfProfit;
+                        plan.closeReason = 'ชน TP1 (ล็อกกำไร +' + halfProfit.toFixed(2) + ') • เลื่อน SL บังทุนลุ้น TP2';
+                        changed = true;
 
-                if (isBuy) {
-                    if (livePrice >= plan.tp2) { hitStatus = 'TP2'; pnl = plan.tp2Money; reason = 'ชนเป้า TP 2 อัตโนมัติ'; }
-                    else if (livePrice >= plan.tp1) { hitStatus = 'TP1'; pnl = plan.tp1Money; reason = 'ชนเป้า TP 1 อัตโนมัติ'; }
-                    else if (livePrice <= plan.sl) { hitStatus = 'SL'; pnl = -plan.slMoney; reason = 'ชนจุดตัดขาดทุน SL'; }
-                } else {
-                    if (livePrice <= plan.tp2) { hitStatus = 'TP2'; pnl = plan.tp2Money; reason = 'ชนเป้า TP 2 อัตโนมัติ'; }
-                    else if (livePrice <= plan.tp1) { hitStatus = 'TP1'; pnl = plan.tp1Money; reason = 'ชนเป้า TP 1 อัตโนมัติ'; }
-                    else if (livePrice >= plan.sl) { hitStatus = 'SL'; pnl = -plan.slMoney; reason = 'ชนจุดตัดขาดทุน SL'; }
+                        if (plan.accountType === exnessCfg.accountType) {
+                            exnessCfg.balance = Math.max(0, Number((exnessCfg.balance + halfProfit).toFixed(2)));
+                            document.getElementById('exBalanceInput').value = exnessCfg.balance;
+                            saveData(STORAGE_KEYS.EXNESS_CFG, exnessCfg);
+                            updateExnessCapitalDisplay();
+                            recalcCustomLot();
+                        }
+
+                        if (exnessCfg.autoSend && exnessCfg.botToken && exnessCfg.chatId) {
+                            sendPlanToTelegram(plan, 'TP1_BE');
+                        }
+                        showToast(plan.pair + ' ชน TP1! เลื่อน SL บังทุนลุ้น TP2 ต่อ');
+                    } else if (hitSl) {
+                        const fullLoss = Number((-plan.slMoney).toFixed(2));
+                        plan.status = 'SL';
+                        plan.realizedPnl = fullLoss;
+                        plan.closeReason = 'ชน SL ที่ราคา ' + livePrice.toFixed(plan.digits);
+                        changed = true;
+
+                        if (plan.accountType === exnessCfg.accountType) {
+                            exnessCfg.balance = Math.max(0, Number((exnessCfg.balance + fullLoss).toFixed(2)));
+                            document.getElementById('exBalanceInput').value = exnessCfg.balance;
+                            saveData(STORAGE_KEYS.EXNESS_CFG, exnessCfg);
+                            updateExnessCapitalDisplay();
+                            recalcCustomLot();
+                        }
+
+                        if (exnessCfg.autoSend && exnessCfg.botToken && exnessCfg.chatId) {
+                            sendPlanToTelegram(plan, 'SL');
+                        }
+                        showToast(plan.pair + ' ชน SL (' + fullLoss.toFixed(2) + ')');
+                    }
+                    return;
                 }
 
-                if (hitStatus) {
-                    plan.status = hitStatus;
-                    plan.realizedPnl = Number(pnl.toFixed(2));
-                    plan.closeReason = reason + ' ที่ราคา ' + livePrice.toFixed(plan.digits);
-                    changed = true;
+                // 3. Stage 2: TP1_HIT (Running Free Trade with SL at Break-Even) -> Check TP2 or Break-Even SL
+                if (plan.status === 'TP1_HIT') {
+                    const hitTp2 = isBuy ? (livePrice >= plan.tp2) : (livePrice <= plan.tp2);
+                    const hitBeSl = isBuy ? (livePrice <= plan.entry) : (livePrice >= plan.entry);
 
-                    if (plan.accountType === exnessCfg.accountType) {
-                        exnessCfg.balance = Math.max(0, Number((exnessCfg.balance + plan.realizedPnl).toFixed(2)));
-                        document.getElementById('exBalanceInput').value = exnessCfg.balance;
-                        saveData(STORAGE_KEYS.EXNESS_CFG, exnessCfg);
-                        updateExnessCapitalDisplay();
-                        recalcCustomLot();
-                    }
+                    if (hitTp2) {
+                        const secondHalfProfit = Number((plan.tp2Money * 0.5).toFixed(2));
+                        plan.status = 'TP2';
+                        plan.realizedPnl = Number(((plan.realizedPnl || 0) + secondHalfProfit).toFixed(2));
+                        plan.closeReason = 'ชนเป้าสูงสุด TP2 สำเร็จ! (กำไรรวม +' + plan.realizedPnl.toFixed(2) + ')';
+                        changed = true;
 
-                    if (exnessCfg.autoSend && exnessCfg.botToken && exnessCfg.chatId) {
-                        sendPlanToTelegram(plan, hitStatus);
+                        if (plan.accountType === exnessCfg.accountType) {
+                            exnessCfg.balance = Math.max(0, Number((exnessCfg.balance + secondHalfProfit).toFixed(2)));
+                            document.getElementById('exBalanceInput').value = exnessCfg.balance;
+                            saveData(STORAGE_KEYS.EXNESS_CFG, exnessCfg);
+                            updateExnessCapitalDisplay();
+                            recalcCustomLot();
+                        }
+
+                        if (exnessCfg.autoSend && exnessCfg.botToken && exnessCfg.chatId) {
+                            sendPlanToTelegram(plan, 'TP2');
+                        }
+                        showToast(plan.pair + ' ชน TP2 เต็มระบบ! (+' + plan.realizedPnl.toFixed(2) + ')');
+                    } else if (hitBeSl) {
+                        plan.status = 'TP1';
+                        plan.closeReason = 'ชน SL บังทุน (รับกำไร TP1 แล้ว +' + (plan.realizedPnl || 0).toFixed(2) + ')';
+                        changed = true;
+
+                        if (exnessCfg.autoSend && exnessCfg.botToken && exnessCfg.chatId) {
+                            sendPlanToTelegram(plan, 'BE_CLOSE');
+                        }
+                        showToast(plan.pair + ' ปิดบังทุน (รับกำไร TP1 +' + (plan.realizedPnl || 0).toFixed(2) + ')');
                     }
-                    showToast(plan.pair + ' ' + reason + ' (' + (pnl >= 0 ? '+' : '') + pnl.toFixed(2) + ')');
                 }
             });
 
@@ -3241,10 +3353,13 @@
                     badgeHtml = '<span class="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-[10px]">🎯 รอเกี่ยว Entry</span>';
                     pnlText = '<span class="text-xs font-mono text-indigo-600">รอราคา ' + p.entry.toFixed(p.digits) + '</span>';
                 } else if (p.status === 'OPEN') {
-                    badgeHtml = '<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-bold text-[10px]">⏳ ถือออเดอร์ (รอ TP/SL)</span>';
+                    badgeHtml = '<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-bold text-[10px]">⏳ ถือออเดอร์ (รอ TP1/SL)</span>';
                     pnlText = '<span class="text-xs font-mono text-slate-500">เป้า +' + p.tp1Money.toFixed(2) + unit + '</span>';
+                } else if (p.status === 'TP1_HIT') {
+                    badgeHtml = '<span class="px-2 py-0.5 rounded-lg bg-teal-100 text-teal-800 font-bold text-[10px]">🛡️ บังทุนแล้ว • ลุ้น TP2</span>';
+                    pnlText = '<span class="font-extrabold font-mono text-sm text-teal-600">+' + p.realizedPnl.toFixed(2) + unit + '</span>';
                 } else if (p.status === 'TP1' || p.status === 'TP2') {
-                    badgeHtml = '<span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-[10px]">✅ ' + (p.source === 'QUICK_SCALP' ? 'Win' : 'ชน ' + p.status) + '</span>';
+                    badgeHtml = '<span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-[10px]">✅ ' + (p.source === 'QUICK_SCALP' ? 'Win' : 'จบ ' + p.status) + '</span>';
                     pnlText = '<span class="font-extrabold font-mono text-sm text-emerald-600">+' + p.realizedPnl.toFixed(2) + unit + '</span>';
                 } else {
                     badgeHtml = '<span class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-800 font-bold text-[10px]">❌ ' + (p.source === 'QUICK_SCALP' ? 'Loss' : 'ชน SL') + '</span>';
@@ -3259,7 +3374,7 @@
 
                 const priceLineHtml = p.source === 'QUICK_SCALP'
                     ? '<span>เวลา: ' + p.time + ' • Lot: ' + p.lot + '</span>'
-                    : '<span>Entry: ' + p.entry.toFixed(p.digits) + ' | SL: ' + p.sl.toFixed(p.digits) + ' | TP1: ' + p.tp1.toFixed(p.digits) + '</span>';
+                    : '<span>Entry: ' + p.entry.toFixed(p.digits) + ' | SL: ' + (p.activeSl || p.sl).toFixed(p.digits) + ' | TP1: ' + p.tp1.toFixed(p.digits) + '</span>';
 
                 return '<div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-1.5">' +
                     '<div class="flex items-center justify-between gap-1">' +
@@ -3294,28 +3409,46 @@
             saveData(STORAGE_KEYS.EXNESS_CFG, exnessCfg);
         }
 
+        // Clean, concise Telegram messages with minimal emojis
         async function sendPlanToTelegram(plan, eventType) {
             if (!exnessCfg.botToken || !exnessCfg.chatId) return false;
-            const unit = plan.accountType === 'CENT' ? ' USC (Cent)' : ' USD';
+            const unit = plan.accountType === 'CENT' ? ' USC' : ' USD';
             const conf = plan.confidence || 80;
-            const styleLabel = plan.tradeStyle === 'SCALP' ? '⚡ เทรดสั้นจบไว (Scalp)' : '🏆 ตามเทรนด์ H1 (R:R 1:2)';
+            const styleLabel = plan.tradeStyle === 'SCALP' ? 'Scalp สั้น' : 'ตามเทรนด์ H1';
+            const cleanOrderLabel = (plan.entryTypeLabel || plan.side).replace(/^[^\w\s]+\s*/, '');
+
             let text = '';
             if (eventType === 'OPEN' || eventType === 'SIGNAL') {
-                const header = eventType === 'SIGNAL' ? '🤖 <b>AUTO SIGNAL ALERT (H1 + M15)</b>' : '📌 <b>เปิดแผนเทรด EXNESS</b>';
-                text = header + '\n' +
-                    'ระบบ: <b>' + styleLabel + '</b>\n' +
-                    (plan.side === 'BUY' ? '🟢' : '🔴') + ' <b>' + (plan.entryTypeLabel || plan.side) + ' ' + plan.pair + '</b>\n' +
-                    '📊 ความมั่นใจสัญญาณ: <b>' + conf + '%</b>\n' +
-                    '💼 Lot (คุมเสี่ยง 2%): ' + plan.lot + '\n' +
-                    '📍 จุดเข้า ENTRY: <b>' + plan.entry.toFixed(plan.digits) + '</b> (' + (plan.entryReason || '') + ')\n' +
-                    '🛑 SL: <b>' + plan.sl.toFixed(plan.digits) + '</b> (-' + plan.slMoney.toFixed(2) + unit + ')\n' +
-                    '🎯 TP 1: <b>' + plan.tp1.toFixed(plan.digits) + '</b> (+' + plan.tp1Money.toFixed(2) + unit + ')\n' +
-                    '🚀 TP 2: <b>' + plan.tp2.toFixed(plan.digits) + '</b> (+' + plan.tp2Money.toFixed(2) + unit + ')';
+                const tag = eventType === 'SIGNAL' ? '[AUTO SIGNAL]' : '[แผนเทรดใหม่]';
+                text = [
+                    '<b>' + tag + ' ' + cleanOrderLabel + ' ' + plan.pair + '</b> (' + conf + '%)',
+                    'ระบบ: ' + styleLabel + ' | Lot: <b>' + plan.lot + '</b>',
+                    '────────────────────',
+                    'Entry: <code>' + plan.entry.toFixed(plan.digits) + '</code>',
+                    'SL: <code>' + plan.sl.toFixed(plan.digits) + '</code> (-' + plan.slMoney.toFixed(2) + unit + ')',
+                    'TP1: <code>' + plan.tp1.toFixed(plan.digits) + '</code> (+' + plan.tp1Money.toFixed(2) + unit + ')',
+                    'TP2: <code>' + plan.tp2.toFixed(plan.digits) + '</code> (+' + plan.tp2Money.toFixed(2) + unit + ')'
+                ].join('\n');
+            } else if (eventType === 'TP1_BE') {
+                text = [
+                    '<b>[ชน TP1 - เลื่อน SL บังทุน] ' + plan.pair + '</b>',
+                    'ล็อกกำไรครึ่งแรก: +' + plan.realizedPnl.toFixed(2) + unit,
+                    'เลื่อน SL มาที่ Entry: <code>' + plan.entry.toFixed(plan.digits) + '</code> (ลุ้น TP2 ต่อ)'
+                ].join('\n');
+            } else if (eventType === 'BE_CLOSE') {
+                text = [
+                    '<b>[ปิดบังทุน] ' + plan.pair + '</b>',
+                    'สรุปกำไรสุทธิ: +' + plan.realizedPnl.toFixed(2) + unit,
+                    'พอร์ตล่าสุด: ' + exnessCfg.balance.toFixed(2) + unit
+                ].join('\n');
             } else {
                 const win = plan.realizedPnl > 0;
-                text = (win ? '✅ <b>สรุปผลเทรด: ชน ' + plan.status : '❌ <b>สรุปผลเทรด: ชน SL') + ' (' + plan.pair + ')</b>\n' +
-                    'ผลลัพธ์: ' + (win ? '+' : '') + plan.realizedPnl.toFixed(2) + unit + '\n' +
-                    'ยอดเงินพอร์ตล่าสุด: ' + exnessCfg.balance.toFixed(2) + unit;
+                const title = win ? '[ชนเป้าหมาย ' + plan.status + ']' : '[ตัดขาดทุน SL]';
+                text = [
+                    '<b>' + title + ' ' + plan.pair + '</b>',
+                    'ผลลัพธ์: <b>' + (win ? '+' : '') + plan.realizedPnl.toFixed(2) + unit + '</b>',
+                    'พอร์ตล่าสุด: ' + exnessCfg.balance.toFixed(2) + unit
+                ].join('\n');
             }
 
             try {
@@ -3332,7 +3465,7 @@
             }
         }
 
-        // Send explicitly labeled TEST MESSAGE so user never confuses it with real signals
+        // Clean, explicitly labeled TEST MESSAGE
         async function sendTestTelegramAlert() {
             saveTelegramConfig();
             if (!exnessCfg.botToken || !exnessCfg.chatId) {
@@ -3340,18 +3473,13 @@
                 return;
             }
 
-            const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
             const liveGold = marketData.XAUUSD.price > 0 ? marketData.XAUUSD.price.toFixed(2) : '-';
 
             const testText = [
-                '🧪 <b>[ข้อความทดสอบระบบ - TEST MESSAGE]</b>',
-                '────────────────────',
-                '⚠️ <i>นี่คือการทดสอบการเชื่อมต่อบอท (ไม่ใช่ซิกแนลเทรดจริง)</i>',
-                '🥇 คู่เงินอ้างอิง: XAUUSDm (ราคาล่าสุด: ' + liveGold + ')',
-                '🕒 เวลาทดสอบ: ' + nowStr + ' น.',
-                '✅ สถานะ: เชื่อมต่อ Telegram สำเร็จพร้อมใช้งาน',
-                '────────────────────',
-                '🧪 <b>[จบข้อความทดสอบ - ห้ามเปิดออเดอร์ตาม]</b>'
+                '<b>[ข้อความทดสอบระบบ - TEST]</b>',
+                'เชื่อมต่อ Telegram สำเร็จ (XAUUSDm: ' + liveGold + ')',
+                'เวลา ' + nowStr + ' น. — <i>ห้ามเปิดออเดอร์ตาม</i>'
             ].join('\n');
 
             try {
@@ -3366,7 +3494,7 @@
                 });
                 const json = await res.json();
                 if (json && json.ok) {
-                    showToast('✅ ส่งข้อความทดสอบเข้า Telegram สำเร็จ! (ระบุป้ายทดสอบชัดเจน)');
+                    showToast('ส่งข้อความทดสอบเข้า Telegram สำเร็จ!');
                 } else {
                     showToast('ส่งไม่สำเร็จ เช็ก Token/Chat ID หรือกด /start ในแชทบอทก่อน', true);
                 }
