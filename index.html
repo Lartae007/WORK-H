@@ -3,70 +3,435 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>บัญชีส่วนตัว & บันทึกงาน | My Finance & Work</title>
+    <title>บัญชีส่วนตัว & บันทึกงาน (Offline) | My Finance & Work</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
     <meta name="theme-color" content="#059669">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Prompt', 'Inter', 'sans-serif'],
-                        mono: ['Inter', 'monospace'],
-                    }
-                }
-            }
-        }
-    </script>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%E0%B8%9A%E0%B8%B1%E0%B8%8D%E0%B8%8A%E0%B8%B5%E0%B8%AA%E0%B9%88%E0%B8%A7%E0%B8%99%E0%B8%95%E0%B8%B1%E0%B8%A7%20%26%20%E0%B8%9A%E0%B8%B1%E0%B8%99%E0%B8%97%E0%B8%B6%E0%B8%81%E0%B8%87%E0%B8%B2%E0%B8%99%22%2C%22short_name%22%3A%22%E0%B8%9A%E0%B8%B1%E0%B8%8D%E0%B8%8A%E0%B8%B5%E0%B8%AA%E0%B9%88%E0%B8%A7%E0%B8%99%E0%B8%95%E0%B8%B1%E0%B8%A7%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%23059669%22%7D">
     <style>
+        /* =========================================================
+           100% SELF-CONTAINED OFFLINE CSS (ZERO EXTERNAL CDN)
+           ========================================================= */
+        *, *::before, *::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #e2e8f0; }
+        html { line-height: 1.5; -webkit-text-size-adjust: 100%; font-family: 'Prompt', 'Sukhumvit Set', 'Thonburi', 'Leelawadee UI', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { margin: 0; }
+        h1, h2, h3, p { margin: 0; }
+        button, input { font-family: inherit; font-size: 100%; color: inherit; }
+        button { background-color: transparent; background-image: none; }
         input[type=number]::-webkit-inner-spin-button,
-        input[type=number]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        input[type=number] {
-            -moz-appearance: textfield;
-        }
-        .pb-safe {
-            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+
+        /* Inline SVG Icon Sizing */
+        .ico-2xs { width: 11px; height: 11px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+        .ico-xs { width: 14px; height: 14px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+        .ico-sm { width: 16px; height: 16px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+        .ico { width: 18px; height: 18px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+        .ico-lg { width: 22px; height: 22px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+
+        /* Layout & Positioning */
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+        .fixed { position: fixed; }
+        .inset-0 { inset: 0; }
+        .inset-x-0 { left: 0; right: 0; }
+        .top-5 { top: 1.25rem; }
+        .bottom-0 { bottom: 0; }
+        .left-1\/2 { left: 50%; }
+        .left-3\.5 { left: 0.875rem; }
+        .top-1\/2 { top: 50%; }
+        .-right-10 { right: -2.5rem; }
+        .-top-10 { top: -2.5rem; }
+        .-left-10 { left: -2.5rem; }
+        .-bottom-12 { bottom: -3rem; }
+        .-translate-x-1\/2 { transform: translateX(-50%); }
+        .-translate-y-1\/2 { transform: translateY(-50%); }
+        .z-40 { z-index: 40; }
+        .z-50 { z-index: 50; }
+        .pointer-events-none { pointer-events: none; }
+        .overflow-hidden { overflow: hidden; }
+        .overflow-x-auto { overflow-x: auto; }
+        .block { display: block; }
+        .inline-block { display: inline-block; }
+        .flex { display: flex; }
+        .grid { display: grid; }
+        .hidden { display: none; }
+
+        /* Flexbox & Grid */
+        .flex-col { flex-direction: column; }
+        .flex-wrap { flex-wrap: wrap; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .items-baseline { align-items: baseline; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-end { justify-content: flex-end; }
+        .flex-1 { flex: 1 1 0%; }
+        .shrink-0 { flex-shrink: 0; }
+        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        .col-span-2 { grid-column: span 2 / span 2; }
+        .gap-0\.5 { gap: 0.125rem; }
+        .gap-1 { gap: 0.25rem; }
+        .gap-1\.5 { gap: 0.375rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-2\.5 { gap: 0.625rem; }
+        .gap-3 { gap: 0.75rem; }
+
+        /* Vertical Spacing */
+        .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
+        .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+        .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
+        .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+        .space-y-3\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.875rem; }
+        .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+        .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.25rem; }
+
+        /* Sizing */
+        .w-5 { width: 1.25rem; }
+        .w-8 { width: 2rem; }
+        .w-9 { width: 2.25rem; }
+        .w-10 { width: 2.5rem; }
+        .w-12 { width: 3rem; }
+        .w-16 { width: 4rem; }
+        .w-28 { width: 7rem; }
+        .w-36 { width: 9rem; }
+        .w-40 { width: 10rem; }
+        .w-full { width: 100%; }
+        .min-w-0 { min-width: 0; }
+        .min-w-\[54px\] { min-width: 54px; }
+        .min-w-\[100px\] { min-width: 100px; }
+        .max-w-xs { max-width: 20rem; }
+        .max-w-md { max-width: 28rem; }
+        .h-3 { height: 0.75rem; }
+        .h-5 { height: 1.25rem; }
+        .h-8 { height: 2rem; }
+        .h-9 { height: 2.25rem; }
+        .h-10 { height: 2.5rem; }
+        .h-12 { height: 3rem; }
+        .h-36 { height: 9rem; }
+        .h-40 { height: 10rem; }
+        .h-full { height: 100%; }
+        .min-h-screen { min-height: 100vh; }
+        .min-h-\[44px\] { min-height: 44px; }
+        .min-h-\[46px\] { min-height: 46px; }
+        .min-h-\[50px\] { min-height: 50px; }
+        .min-h-\[52px\] { min-height: 52px; }
+        .min-h-\[54px\] { min-height: 54px; }
+        .min-h-\[56px\] { min-height: 56px; }
+        .min-h-\[60px\] { min-height: 60px; }
+        .min-h-\[64px\] { min-height: 64px; }
+
+        /* Margin & Padding */
+        .mx-auto { margin-left: auto; margin-right: auto; }
+        .mt-0\.5 { margin-top: 0.125rem; }
+        .mt-1 { margin-top: 0.25rem; }
+        .mt-1\.5 { margin-top: 0.375rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mb-0\.5 { margin-bottom: 0.125rem; }
+        .mb-1 { margin-bottom: 0.25rem; }
+        .mb-5 { margin-bottom: 1.25rem; }
+        .mr-0\.5 { margin-right: 0.125rem; }
+        .mr-1 { margin-right: 0.25rem; }
+        .mr-1\.5 { margin-right: 0.375rem; }
+        .ml-1 { margin-left: 0.25rem; }
+        .p-0\.5 { padding: 0.125rem; }
+        .p-1 { padding: 0.25rem; }
+        .p-2 { padding: 0.5rem; }
+        .p-2\.5 { padding: 0.625rem; }
+        .p-3 { padding: 0.75rem; }
+        .p-3\.5 { padding: 0.875rem; }
+        .p-4 { padding: 1rem; }
+        .p-5 { padding: 1.25rem; }
+        .p-6 { padding: 1.5rem; }
+        .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+        .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+        .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+        .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+        .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+        .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+        .px-4 { padding-left: 1rem; padding-right: 1rem; }
+        .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+        .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+        .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+        .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+        .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+        .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+        .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+        .pt-1 { padding-top: 0.25rem; }
+        .pt-1\.5 { padding-top: 0.375rem; }
+        .pt-2 { padding-top: 0.5rem; }
+        .pt-3 { padding-top: 0.75rem; }
+        .pt-4 { padding-top: 1rem; }
+        .pb-1 { padding-bottom: 0.25rem; }
+        .pb-3 { padding-bottom: 0.75rem; }
+        .pb-28 { padding-bottom: 7rem; }
+        .pr-2 { padding-right: 0.5rem; }
+        .pr-4 { padding-right: 1rem; }
+        .pl-9 { padding-left: 2.25rem; }
+        .pb-safe { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+
+        /* Typography */
+        .font-sans { font-family: 'Prompt', 'Sukhumvit Set', 'Thonburi', 'Leelawadee UI', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        .font-mono { font-family: 'Inter', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        .text-\[10px\] { font-size: 10px; line-height: 1.3; }
+        .text-\[11px\] { font-size: 11px; line-height: 1.4; }
+        .text-xs { font-size: 0.75rem; line-height: 1rem; }
+        .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+        .text-base { font-size: 1rem; line-height: 1.5rem; }
+        .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+        .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+        .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+        .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+        .text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+        .font-normal { font-weight: 400; }
+        .font-medium { font-weight: 500; }
+        .font-semibold { font-weight: 600; }
+        .font-bold { font-weight: 700; }
+        .font-extrabold { font-weight: 800; }
+        .leading-none { line-height: 1; }
+        .leading-tight { line-height: 1.25; }
+        .tracking-tight { letter-spacing: -0.025em; }
+        .text-left { text-align: left; }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .whitespace-nowrap { white-space: nowrap; }
+        .underline { text-decoration-line: underline; }
+
+        /* Colors - Text */
+        .text-white { color: #ffffff; }
+        .text-slate-300 { color: #cbd5e1; }
+        .text-slate-400 { color: #94a3b8; }
+        .text-slate-500 { color: #64748b; }
+        .text-slate-600 { color: #475569; }
+        .text-slate-700 { color: #334155; }
+        .text-slate-800 { color: #1e293b; }
+        .text-emerald-100 { color: #d1fae5; }
+        .text-emerald-200 { color: #a7f3d0; }
+        .text-emerald-300 { color: #6ee7b7; }
+        .text-emerald-400 { color: #34d399; }
+        .text-emerald-50 { color: #ecfdf5; }
+        .text-emerald-600 { color: #059669; }
+        .text-emerald-700 { color: #047857; }
+        .text-emerald-800 { color: #065f46; }
+        .text-emerald-900 { color: #064e3b; }
+        .text-teal-600 { color: #0d9488; }
+        .text-teal-700 { color: #0f766e; }
+        .text-teal-800 { color: #115e59; }
+        .text-sky-600 { color: #0284c7; }
+        .text-sky-700 { color: #0369a1; }
+        .text-sky-800 { color: #075985; }
+        .text-indigo-200 { color: #c7d2fe; }
+        .text-indigo-300 { color: #a5b4fc; }
+        .text-indigo-400 { color: #818cf8; }
+        .text-indigo-500 { color: #6366f1; }
+        .text-indigo-600 { color: #4f46e5; }
+        .text-indigo-700 { color: #4338ca; }
+        .text-indigo-800 { color: #3730a3; }
+        .text-indigo-950 { color: #1e1b4b; }
+        .text-amber-300 { color: #fcd34d; }
+        .text-amber-600 { color: #d97706; }
+        .text-amber-700 { color: #b45309; }
+        .text-amber-800 { color: #92400e; }
+        .text-amber-900 { color: #78350f; }
+        .text-rose-100 { color: #ffe4e6; }
+        .text-rose-200 { color: #fecdd3; }
+        .text-rose-400 { color: #fb7185; }
+        .text-rose-500 { color: #f43f5e; }
+        .text-rose-600 { color: #e11d48; }
+        .text-rose-700 { color: #be123c; }
+        .text-blue-600 { color: #2563eb; }
+
+        /* Colors - Background & Gradients */
+        .bg-transparent { background-color: transparent; }
+        .bg-white { background-color: #ffffff; }
+        .bg-white\/10 { background-color: rgba(255, 255, 255, 0.10); }
+        .bg-white\/15 { background-color: rgba(255, 255, 255, 0.15); }
+        .bg-white\/80 { background-color: rgba(255, 255, 255, 0.80); }
+        .bg-white\/95 { background-color: rgba(255, 255, 255, 0.95); }
+        .bg-black\/25 { background-color: rgba(0, 0, 0, 0.25); }
+        .bg-black\/30 { background-color: rgba(0, 0, 0, 0.30); }
+        .bg-slate-50 { background-color: #f8fafc; }
+        .bg-slate-100 { background-color: #f1f5f9; }
+        .bg-slate-200\/80 { background-color: rgba(226, 232, 240, 0.80); }
+        .bg-slate-800 { background-color: #1e293b; }
+        .bg-slate-900\/40 { background-color: rgba(15, 23, 42, 0.40); }
+        .bg-emerald-50 { background-color: #ecfdf5; }
+        .bg-emerald-50\/40 { background-color: rgba(236, 253, 245, 0.40); }
+        .bg-emerald-50\/70 { background-color: rgba(236, 253, 245, 0.70); }
+        .bg-emerald-100 { background-color: #d1fae5; }
+        .bg-emerald-400\/10 { background-color: rgba(52, 211, 153, 0.10); }
+        .bg-emerald-400\/25 { background-color: rgba(52, 211, 153, 0.25); }
+        .bg-emerald-500 { background-color: #10b981; }
+        .bg-emerald-600 { background-color: #059669; }
+        .bg-teal-50 { background-color: #f0fdfa; }
+        .bg-teal-50\/70 { background-color: rgba(240, 253, 250, 0.70); }
+        .bg-teal-400 { background-color: #2dd4bf; }
+        .bg-sky-50 { background-color: #f0f9ff; }
+        .bg-sky-50\/40 { background-color: rgba(240, 249, 255, 0.40); }
+        .bg-sky-50\/70 { background-color: rgba(240, 249, 255, 0.70); }
+        .bg-sky-100 { background-color: #e0f2fe; }
+        .bg-sky-500 { background-color: #0ea5e9; }
+        .bg-indigo-50 { background-color: #eef2ff; }
+        .bg-indigo-50\/60 { background-color: rgba(238, 242, 255, 0.60); }
+        .bg-indigo-100 { background-color: #e0e7ff; }
+        .bg-indigo-500 { background-color: #6366f1; }
+        .bg-indigo-600 { background-color: #4f46e5; }
+        .bg-amber-50 { background-color: #fffbeb; }
+        .bg-amber-50\/40 { background-color: rgba(255, 251, 235, 0.40); }
+        .bg-amber-50\/60 { background-color: rgba(255, 251, 235, 0.60); }
+        .bg-amber-100 { background-color: #fef3c7; }
+        .bg-amber-500 { background-color: #f59e0b; }
+        .bg-rose-50 { background-color: #fff1f2; }
+        .bg-rose-50\/40 { background-color: rgba(255, 241, 242, 0.40); }
+        .bg-rose-100 { background-color: #ffe4e6; }
+        .bg-rose-400\/25 { background-color: rgba(251, 113, 133, 0.25); }
+        .bg-rose-500 { background-color: #f43f5e; }
+        .bg-blue-50\/40 { background-color: rgba(239, 246, 255, 0.40); }
+
+        .bg-gradient-to-br.from-emerald-500.to-teal-600 { background-image: linear-gradient(to bottom right, #10b981, #0d9488); }
+        .bg-gradient-to-br.from-emerald-600.via-teal-700.to-slate-900 { background-image: linear-gradient(to bottom right, #059669, #0f766e, #0f172a); }
+        .bg-gradient-to-br.from-indigo-900.to-slate-900 { background-image: linear-gradient(to bottom right, #312e81, #0f172a); }
+        .bg-gradient-to-br.from-slate-800.to-slate-900 { background-image: linear-gradient(to bottom right, #1e293b, #0f172a); }
+        .bg-gradient-to-r.from-teal-500.to-emerald-500 { background-image: linear-gradient(to right, #14b8a6, #10b981); }
+
+        /* Borders & Radius */
+        .border { border-width: 1px; }
+        .border-2 { border-width: 2px; }
+        .border-t { border-top-width: 1px; }
+        .border-b { border-bottom-width: 1px; }
+        .border-white\/10 { border-color: rgba(255, 255, 255, 0.10); }
+        .border-white\/15 { border-color: rgba(255, 255, 255, 0.15); }
+        .border-slate-100 { border-color: #f1f5f9; }
+        .border-slate-200 { border-color: #e2e8f0; }
+        .border-slate-200\/60 { border-color: rgba(226, 232, 240, 0.60); }
+        .border-slate-200\/80 { border-color: rgba(226, 232, 240, 0.80); }
+        .border-emerald-100 { border-color: #d1fae5; }
+        .border-emerald-200 { border-color: #a7f3d0; }
+        .border-emerald-300 { border-color: #6ee7b7; }
+        .border-emerald-500 { border-color: #10b981; }
+        .border-teal-100 { border-color: #ccfbf1; }
+        .border-teal-200 { border-color: #99f6e4; }
+        .border-sky-100 { border-color: #e0f2fe; }
+        .border-sky-200 { border-color: #bae6fd; }
+        .border-sky-500 { border-color: #0ea5e9; }
+        .border-indigo-100 { border-color: #e0e7ff; }
+        .border-indigo-200 { border-color: #c7d2fe; }
+        .border-amber-200 { border-color: #fde68a; }
+        .border-amber-400 { border-color: #fbbf24; }
+        .border-rose-200 { border-color: #fecdd3; }
+        .border-rose-500 { border-color: #f43f5e; }
+        .border-blue-100 { border-color: #dbeafe; }
+
+        .rounded-lg { border-radius: 0.5rem; }
+        .rounded-xl { border-radius: 0.75rem; }
+        .rounded-2xl { border-radius: 1rem; }
+        .rounded-3xl { border-radius: 1.5rem; }
+        .rounded-full { border-radius: 9999px; }
+        .ring-2 { box-shadow: 0 0 0 2px #fef3c7; }
+
+        /* Shadows, Blur, Opacity & Transitions */
+        .shadow-sm { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
+        .shadow-md { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1); }
+        .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1); }
+        .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); }
+        .shadow-\[0_-4px_20px_rgba\(15\,23\,42\,0\.05\)\] { box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.05); }
+        .blur-xl { filter: blur(24px); }
+        .backdrop-blur-sm { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+        .backdrop-blur-md { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+        .opacity-0 { opacity: 0; }
+        .opacity-100 { opacity: 1; }
+        .cursor-pointer { cursor: pointer; }
+        .select-none { user-select: none; }
+        .transition { transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform; transition-duration: 150ms; }
+        .transition-all { transition-property: all; transition-duration: 300ms; }
+        .duration-300 { transition-duration: 300ms; }
+        .duration-500 { transition-duration: 500ms; }
+
+        /* Interactive States */
+        .hover\:bg-white:hover { background-color: #ffffff; }
+        .hover\:bg-slate-200:hover { background-color: #e2e8f0; }
+        .hover\:bg-emerald-100:hover { background-color: #d1fae5; }
+        .hover\:bg-emerald-600:hover { background-color: #059669; }
+        .hover\:bg-emerald-700:hover { background-color: #047857; }
+        .hover\:bg-indigo-100:hover { background-color: #e0e7ff; }
+        .hover\:bg-indigo-100\/80:hover { background-color: rgba(224, 231, 255, 0.80); }
+        .hover\:bg-indigo-700:hover { background-color: #4338ca; }
+        .hover\:bg-amber-100:hover { background-color: #fef3c7; }
+        .hover\:bg-amber-100\/80:hover { background-color: rgba(254, 243, 199, 0.80); }
+        .hover\:bg-amber-600:hover { background-color: #d97706; }
+        .hover\:bg-sky-50:hover { background-color: #f0f9ff; }
+        .hover\:bg-teal-50:hover { background-color: #f0fdfa; }
+        .hover\:bg-rose-50:hover { background-color: #fff1f2; }
+        .hover\:bg-rose-600:hover { background-color: #e11d48; }
+        .hover\:text-white:hover { color: #ffffff; }
+        .hover\:text-emerald-600:hover { color: #059669; }
+        .hover\:text-rose-500:hover { color: #f43f5e; }
+        .hover\:underline:hover { text-decoration-line: underline; }
+        .active\:scale-90:active { transform: scale(0.90); }
+        .active\:scale-95:active { transform: scale(0.95); }
+        .focus\:outline-none:focus { outline: none; }
+        .focus\:border-indigo-500:focus { border-color: #6366f1; }
+        .focus-within\:border-sky-500:focus-within { border-color: #0ea5e9; }
+        .focus-within\:border-teal-500:focus-within { border-color: #14b8a6; }
+        .focus-within\:border-rose-500:focus-within { border-color: #f43f5e; }
+
+        /* Custom Range Sliders */
+        input[type=range] { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; background: #cbd5e1; outline: none; }
+        input[type=range].accent-emerald-600::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #059669; cursor: pointer; }
+        input[type=range].accent-blue-600::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #2563eb; cursor: pointer; }
+        .placeholder\:font-sans::placeholder { font-family: 'Prompt', sans-serif; }
+        .placeholder\:font-normal::placeholder { font-weight: 400; }
+        .placeholder\:text-xs::placeholder { font-size: 0.75rem; }
+        .placeholder\:text-slate-400::placeholder { color: #94a3b8; }
+
+        /* Responsive sm: breakpoint (>= 640px) */
+        @media (min-width: 640px) {
+            .sm\:pt-6 { padding-top: 1.5rem; }
+            .sm\:p-5 { padding: 1.25rem; }
+            .sm\:p-6 { padding: 1.5rem; }
+            .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+            .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
+            .sm\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+            .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+            .sm\:text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+            .sm\:text-5xl { font-size: 3rem; line-height: 1; }
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen pb-28 selection:bg-emerald-100 selection:text-emerald-900">
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen pb-28">
 
     <!-- Main Container -->
     <div class="max-w-md mx-auto px-4 pt-4 sm:pt-6 space-y-5">
 
         <!-- Global Top Month Switcher Bar -->
         <header class="flex items-center justify-between bg-white px-4 py-3 rounded-2xl shadow-sm border border-slate-100">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-base shadow-sm">
-                    <i class="fa-solid fa-wallet"></i>
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-base shadow-sm shrink-0">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
                 </div>
-                <div>
-                    <h1 id="topPageTitle" class="font-bold text-slate-800 text-sm sm:text-base leading-tight">ภาพรวมการเงิน</h1>
-                    <p class="text-[11px] text-slate-400">บันทึกอัตโนมัติในเครื่อง</p>
+                <div class="min-w-0">
+                    <h1 id="topPageTitle" class="font-bold text-slate-800 text-sm sm:text-base leading-tight truncate">ภาพรวมการเงิน</h1>
+                    <p id="offlineStatusText" class="text-[10px] font-semibold text-emerald-600 truncate">💾 ใช้งานออฟไลน์ได้ 100% • บันทึกในเครื่อง</p>
                 </div>
             </div>
 
-            <div class="flex items-center bg-slate-100 rounded-xl p-1 gap-0.5">
+            <div class="flex items-center bg-slate-100 rounded-xl p-1 gap-0.5 shrink-0">
                 <button type="button" onclick="changeActiveMonth(-1)" class="w-8 h-8 rounded-lg hover:bg-white text-slate-600 flex items-center justify-center transition active:scale-90 cursor-pointer">
-                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                    <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
                 </button>
                 <span id="globalMonthLabel" class="text-xs sm:text-sm font-bold text-slate-700 px-2 min-w-[100px] text-center">
                     ธ.ค. 2569
                 </span>
                 <button type="button" onclick="changeActiveMonth(1)" class="w-8 h-8 rounded-lg hover:bg-white text-slate-600 flex items-center justify-center transition active:scale-90 cursor-pointer">
-                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                    <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
                 </button>
             </div>
         </header>
@@ -77,13 +442,13 @@
         <main id="tab-home" class="tab-panel space-y-5">
             
             <!-- Hero Banking Card -->
-            <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 text-white p-6 shadow-xl shadow-emerald-900/15">
+            <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 text-white p-6 shadow-xl">
                 <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
                 <div class="absolute -left-10 -bottom-12 w-36 h-36 rounded-full bg-emerald-400/10 blur-xl pointer-events-none"></div>
 
                 <div class="relative flex items-center justify-between">
                     <span class="text-xs font-medium text-emerald-100 flex items-center gap-1.5">
-                        <i class="fa-solid fa-shield-halved text-emerald-300"></i>
+                        <svg class="ico-xs text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
                         <span id="balanceScopeSubtitle">ยอดเงินคงเหลือจริง (รายเดือน)</span>
                     </span>
 
@@ -108,7 +473,7 @@
                     <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3">
                         <div class="flex items-center gap-1.5 text-[11px] text-emerald-100">
                             <span class="w-5 h-5 rounded-full bg-emerald-400/25 text-emerald-200 flex items-center justify-center text-[10px]">
-                                <i class="fa-solid fa-arrow-down"></i>
+                                <svg class="ico-2xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
                             </span>
                             <span>รายรับจริง</span>
                         </div>
@@ -118,7 +483,7 @@
                     <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3">
                         <div class="flex items-center gap-1.5 text-[11px] text-rose-100">
                             <span class="w-5 h-5 rounded-full bg-rose-400/25 text-rose-200 flex items-center justify-center text-[10px]">
-                                <i class="fa-solid fa-arrow-up"></i>
+                                <svg class="ico-2xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
                             </span>
                             <span>รายจ่ายรวม</span>
                         </div>
@@ -132,7 +497,7 @@
                 <div class="flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-clipboard-list"></i>
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
                         </div>
                         <div class="min-w-0">
                             <p class="text-xs font-bold text-indigo-950">งานที่รับไว้ / นัดหมาย (ยังไม่เข้าบัญชี)</p>
@@ -151,7 +516,7 @@
             <section onclick="switchTab('parttime')" class="bg-amber-50 hover:bg-amber-100/80 border border-amber-200 rounded-2xl p-4 flex items-center justify-between gap-3 cursor-pointer transition">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-hourglass-half"></i>
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>
                     </div>
                     <div class="min-w-0">
                         <p class="text-xs font-bold text-amber-900">ยอดพาร์ทไทม์สะสม (รอรับสิ้นเดือน)</p>
@@ -188,7 +553,7 @@
             <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-3.5">
                 <div class="flex items-center justify-between">
                     <h2 class="font-bold text-slate-700 text-sm flex items-center gap-2">
-                        <i class="fa-solid fa-chart-pie text-emerald-600"></i>
+                        <svg class="ico-sm text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
                         <span>รายรับจริงเข้ากระเป๋า (3 ช่องทาง)</span>
                     </h2>
                     <span id="incomeRatioText" class="text-[11px] font-semibold text-slate-400">ยังไม่มีรายรับ</span>
@@ -229,18 +594,18 @@
             <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-2.5">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                        <i class="fa-solid fa-database text-emerald-600"></i>
-                        <span>สำรอง & กู้คืนข้อมูลทั้งแอป</span>
+                        <svg class="ico-xs text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+                        <span>สำรอง & กู้คืนข้อมูลทั้งแอป (Offline)</span>
                     </span>
-                    <span class="text-[10px] text-slate-400">ป้องกันข้อมูลหาย</span>
+                    <span class="text-[10px] text-slate-400">เก็บลงเครื่องได้ทันที</span>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" onclick="exportFullAppBackup()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-download text-emerald-600"></i>
+                        <svg class="ico-xs text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
                         <span>สำรองไฟล์ (.json)</span>
                     </button>
                     <label class="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-upload"></i>
+                        <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
                         <span>กู้คืนข้อมูล</span>
                         <input type="file" accept=".json,application/json" onchange="importFullAppBackup(this.files[0]); this.value='';" class="hidden">
                     </label>
@@ -254,11 +619,11 @@
         <main id="tab-jobnotes" class="tab-panel hidden space-y-5">
             <section id="jnFormCard" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100 space-y-4">
                 <div class="flex items-center justify-between">
-                    <span id="jnFormHeaderBadge" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-xl">
-                        <i class="fa-solid fa-clipboard-check mr-1"></i> จดโน้ตงาน & นัดหมาย
+                    <span id="jnFormHeaderBadge" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-xl flex items-center gap-1">
+                        <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg> จดโน้ตงาน & นัดหมาย
                     </span>
-                    <button type="button" id="jnCancelEditBtn" onclick="cancelEditJobNote()" class="hidden text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-xl cursor-pointer">
-                        <i class="fa-solid fa-xmark mr-1"></i>ยกเลิกแก้ไข
+                    <button type="button" id="jnCancelEditBtn" onclick="cancelEditJobNote()" class="hidden text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-xl cursor-pointer flex items-center gap-1">
+                        <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg> ยกเลิกแก้ไข
                     </button>
                 </div>
 
@@ -285,7 +650,7 @@
 
                 <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-slate-700"><i class="fa-regular fa-calendar-days text-indigo-600 mr-1"></i>ช่วงวันทำงาน (เลือกหลายวันต่อเนื่องได้)</span>
+                        <span class="text-[11px] font-bold text-slate-700 flex items-center gap-1"><svg class="ico-xs text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg> ช่วงวันทำงาน (เลือกหลายวันต่อเนื่องได้)</span>
                         <span id="jnDurationBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-800">1 วัน</span>
                     </div>
 
@@ -316,7 +681,7 @@
                 <div>
                     <label class="text-[11px] font-semibold text-slate-500 block mb-1">ตำแหน่ง / สถานที่ทำงาน (หรือลิงก์ออนไลน์)</label>
                     <div class="relative">
-                        <i class="fa-solid fa-location-dot text-rose-500 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2"><svg class="ico-sm text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
                         <input type="text" id="jnLocationInput" placeholder="เช่น สยามพารากอน, ออนไลน์ / Zoom, หรือวางลิงก์แผนที่" class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
@@ -326,7 +691,7 @@
                 </div>
 
                 <button type="button" id="jnSubmitBtn" onclick="handleSaveJobNote()" class="w-full min-h-[56px] py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-lg text-base flex items-center justify-center gap-2 cursor-pointer">
-                    <i id="jnSubmitBtnIcon" class="fa-solid fa-plus"></i>
+                    <span id="jnSubmitBtnIcon"><svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span>
                     <span id="jnSubmitBtnText">บันทึกโน้ตงาน & เพิ่มลงตาราง</span>
                 </button>
             </section>
@@ -334,7 +699,7 @@
             <section class="bg-gradient-to-br from-indigo-900 to-slate-900 text-white rounded-3xl p-5 shadow-md space-y-3.5">
                 <div class="flex items-center justify-between">
                     <h2 class="font-bold text-sm flex items-center gap-2">
-                        <i class="fa-solid fa-chart-simple text-indigo-300"></i>
+                        <svg class="ico-sm text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/></svg>
                         <span>สรุปงานทั้งหมดที่จดโน้ตไว้</span>
                     </h2>
                     <span id="jnTotalCountBadge" class="text-[11px] bg-white/15 px-2.5 py-0.5 rounded-lg font-semibold">0 งาน</span>
@@ -374,13 +739,13 @@
         <main id="tab-income" class="tab-panel hidden space-y-5">
             <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100 space-y-4">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1 rounded-xl">
-                        <i class="fa-solid fa-arrow-trend-up mr-1"></i> จดบันทึกเงินเข้า
+                    <span class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1 rounded-xl flex items-center gap-1">
+                        <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg> จดบันทึกเงินเข้า
                     </span>
                     <label class="relative flex items-center gap-1.5 bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">
-                        <i class="fa-regular fa-calendar text-sky-600"></i>
+                        <svg class="ico-xs text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
                         <span id="incDateLabel">วันนี้</span>
-                        <input type="date" id="incDateInput" onchange="updateGeneralIncomeDateLabel()" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer">
+                        <input type="date" id="incDateInput" onchange="updateGeneralIncomeDateLabel()" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;">
                     </label>
                 </div>
 
@@ -389,22 +754,22 @@
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-3xl font-extrabold text-sky-600">฿</span>
                         <input type="number" id="incAmountInput" inputmode="decimal" placeholder="0" oninput="updateGeneralIncomeBtnLabel()" class="w-full text-right text-4xl sm:text-5xl font-extrabold font-mono text-slate-800 bg-transparent focus:outline-none">
-                        <button type="button" onclick="clearGeneralIncomeAmount()" class="w-10 h-10 rounded-xl bg-slate-200/80 text-slate-600 font-bold text-sm shrink-0">C</button>
+                        <button type="button" onclick="clearGeneralIncomeAmount()" class="w-10 h-10 rounded-xl bg-slate-200/80 text-slate-600 font-bold text-sm shrink-0 cursor-pointer">C</button>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-4 gap-2">
-                    <button type="button" onclick="addGeneralIncomeAmount(100)" class="min-h-[46px] rounded-2xl bg-sky-50 text-sky-800 font-bold font-mono text-sm">+100</button>
-                    <button type="button" onclick="addGeneralIncomeAmount(500)" class="min-h-[46px] rounded-2xl bg-sky-50 text-sky-800 font-bold font-mono text-sm">+500</button>
-                    <button type="button" onclick="addGeneralIncomeAmount(1000)" class="min-h-[46px] rounded-2xl bg-sky-50 text-sky-800 font-bold font-mono text-sm">+1,000</button>
-                    <button type="button" onclick="addGeneralIncomeAmount(5000)" class="min-h-[46px] rounded-2xl bg-sky-50 text-sky-800 font-bold font-mono text-sm">+5,000</button>
+                    <button type="button" onclick="addGeneralIncomeAmount(100)" class="min-h-[46px] rounded-2xl bg-sky-50 text-sky-800 font-bold font-mono text-sm cursor-pointer">+100</button>
+                    <button type="button" onclick="addGeneralIncomeAmount(500)" class="min-h-[46px] rounded-2xl bg-sky-50 text-sky-800 font-bold font-mono text-sm cursor-pointer">+500</button>
+                    <button type="button" onclick="addGeneralIncomeAmount(1000)" class="min-h-[46px] rounded-2xl bg-sky-50 text-sky-800 font-bold font-mono text-sm cursor-pointer">+1,000</button>
+                    <button type="button" onclick="addGeneralIncomeAmount(5000)" class="min-h-[46px] rounded-2xl bg-sky-50 text-sky-800 font-bold font-mono text-sm cursor-pointer">+5,000</button>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2" id="incCategoryGrid">
-                    <button type="button" data-cat="เงินเดือน/โอนเข้า" onclick="selectGeneralIncomeCategory('เงินเดือน/โอนเข้า')" class="inc-cat-btn min-h-[44px] px-3 py-2 rounded-2xl border-2 border-sky-500 bg-sky-50 text-sky-700 font-bold text-xs">💵 เงินเดือน/โอนเข้า</button>
-                    <button type="button" data-cat="โบนัส/รางวัล" onclick="selectGeneralIncomeCategory('โบนัส/รางวัล')" class="inc-cat-btn min-h-[44px] px-3 py-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs">🎁 โบนัส/รางวัล</button>
-                    <button type="button" data-cat="ทางบ้าน/ผู้ใหญ่ให้" onclick="selectGeneralIncomeCategory('ทางบ้าน/ผู้ใหญ่ให้')" class="inc-cat-btn min-h-[44px] px-3 py-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs">👨‍👩‍👧 ทางบ้าน/ผู้ใหญ่ให้</button>
-                    <button type="button" data-cat="คืนเงิน/อื่นๆ" onclick="selectGeneralIncomeCategory('คืนเงิน/อื่นๆ')" class="inc-cat-btn min-h-[44px] px-3 py-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs">🔄 คืนเงิน/อื่นๆ</button>
+                    <button type="button" data-cat="เงินเดือน/โอนเข้า" onclick="selectGeneralIncomeCategory('เงินเดือน/โอนเข้า')" class="inc-cat-btn min-h-[44px] px-3 py-2 rounded-2xl border-2 border-sky-500 bg-sky-50 text-sky-700 font-bold text-xs cursor-pointer">💵 เงินเดือน/โอนเข้า</button>
+                    <button type="button" data-cat="โบนัส/รางวัล" onclick="selectGeneralIncomeCategory('โบนัส/รางวัล')" class="inc-cat-btn min-h-[44px] px-3 py-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer">🎁 โบนัส/รางวัล</button>
+                    <button type="button" data-cat="ทางบ้าน/ผู้ใหญ่ให้" onclick="selectGeneralIncomeCategory('ทางบ้าน/ผู้ใหญ่ให้')" class="inc-cat-btn min-h-[44px] px-3 py-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer">👨‍👩‍👧 ทางบ้าน/ผู้ใหญ่ให้</button>
+                    <button type="button" data-cat="คืนเงิน/อื่นๆ" onclick="selectGeneralIncomeCategory('คืนเงิน/อื่นๆ')" class="inc-cat-btn min-h-[44px] px-3 py-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer">🔄 คืนเงิน/อื่นๆ</button>
                 </div>
 
                 <input type="text" id="incNoteInput" placeholder="บันทึกเพิ่มเติม (ไม่บังคับ)" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none">
@@ -431,13 +796,13 @@
         <main id="tab-freelance" class="tab-panel hidden space-y-5">
             <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100 space-y-4">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-teal-700 bg-teal-50 px-3 py-1 rounded-xl">
-                        <i class="fa-solid fa-briefcase mr-1"></i> บันทึกเงินเข้าฟรีแลนซ์
+                    <span class="text-xs font-bold text-teal-700 bg-teal-50 px-3 py-1 rounded-xl flex items-center gap-1">
+                        <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg> บันทึกเงินเข้าฟรีแลนซ์
                     </span>
                     <label class="relative flex items-center gap-1.5 bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">
-                        <i class="fa-regular fa-calendar text-teal-600"></i>
+                        <svg class="ico-xs text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
                         <span id="flDateLabel">วันนี้</span>
-                        <input type="date" id="flDateInput" onchange="updateFreelanceDateLabel()" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer">
+                        <input type="date" id="flDateInput" onchange="updateFreelanceDateLabel()" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;">
                     </label>
                 </div>
 
@@ -446,15 +811,15 @@
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-3xl font-extrabold text-teal-600">฿</span>
                         <input type="number" id="flAmountInput" inputmode="decimal" placeholder="0" oninput="updateFreelanceBtnLabel()" class="w-full text-right text-4xl sm:text-5xl font-extrabold font-mono text-slate-800 bg-transparent focus:outline-none">
-                        <button type="button" onclick="clearFreelanceAmount()" class="w-10 h-10 rounded-xl bg-slate-200/80 text-slate-600 font-bold text-sm shrink-0">C</button>
+                        <button type="button" onclick="clearFreelanceAmount()" class="w-10 h-10 rounded-xl bg-slate-200/80 text-slate-600 font-bold text-sm shrink-0 cursor-pointer">C</button>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-4 gap-2">
-                    <button type="button" onclick="addFreelanceAmount(500)" class="min-h-[46px] rounded-2xl bg-teal-50 text-teal-800 font-bold font-mono text-sm">+500</button>
-                    <button type="button" onclick="addFreelanceAmount(1000)" class="min-h-[46px] rounded-2xl bg-teal-50 text-teal-800 font-bold font-mono text-sm">+1,000</button>
-                    <button type="button" onclick="addFreelanceAmount(3000)" class="min-h-[46px] rounded-2xl bg-teal-50 text-teal-800 font-bold font-mono text-sm">+3,000</button>
-                    <button type="button" onclick="addFreelanceAmount(5000)" class="min-h-[46px] rounded-2xl bg-teal-50 text-teal-800 font-bold font-mono text-sm">+5,000</button>
+                    <button type="button" onclick="addFreelanceAmount(500)" class="min-h-[46px] rounded-2xl bg-teal-50 text-teal-800 font-bold font-mono text-sm cursor-pointer">+500</button>
+                    <button type="button" onclick="addFreelanceAmount(1000)" class="min-h-[46px] rounded-2xl bg-teal-50 text-teal-800 font-bold font-mono text-sm cursor-pointer">+1,000</button>
+                    <button type="button" onclick="addFreelanceAmount(3000)" class="min-h-[46px] rounded-2xl bg-teal-50 text-teal-800 font-bold font-mono text-sm cursor-pointer">+3,000</button>
+                    <button type="button" onclick="addFreelanceAmount(5000)" class="min-h-[46px] rounded-2xl bg-teal-50 text-teal-800 font-bold font-mono text-sm cursor-pointer">+5,000</button>
                 </div>
 
                 <input type="text" id="flNoteInput" placeholder="รายละเอียดงาน (เช่น ออกแบบ, ตัดต่อ, ค่าจ้างลูกค้า)" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none">
@@ -482,7 +847,7 @@
             <div class="flex items-center justify-between bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
                 <div class="flex items-center gap-2.5">
                     <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
-                        <i class="fa-solid fa-clock"></i>
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                     </div>
                     <div>
                         <h2 class="font-bold text-slate-800 text-sm">ค่าจ้างพาร์ทไทม์</h2>
@@ -505,22 +870,22 @@
                     </div>
 
                     <label class="relative flex items-center gap-1.5 bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">
-                        <i class="fa-regular fa-calendar text-emerald-600"></i>
+                        <svg class="ico-xs text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
                         <span id="datePickerButtonText">วันนี้</span>
-                        <input type="date" id="workDateInput" onchange="handleDateChange()" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer">
+                        <input type="date" id="workDateInput" onchange="handleDateChange()" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;">
                     </label>
                 </div>
 
                 <div class="grid grid-cols-3 gap-2.5" id="presetButtonsGrid">
-                    <button type="button" data-hours="4" onclick="selectPresetHours(4)" class="preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-slate-200 bg-white text-slate-700">4 ชม.</button>
-                    <button type="button" data-hours="6" onclick="selectPresetHours(6)" class="preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-slate-200 bg-white text-slate-700">6 ชม.</button>
-                    <button type="button" data-hours="8" onclick="selectPresetHours(8)" class="preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-emerald-500 bg-emerald-50 text-emerald-700">8 ชม.</button>
-                    <button type="button" data-hours="10" onclick="selectPresetHours(10)" class="preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-slate-200 bg-white text-slate-700">10 ชม.</button>
-                    <button type="button" data-hours="12" onclick="selectPresetHours(12)" class="preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-slate-200 bg-white text-slate-700">12 ชม.</button>
+                    <button type="button" data-hours="4" onclick="selectPresetHours(4)" class="preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-slate-200 bg-white text-slate-700 cursor-pointer">4 ชม.</button>
+                    <button type="button" data-hours="6" onclick="selectPresetHours(6)" class="preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-slate-200 bg-white text-slate-700 cursor-pointer">6 ชม.</button>
+                    <button type="button" data-hours="8" onclick="selectPresetHours(8)" class="preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-emerald-500 bg-emerald-50 text-emerald-700 cursor-pointer">8 ชม.</button>
+                    <button type="button" data-hours="10" onclick="selectPresetHours(10)" class="preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-slate-200 bg-white text-slate-700 cursor-pointer">10 ชม.</button>
+                    <button type="button" data-hours="12" onclick="selectPresetHours(12)" class="preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-slate-200 bg-white text-slate-700 cursor-pointer">12 ชม.</button>
                     <div class="flex items-center justify-between bg-slate-50 border-2 border-slate-200 rounded-2xl px-1.5 min-h-[52px]">
-                        <button type="button" onclick="adjustHours(-0.5)" class="w-8 h-10 rounded-xl text-slate-600 font-bold">-</button>
+                        <button type="button" onclick="adjustHours(-0.5)" class="w-8 h-10 rounded-xl text-slate-600 font-bold cursor-pointer">-</button>
                         <input type="number" id="customHoursInput" value="8" min="0.5" max="24" step="0.5" oninput="handleCustomHoursInput()" class="w-10 text-center font-bold text-slate-800 bg-transparent focus:outline-none font-mono text-base">
-                        <button type="button" onclick="adjustHours(0.5)" class="w-8 h-10 rounded-xl text-slate-600 font-bold">+</button>
+                        <button type="button" onclick="adjustHours(0.5)" class="w-8 h-10 rounded-xl text-slate-600 font-bold cursor-pointer">+</button>
                     </div>
                 </div>
 
@@ -533,8 +898,8 @@
             <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-4">
                 <div class="flex items-center justify-between">
                     <h2 class="font-bold text-slate-700 text-sm">สรุปพาร์ทไทม์สะสมเดือนนี้</h2>
-                    <button onclick="exportToCSV()" class="text-xs font-medium bg-slate-50 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-xl cursor-pointer">
-                        <i class="fa-solid fa-file-csv text-blue-600 mr-1"></i> CSV
+                    <button onclick="exportToCSV()" class="text-xs font-medium bg-slate-50 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-xl cursor-pointer flex items-center gap-1">
+                        <svg class="ico-xs text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg> CSV
                     </button>
                 </div>
 
@@ -580,13 +945,13 @@
         <main id="tab-expense" class="tab-panel hidden space-y-5">
             <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100 space-y-4">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-rose-600 bg-rose-50 px-3 py-1 rounded-xl">
-                        <i class="fa-solid fa-receipt mr-1"></i> จดบันทึกรายจ่าย
+                    <span class="text-xs font-bold text-rose-600 bg-rose-50 px-3 py-1 rounded-xl flex items-center gap-1">
+                        <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17V7"/></svg> จดบันทึกรายจ่าย
                     </span>
                     <label class="relative flex items-center gap-1.5 bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">
-                        <i class="fa-regular fa-calendar text-rose-500"></i>
+                        <svg class="ico-xs text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
                         <span id="exDateLabel">วันนี้</span>
-                        <input type="date" id="exDateInput" onchange="updateExpenseDateLabel()" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer">
+                        <input type="date" id="exDateInput" onchange="updateExpenseDateLabel()" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;">
                     </label>
                 </div>
 
@@ -595,16 +960,16 @@
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-3xl font-extrabold text-rose-500">฿</span>
                         <input type="number" id="exAmountInput" inputmode="decimal" placeholder="0" oninput="updateExpenseBtnLabel()" class="w-full text-right text-4xl sm:text-5xl font-extrabold font-mono text-slate-800 bg-transparent focus:outline-none">
-                        <button type="button" onclick="clearExpenseAmount()" class="w-10 h-10 rounded-xl bg-slate-200/80 text-slate-600 font-bold text-sm shrink-0">C</button>
+                        <button type="button" onclick="clearExpenseAmount()" class="w-10 h-10 rounded-xl bg-slate-200/80 text-slate-600 font-bold text-sm shrink-0 cursor-pointer">C</button>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-3 gap-2" id="expenseCategoryGrid">
-                    <button type="button" data-cat="ค่ากิน" onclick="selectExpenseCategory('ค่ากิน')" class="ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-700 font-bold text-xs">🍜 ค่ากิน</button>
-                    <button type="button" data-cat="เดินทาง" onclick="selectExpenseCategory('เดินทาง')" class="ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs">🚗 เดินทาง</button>
-                    <button type="button" data-cat="บิล/ค่าห้อง" onclick="selectExpenseCategory('บิล/ค่าห้อง')" class="ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs">🏠 บิล/ค่าห้อง</button>
-                    <button type="button" data-cat="ช้อปปิ้ง" onclick="selectExpenseCategory('ช้อปปิ้ง')" class="ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs">🛍️ ช้อปปิ้ง</button>
-                    <button type="button" data-cat="อื่นๆ" onclick="selectExpenseCategory('อื่นๆ')" class="ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs col-span-2">📦 อื่นๆ</button>
+                    <button type="button" data-cat="ค่ากิน" onclick="selectExpenseCategory('ค่ากิน')" class="ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-700 font-bold text-xs cursor-pointer">🍜 ค่ากิน</button>
+                    <button type="button" data-cat="เดินทาง" onclick="selectExpenseCategory('เดินทาง')" class="ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer">🚗 เดินทาง</button>
+                    <button type="button" data-cat="บิล/ค่าห้อง" onclick="selectExpenseCategory('บิล/ค่าห้อง')" class="ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer">🏠 บิล/ค่าห้อง</button>
+                    <button type="button" data-cat="ช้อปปิ้ง" onclick="selectExpenseCategory('ช้อปปิ้ง')" class="ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer">🛍️ ช้อปปิ้ง</button>
+                    <button type="button" data-cat="อื่นๆ" onclick="selectExpenseCategory('อื่นๆ')" class="ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs col-span-2 cursor-pointer">📦 อื่นๆ</button>
                 </div>
 
                 <input type="text" id="exNoteInput" placeholder="บันทึกเพิ่มเติม (ไม่บังคับ)" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none">
@@ -682,8 +1047,8 @@
                     </div>
                 </div>
 
-                <button type="button" onclick="copyAllocationSummary()" class="w-full min-h-[50px] py-3 px-4 rounded-2xl bg-slate-800 text-white font-bold text-sm cursor-pointer">
-                    <i class="fa-regular fa-copy mr-1"></i> คัดลอกสรุปยอดแบ่งเงิน
+                <button type="button" onclick="copyAllocationSummary()" class="w-full min-h-[50px] py-3 px-4 rounded-2xl bg-slate-800 text-white font-bold text-sm cursor-pointer flex items-center justify-center gap-1.5">
+                    <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> คัดลอกสรุปยอดแบ่งเงิน
                 </button>
             </section>
         </main>
@@ -696,31 +1061,31 @@
     <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 z-40 pb-safe shadow-[0_-4px_20px_rgba(15,23,42,0.05)]">
         <div class="max-w-md mx-auto flex overflow-x-auto px-2 pt-1.5 pb-1 gap-1 justify-between">
             <button type="button" data-tab="home" onclick="switchTab('home')" class="nav-tab-btn min-w-[54px] flex-1 min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl bg-emerald-50 text-emerald-600 font-bold transition cursor-pointer">
-                <i class="fa-solid fa-house text-xs"></i>
+                <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                 <span class="text-[10px] leading-none">หน้าหลัก</span>
             </button>
             <button type="button" data-tab="jobnotes" onclick="switchTab('jobnotes')" class="nav-tab-btn min-w-[54px] flex-1 min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
-                <i class="fa-solid fa-clipboard-list text-xs"></i>
+                <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
                 <span class="text-[10px] leading-none">โน้ตงาน</span>
             </button>
             <button type="button" data-tab="income" onclick="switchTab('income')" class="nav-tab-btn min-w-[54px] flex-1 min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
-                <i class="fa-solid fa-arrow-trend-up text-xs"></i>
+                <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
                 <span class="text-[10px] leading-none">เงินเข้า</span>
             </button>
             <button type="button" data-tab="freelance" onclick="switchTab('freelance')" class="nav-tab-btn min-w-[54px] flex-1 min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
-                <i class="fa-solid fa-sack-dollar text-xs"></i>
+                <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                 <span class="text-[10px] leading-none">ฟรีแลนซ์</span>
             </button>
             <button type="button" data-tab="parttime" onclick="switchTab('parttime')" class="nav-tab-btn min-w-[54px] flex-1 min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
-                <i class="fa-solid fa-clock text-xs"></i>
+                <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                 <span class="text-[10px] leading-none">พาร์ทไทม์</span>
             </button>
             <button type="button" data-tab="expense" onclick="switchTab('expense')" class="nav-tab-btn min-w-[54px] flex-1 min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
-                <i class="fa-solid fa-receipt text-xs"></i>
+                <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/></svg>
                 <span class="text-[10px] leading-none">รายจ่าย</span>
             </button>
             <button type="button" data-tab="allocation" onclick="switchTab('allocation')" class="nav-tab-btn min-w-[54px] flex-1 min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
-                <i class="fa-solid fa-chart-pie text-xs"></i>
+                <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
                 <span class="text-[10px] leading-none">แบ่งเงิน</span>
             </button>
         </div>
@@ -730,7 +1095,7 @@
     <div id="deleteModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-xl text-center space-y-4">
             <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center mx-auto text-xl">
-                <i class="fa-solid fa-trash-can"></i>
+                <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
             </div>
             <div>
                 <h3 class="font-bold text-base text-slate-800">ลบรายการนี้ใช่ไหม?</h3>
@@ -745,13 +1110,13 @@
 
     <!-- Toast Notification -->
     <div id="toastBanner" class="fixed top-5 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-xs sm:text-sm font-medium px-5 py-3 rounded-2xl shadow-lg opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2 whitespace-nowrap">
-        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastIcon"><svg class="ico-sm text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
         <span id="toastMessage">บันทึกเรียบร้อย</span>
     </div>
 
     <script>
         // ==========================================
-        // 1. STORAGE KEYS & STATE
+        // 1. STORAGE KEYS & STATE (100% OFFLINE)
         // ==========================================
         const STORAGE_KEYS = {
             RATE: 'thai_timeclock_rate_v2',
@@ -762,6 +1127,17 @@
             EXPENSE_LOGS: 'thai_finance_expenses_v1',
             ALLOCATION_CFG: 'thai_finance_allocation_v1',
             JOB_NOTES: 'thai_finance_job_notes_v1'
+        };
+
+        const INLINE_ICONS = {
+            pen: '<svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+            trash: '<svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
+            checkCircle: '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+            user: '<svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+            calendar: '<svg class="ico-xs text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>',
+            pin: '<svg class="ico-xs text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+            toastOk: '<svg class="ico-sm text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+            toastErr: '<svg class="ico-sm text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>'
         };
 
         let activeTab = 'home';
@@ -799,9 +1175,53 @@
         };
 
         // ==========================================
-        // 2. INIT & STORAGE
+        // 2. OFFLINE NETWORK STATUS & SERVICE WORKER
+        // ==========================================
+        function updateOfflineStatusBadge() {
+            const el = document.getElementById('offlineStatusText');
+            if (!el) return;
+            if (navigator.onLine) {
+                el.textContent = '💾 พร้อมใช้งานออฟไลน์ 100% • บันทึกในเครื่อง';
+                el.className = 'text-[10px] font-semibold text-emerald-600 truncate';
+            } else {
+                el.textContent = '📴 โหมดออฟไลน์ • ใช้งานได้ปกติทุกฟังก์ชัน';
+                el.className = 'text-[10px] font-bold text-amber-600 truncate';
+            }
+        }
+
+        function registerOfflineCache() {
+            if ('serviceWorker' in navigator && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+                const swCode = `
+                    const CACHE_NAME = 'my-finance-offline-v1';
+                    self.addEventListener('install', e => {
+                        e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./'])));
+                        self.skipWaiting();
+                    });
+                    self.addEventListener('fetch', e => {
+                        e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => {
+                            const clone = res.clone();
+                            caches.open(CACHE_NAME).then(c => c.put(e.request, clone));
+                            return res;
+                        }).catch(() => caches.match('./'))));
+                    });
+                `;
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+            }
+        }
+
+        // ==========================================
+        // 3. INIT & STORAGE
         // ==========================================
         function initApp() {
+            updateOfflineStatusBadge();
+            window.addEventListener('online', updateOfflineStatusBadge);
+            window.addEventListener('offline', () => {
+                updateOfflineStatusBadge();
+                showToast('เข้าสู่โหมดออฟไลน์ ใช้งานและบันทึกได้ตามปกติ');
+            });
+            registerOfflineCache();
+
             activeMonthKey = getTodayYYYYMMDD().slice(0, 7);
             loadAllFromStorage();
 
@@ -901,7 +1321,7 @@
         }
 
         // ==========================================
-        // 3. NAVIGATION & HELPERS
+        // 4. NAVIGATION & HELPERS
         // ==========================================
         function switchTab(tabName) {
             activeTab = tabName;
@@ -992,7 +1412,7 @@
         }
 
         // ==========================================
-        // 4. TAB 1: DASHBOARD
+        // 5. TAB 1: DASHBOARD
         // ==========================================
         function setDashboardScope(scope) {
             dashboardScope = scope;
@@ -1115,8 +1535,8 @@
                 const amountClass = tx.isExpense ? 'text-rose-600' : 'text-emerald-600';
                 const sign = tx.isExpense ? '-' : '+';
                 const actionBtn = tx.type === 'parttime_payout'
-                    ? '<button onclick="switchTab(\'parttime\')" title="แก้ไขในหน้าพาร์ทไทม์" class="w-8 h-8 rounded-xl bg-slate-50 text-slate-400 hover:text-emerald-600 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-pen text-xs"></i></button>'
-                    : '<button onclick="promptDeleteItem(\'' + tx.type + '\', \'' + tx.id + '\')" class="w-8 h-8 rounded-xl bg-slate-50 text-slate-400 hover:text-rose-500 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-trash-can text-xs"></i></button>';
+                    ? '<button onclick="switchTab(\'parttime\')" title="แก้ไขในหน้าพาร์ทไทม์" class="w-8 h-8 rounded-xl bg-slate-50 text-slate-400 hover:text-emerald-600 flex items-center justify-center cursor-pointer">' + INLINE_ICONS.pen + '</button>'
+                    : '<button onclick="promptDeleteItem(\'' + tx.type + '\', \'' + tx.id + '\')" class="w-8 h-8 rounded-xl bg-slate-50 text-slate-400 hover:text-rose-500 flex items-center justify-center cursor-pointer">' + INLINE_ICONS.trash + '</button>';
                 return '<div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 flex items-center justify-between gap-3">' +
                     '<div class="flex items-center gap-3 min-w-0">' +
                     '<div class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center shrink-0 text-base">' + tx.emoji + '</div>' +
@@ -1130,7 +1550,7 @@
         }
 
         // ==========================================
-        // 5. TAB 2: JOB NOTES
+        // 6. TAB 2: JOB NOTES (WITH OFFLINE .ICS EXPORT)
         // ==========================================
         function applyJobDurationDays(days) {
             const startStr = document.getElementById('jnDateInput').value || getTodayYYYYMMDD();
@@ -1182,13 +1602,12 @@
 
             const card = document.getElementById('jnFormCard');
             card.className = 'bg-amber-50/40 rounded-3xl p-5 sm:p-6 shadow-sm border-2 border-amber-400 space-y-4';
-            document.getElementById('jnFormHeaderBadge').innerHTML = '<i class="fa-solid fa-pen-to-square mr-1"></i> กำลังแก้ไขโน้ตงาน';
-            document.getElementById('jnFormHeaderBadge').className = 'text-xs font-bold text-amber-800 bg-amber-100 px-3 py-1 rounded-xl';
+            document.getElementById('jnFormHeaderBadge').innerHTML = INLINE_ICONS.pen + ' กำลังแก้ไขโน้ตงาน';
+            document.getElementById('jnFormHeaderBadge').className = 'text-xs font-bold text-amber-800 bg-amber-100 px-3 py-1 rounded-xl flex items-center gap-1';
             document.getElementById('jnCancelEditBtn').classList.remove('hidden');
 
             const submitBtn = document.getElementById('jnSubmitBtn');
             submitBtn.className = 'w-full min-h-[56px] py-3.5 px-5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold shadow-lg text-base flex items-center justify-center gap-2 cursor-pointer';
-            document.getElementById('jnSubmitBtnIcon').className = 'fa-solid fa-check';
             document.getElementById('jnSubmitBtnText').textContent = 'บันทึกการแก้ไขโน้ตงาน';
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1209,13 +1628,12 @@
 
             const card = document.getElementById('jnFormCard');
             card.className = 'bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100 space-y-4';
-            document.getElementById('jnFormHeaderBadge').innerHTML = '<i class="fa-solid fa-clipboard-check mr-1"></i> จดโน้ตงาน & นัดหมาย';
-            document.getElementById('jnFormHeaderBadge').className = 'text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-xl';
+            document.getElementById('jnFormHeaderBadge').innerHTML = 'จดโน้ตงาน & นัดหมาย';
+            document.getElementById('jnFormHeaderBadge').className = 'text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-xl flex items-center gap-1';
             document.getElementById('jnCancelEditBtn').classList.add('hidden');
 
             const submitBtn = document.getElementById('jnSubmitBtn');
             submitBtn.className = 'w-full min-h-[56px] py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-lg text-base flex items-center justify-center gap-2 cursor-pointer';
-            document.getElementById('jnSubmitBtnIcon').className = 'fa-solid fa-plus';
             document.getElementById('jnSubmitBtnText').textContent = 'บันทึกโน้ตงาน & เพิ่มลงตาราง';
         }
 
@@ -1267,6 +1685,41 @@
         function setJobNoteFilter(filter) {
             jobNoteFilter = filter;
             renderJobNotesTab();
+        }
+
+        function downloadOfflineCalendarICS(jobId) {
+            const job = jobNotes.find(j => j.id === jobId);
+            if (!job) return;
+            const cleanStart = job.dateStr.replace(/-/g, '');
+            const cleanEnd = (job.endDateStr && job.endDateStr >= job.dateStr ? job.endDateStr : job.dateStr).replace(/-/g, '');
+            const [hh, mm] = (job.timeStr || '09:00').split(':').map(Number);
+            const startClock = String(hh).padStart(2, '0') + String(mm).padStart(2, '0') + '00';
+            const endHour = Math.min(23, hh + 2);
+            const endClock = String(endHour).padStart(2, '0') + String(mm).padStart(2, '0') + '00';
+
+            const priceVal = Number(job.price) || 0;
+            const desc = 'ผู้จ้าง/ติดต่อ: ' + job.client + (priceVal > 0 ? ' | ค่าจ้าง: ' + formatMoney(priceVal) + ' บาท' : '') + (job.note ? ' | โน้ต: ' + job.note : '');
+            const ics = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//MyFinanceWork//OfflineApp//TH',
+                'BEGIN:VEVENT',
+                'UID:' + job.id + '@myfinance.local',
+                'DTSTAMP:' + cleanStart + 'T' + startClock,
+                'DTSTART:' + cleanStart + 'T' + startClock,
+                'DTEND:' + cleanEnd + 'T' + endClock,
+                'SUMMARY:' + job.title + ' (' + job.client + ')',
+                'DESCRIPTION:' + desc,
+                'LOCATION:' + (job.location || ''),
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+            a.download = 'appointment_' + job.dateStr + '.ics';
+            a.click();
+            showToast('บันทึกไฟล์ลงปฏิทินในเครื่อง (.ics) แล้ว!');
         }
 
         function buildGoogleCalendarUrl(job) {
@@ -1384,16 +1837,16 @@
                 const completeBtnHtml = !isDone
                     ? (hasPrice
                         ? '<button type="button" onclick="completeJobNoteAndReceiveMoney(\'' + job.id + '\')" class="w-full py-2.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">' +
-                          '<i class="fa-solid fa-circle-check"></i>' +
+                          INLINE_ICONS.checkCircle +
                           '<span>ทำงานเสร็จ & รับเงิน ฿' + formatMoney(priceVal) + ' เข้าบัญชีหลัก</span>' +
                           '</button>'
                         : '<button type="button" onclick="completeJobNoteAndReceiveMoney(\'' + job.id + '\')" class="w-full py-2.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">' +
-                          '<i class="fa-solid fa-circle-check"></i>' +
+                          INLINE_ICONS.checkCircle +
                           '<span>ทำเสร็จแล้ว (ไม่มีค่าจ้าง)</span>' +
                           '</button>')
                     : '';
 
-                return '<div class="bg-white rounded-3xl p-4 shadow-sm border ' + (isToday ? 'border-amber-400 ring-2 ring-amber-100' : 'border-slate-100') + ' space-y-3">' +
+                return '<div class="bg-white rounded-3xl p-4 shadow-sm border ' + (isToday ? 'border-amber-400 ring-2' : 'border-slate-100') + ' space-y-3">' +
                     '<div class="flex items-start justify-between gap-2">' +
                     '<div class="min-w-0">' +
                     '<div class="flex items-center gap-1.5 flex-wrap">' +
@@ -1402,25 +1855,28 @@
                     (isToday ? '<span class="px-2 py-0.5 rounded-md bg-rose-500 text-white font-bold text-[10px]">ช่วงทำงานวันนี้!</span>' : '') +
                     '</div>' +
                     '<h3 class="font-extrabold text-slate-800 text-base mt-1">' + escapeHtml(job.title) + '</h3>' +
-                    '<p class="text-xs text-indigo-700 font-semibold"><i class="fa-solid fa-user-tie mr-1"></i>ผู้จ้าง/ติดต่อ: ' + escapeHtml(job.client) + '</p>' +
+                    '<p class="text-xs text-indigo-700 font-semibold flex items-center gap-1">' + INLINE_ICONS.user + ' ผู้จ้าง/ติดต่อ: ' + escapeHtml(job.client) + '</p>' +
                     '</div>' +
                     '<div class="text-right shrink-0">' +
                     priceDisplayHtml +
                     '<div class="flex items-center justify-end gap-2 mt-1.5">' +
-                    '<button type="button" onclick="startEditJobNote(\'' + job.id + '\')" class="px-2 py-0.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-[11px] cursor-pointer"><i class="fa-solid fa-pen mr-0.5"></i> แก้ไข</button>' +
-                    '<button type="button" onclick="promptDeleteItem(\'jobnote\', \'' + job.id + '\')" class="px-2 py-0.5 rounded-lg bg-slate-50 hover:bg-rose-50 text-slate-400 hover:text-rose-500 font-bold text-[11px] cursor-pointer"><i class="fa-solid fa-trash-can"></i></button>' +
+                    '<button type="button" onclick="startEditJobNote(\'' + job.id + '\')" class="px-2 py-0.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-[11px] cursor-pointer flex items-center gap-0.5">' + INLINE_ICONS.pen + ' แก้ไข</button>' +
+                    '<button type="button" onclick="promptDeleteItem(\'jobnote\', \'' + job.id + '\')" class="px-2 py-0.5 rounded-lg bg-slate-50 hover:bg-rose-50 text-slate-400 hover:text-rose-500 font-bold text-[11px] cursor-pointer">' + INLINE_ICONS.trash + '</button>' +
                     '</div>' +
                     '</div></div>' +
 
                     '<div class="bg-slate-50 rounded-2xl p-3 space-y-1.5 text-xs text-slate-600">' +
-                    '<div class="flex items-center justify-between gap-2">' +
-                    '<span class="font-medium"><i class="fa-regular fa-calendar text-indigo-500 mr-1.5"></i>' + dateDisplay + ' • ' + (job.timeStr || '09:00') + ' น.</span>' +
-                    '<a href="' + calUrl + '" target="_blank" rel="noopener" class="text-[11px] font-bold text-indigo-600 hover:underline shrink-0"><i class="fa-solid fa-calendar-plus mr-1"></i>ลงปฏิทิน</a>' +
+                    '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+                    '<span class="font-medium flex items-center gap-1.5">' + INLINE_ICONS.calendar + dateDisplay + ' • ' + (job.timeStr || '09:00') + ' น.</span>' +
+                    '<div class="flex items-center gap-2 shrink-0">' +
+                    '<button type="button" onclick="downloadOfflineCalendarICS(\'' + job.id + '\')" class="text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer">📥 ปฏิทินออฟไลน์ (.ics)</button>' +
+                    '<a href="' + calUrl + '" target="_blank" rel="noopener" class="text-[11px] font-bold text-indigo-600 hover:underline">Google Cal</a>' +
+                    '</div>' +
                     '</div>' +
                     (job.location
                         ? '<div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/60">' +
-                          '<span class="truncate"><i class="fa-solid fa-location-dot text-rose-500 mr-1.5"></i>' + escapeHtml(job.location) + '</span>' +
-                          '<a href="' + mapUrl + '" target="_blank" rel="noopener" class="text-[11px] font-bold text-rose-600 hover:underline shrink-0"><i class="fa-solid fa-map-location-dot mr-1"></i>เปิดแผนที่</a>' +
+                          '<span class="truncate flex items-center gap-1.5">' + INLINE_ICONS.pin + escapeHtml(job.location) + '</span>' +
+                          '<a href="' + mapUrl + '" target="_blank" rel="noopener" class="text-[11px] font-bold text-rose-600 hover:underline shrink-0">เปิดแผนที่</a>' +
                           '</div>'
                         : '') +
                     (job.note ? '<p class="text-[11px] text-slate-500 pt-1 border-t border-slate-200/60">📝 ' + escapeHtml(job.note) + '</p>' : '') +
@@ -1432,7 +1888,7 @@
         }
 
         // ==========================================
-        // 6. TAB 3 & 4: INCOME & FREELANCE
+        // 7. TAB 3 & 4: INCOME & FREELANCE
         // ==========================================
         function updateGeneralIncomeDateLabel() {
             const val = document.getElementById('incDateInput').value || getTodayYYYYMMDD();
@@ -1449,8 +1905,8 @@
             document.querySelectorAll('.inc-cat-btn').forEach(btn => {
                 const active = btn.getAttribute('data-cat') === cat;
                 btn.className = active
-                    ? 'inc-cat-btn min-h-[44px] px-3 py-2 rounded-2xl border-2 border-sky-500 bg-sky-50 text-sky-700 font-bold text-xs'
-                    : 'inc-cat-btn min-h-[44px] px-3 py-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs';
+                    ? 'inc-cat-btn min-h-[44px] px-3 py-2 rounded-2xl border-2 border-sky-500 bg-sky-50 text-sky-700 font-bold text-xs cursor-pointer'
+                    : 'inc-cat-btn min-h-[44px] px-3 py-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer';
             });
         }
         function updateGeneralIncomeBtnLabel() {
@@ -1479,7 +1935,7 @@
                 '<div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center justify-between">' +
                 '<div><p class="font-bold text-sm">' + escapeHtml(item.category) + (item.note ? ' • ' + escapeHtml(item.note) : '') + '</p><p class="text-xs text-slate-400">' + formatThaiShortDate(item.dateStr) + '</p></div>' +
                 '<div class="flex items-center gap-2"><span class="font-bold font-mono text-sky-600">+฿' + formatMoney(item.amount) + '</span>' +
-                '<button onclick="promptDeleteItem(\'income\', \'' + item.id + '\')" class="w-8 h-8 rounded-xl bg-slate-50 text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can text-xs"></i></button></div></div>'
+                '<button onclick="promptDeleteItem(\'income\', \'' + item.id + '\')" class="w-8 h-8 rounded-xl bg-slate-50 text-slate-400 hover:text-rose-500 flex items-center justify-center cursor-pointer">' + INLINE_ICONS.trash + '</button></div></div>'
             ).join('');
         }
 
@@ -1519,12 +1975,12 @@
                 '<div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center justify-between">' +
                 '<div><p class="font-bold text-sm">' + (item.note ? escapeHtml(item.note) : 'รายรับฟรีแลนซ์') + '</p><p class="text-xs text-slate-400">' + formatThaiShortDate(item.dateStr) + '</p></div>' +
                 '<div class="flex items-center gap-2"><span class="font-bold font-mono text-teal-600">+฿' + formatMoney(item.amount) + '</span>' +
-                '<button onclick="promptDeleteItem(\'freelance\', \'' + item.id + '\')" class="w-8 h-8 rounded-xl bg-slate-50 text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can text-xs"></i></button></div></div>'
+                '<button onclick="promptDeleteItem(\'freelance\', \'' + item.id + '\')" class="w-8 h-8 rounded-xl bg-slate-50 text-slate-400 hover:text-rose-500 flex items-center justify-center cursor-pointer">' + INLINE_ICONS.trash + '</button></div></div>'
             ).join('');
         }
 
         // ==========================================
-        // 7. TAB 5: PART-TIME
+        // 8. TAB 5: PART-TIME
         // ==========================================
         function setupRateInput() {
             const inp = document.getElementById('hourlyRateInput');
@@ -1554,8 +2010,8 @@
             document.querySelectorAll('.preset-btn').forEach(btn => {
                 const active = parseFloat(btn.getAttribute('data-hours')) === h;
                 btn.className = active
-                    ? 'preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-emerald-500 bg-emerald-50 text-emerald-700'
-                    : 'preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-slate-200 bg-white text-slate-700';
+                    ? 'preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-emerald-500 bg-emerald-50 text-emerald-700 cursor-pointer'
+                    : 'preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-slate-200 bg-white text-slate-700 cursor-pointer';
             });
             updateActionButtonLabel();
         }
@@ -1618,7 +2074,7 @@
                 '<div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center justify-between">' +
                 '<div><p class="font-bold text-sm">' + formatThaiShortDate(log.dateStr) + '</p><p class="text-xs text-slate-500">' + log.hours + ' ชม. • เรท ' + log.rate + '฿</p></div>' +
                 '<div class="flex items-center gap-2"><span class="font-bold font-mono text-amber-600">+฿' + formatMoney(log.earnings) + '</span>' +
-                '<button onclick="promptDeleteItem(\'parttime\', \'' + log.id + '\')" class="w-8 h-8 rounded-xl bg-slate-50 text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can text-xs"></i></button></div></div>'
+                '<button onclick="promptDeleteItem(\'parttime\', \'' + log.id + '\')" class="w-8 h-8 rounded-xl bg-slate-50 text-slate-400 hover:text-rose-500 flex items-center justify-center cursor-pointer">' + INLINE_ICONS.trash + '</button></div></div>'
             ).join('');
         }
         function exportToCSV() {
@@ -1632,7 +2088,7 @@
         }
 
         // ==========================================
-        // 8. TAB 6 & 7: EXPENSE & ALLOCATION
+        // 9. TAB 6 & 7: EXPENSE & ALLOCATION
         // ==========================================
         function updateExpenseDateLabel() {
             const val = document.getElementById('exDateInput').value || getTodayYYYYMMDD();
@@ -1644,8 +2100,8 @@
                 const active = btn.getAttribute('data-cat') === cat;
                 const span = btn.classList.contains('col-span-2') ? ' col-span-2' : '';
                 btn.className = active
-                    ? 'ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-700 font-bold text-xs' + span
-                    : 'ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs' + span;
+                    ? 'ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-700 font-bold text-xs cursor-pointer' + span
+                    : 'ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer' + span;
             });
         }
         function clearExpenseAmount() { document.getElementById('exAmountInput').value = ''; updateExpenseBtnLabel(); }
@@ -1679,7 +2135,7 @@
                 '<div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center justify-between">' +
                 '<div><p class="font-bold text-sm">' + escapeHtml(item.category) + (item.note ? ' • ' + escapeHtml(item.note) : '') + '</p><p class="text-xs text-slate-400">' + formatThaiShortDate(item.dateStr) + '</p></div>' +
                 '<div class="flex items-center gap-2"><span class="font-bold font-mono text-rose-600">-฿' + formatMoney(item.amount) + '</span>' +
-                '<button onclick="promptDeleteItem(\'expense\', \'' + item.id + '\')" class="w-8 h-8 rounded-xl bg-slate-50 text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can text-xs"></i></button></div></div>'
+                '<button onclick="promptDeleteItem(\'expense\', \'' + item.id + '\')" class="w-8 h-8 rounded-xl bg-slate-50 text-slate-400 hover:text-rose-500 flex items-center justify-center cursor-pointer">' + INLINE_ICONS.trash + '</button></div></div>'
             ).join('');
         }
 
@@ -1743,7 +2199,7 @@
         }
 
         // ==========================================
-        // 9. DELETE MODAL & TOAST
+        // 10. DELETE MODAL, BACKUP & TOAST
         // ==========================================
         let pendingDeleteTarget = null;
         function promptDeleteItem(type, id) {
@@ -1777,7 +2233,7 @@
         function showToast(msg, isError = false) {
             const banner = document.getElementById('toastBanner');
             document.getElementById('toastMessage').textContent = msg;
-            document.getElementById('toastIcon').className = isError ? 'fa-solid fa-circle-exclamation text-rose-400' : 'fa-solid fa-circle-check text-emerald-400';
+            document.getElementById('toastIcon').innerHTML = isError ? INLINE_ICONS.toastErr : INLINE_ICONS.toastOk;
             banner.classList.remove('opacity-0'); banner.classList.add('opacity-100');
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => { banner.classList.remove('opacity-100'); banner.classList.add('opacity-0'); }, 2600);
