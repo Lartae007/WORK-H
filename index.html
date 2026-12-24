@@ -385,15 +385,15 @@
         .focus-within\:border-sky-500:focus-within { border-color: #0ea5e9; }
         .focus-within\:border-teal-500:focus-within { border-color: #14b8a6; }
         .focus-within\:border-rose-500:focus-within { border-color: #f43f5e; }
-
-        /* Custom Range Sliders */
-        input[type=range] { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; background: #cbd5e1; outline: none; }
-        input[type=range].accent-emerald-600::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #059669; cursor: pointer; }
-        input[type=range].accent-blue-600::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #2563eb; cursor: pointer; }
+        .accent-blue-600::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #2563eb; cursor: pointer; }
         .placeholder\:font-sans::placeholder { font-family: 'Prompt', sans-serif; }
         .placeholder\:font-normal::placeholder { font-weight: 400; }
         .placeholder\:text-xs::placeholder { font-size: 0.75rem; }
         .placeholder\:text-slate-400::placeholder { color: #94a3b8; }
+
+        /* Hold-to-confirm button styles */
+        .hold-btn { position: relative; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: none; }
+        .hold-btn-progress { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: rgba(255, 255, 255, 0.35); transition: width 0.05s linear; pointer-events: none; }
 
         /* Responsive sm: breakpoint (>= 640px) */
         @media (min-width: 640px) {
@@ -543,44 +543,39 @@
                     <span class="text-xs font-bold text-indigo-700">+ โน้ตงาน</span>
                     <span class="text-[10px] text-indigo-400">นัดหมาย</span>
                 </button>
-                <button type="button" onclick="switchTab('income')" class="min-h-[54px] bg-white hover:bg-sky-50 border border-slate-200 rounded-2xl p-2 flex flex-col items-center justify-center gap-1 shadow-sm transition active:scale-95 cursor-pointer">
+                <button type="button" onclick="switchTab('parttime')" class="min-h-[54px] bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-2xl p-2 flex flex-col items-center justify-center gap-1 shadow-sm transition active:scale-95 cursor-pointer">
+                    <span class="text-xs font-bold text-amber-800">พาร์ทไทม์</span>
+                    <span class="text-[10px] text-amber-600">รอบงาน</span>
+                </button>
+                <button type="button" onclick="openCashflowSubTab('income')" class="min-h-[54px] bg-white hover:bg-sky-50 border border-slate-200 rounded-2xl p-2 flex flex-col items-center justify-center gap-1 shadow-sm transition active:scale-95 cursor-pointer">
                     <span class="text-xs font-bold text-sky-700">+ เงินเข้า</span>
-                    <span class="text-[10px] text-slate-400">ทั่วไป</span>
+                    <span class="text-[10px] text-slate-400">ทั่วไป/จ้าง</span>
                 </button>
-                <button type="button" onclick="switchTab('freelance')" class="min-h-[54px] bg-white hover:bg-teal-50 border border-slate-200 rounded-2xl p-2 flex flex-col items-center justify-center gap-1 shadow-sm transition active:scale-95 cursor-pointer">
-                    <span class="text-xs font-bold text-teal-700">+ ฟรีแลนซ์</span>
-                    <span class="text-[10px] text-slate-400">รับเงิน</span>
-                </button>
-                <button type="button" onclick="switchTab('expense')" class="min-h-[54px] bg-white hover:bg-rose-50 border border-slate-200 rounded-2xl p-2 flex flex-col items-center justify-center gap-1 shadow-sm transition active:scale-95 cursor-pointer">
+                <button type="button" onclick="openCashflowSubTab('expense')" class="min-h-[54px] bg-white hover:bg-rose-50 border border-slate-200 rounded-2xl p-2 flex flex-col items-center justify-center gap-1 shadow-sm transition active:scale-95 cursor-pointer">
                     <span class="text-xs font-bold text-rose-600">- รายจ่าย</span>
                     <span class="text-[10px] text-slate-400">เงินออก</span>
                 </button>
             </section>
 
-            <!-- Income Breakdown -->
+            <!-- Income Breakdown (2 Channels) -->
             <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-3.5">
                 <div class="flex items-center justify-between">
                     <h2 class="font-bold text-slate-700 text-sm flex items-center gap-2">
                         <svg class="ico-sm text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
-                        <span>รายรับจริงเข้ากระเป๋า (3 ช่องทาง)</span>
+                        <span>รายรับจริงเข้ากระเป๋า (2 ช่องทาง)</span>
                     </h2>
                     <span id="incomeRatioText" class="text-[11px] font-semibold text-slate-400">ยังไม่มีรายรับ</span>
                 </div>
 
                 <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden flex">
-                    <div id="barGeneralIncome" style="width: 34%" class="bg-sky-500 h-full transition-all duration-500"></div>
-                    <div id="barFreelance" style="width: 33%" class="bg-teal-400 h-full transition-all duration-500"></div>
-                    <div id="barPartTime" style="width: 33%" class="bg-emerald-500 h-full transition-all duration-500"></div>
+                    <div id="barGeneralIncome" style="width: 50%" class="bg-sky-500 h-full transition-all duration-500"></div>
+                    <div id="barPartTime" style="width: 50%" class="bg-emerald-500 h-full transition-all duration-500"></div>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2 pt-1">
+                <div class="grid grid-cols-2 gap-2 pt-1">
                     <div class="bg-sky-50/70 border border-sky-100 rounded-2xl p-2.5">
-                        <p class="text-[11px] font-medium text-sky-800">เงินเข้า</p>
+                        <p class="text-[11px] font-medium text-sky-800">เงินเข้า (รวมค่าจ้าง/งานเสริม)</p>
                         <p id="dashGeneralIncomeAmount" class="font-extrabold font-mono text-sm text-sky-700 mt-1 truncate">฿0</p>
-                    </div>
-                    <div class="bg-teal-50/70 border border-teal-100 rounded-2xl p-2.5">
-                        <p class="text-[11px] font-medium text-teal-800">ฟรีแลนซ์</p>
-                        <p id="dashFreelanceAmount" class="font-extrabold font-mono text-sm text-teal-700 mt-1 truncate">฿0</p>
                     </div>
                     <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-2.5">
                         <p class="text-[11px] font-medium text-emerald-800">พาร์ทไทม์รับแล้ว</p>
@@ -622,7 +617,265 @@
         </main>
 
         <!-- ========================================================= -->
-        <!-- TAB 2: โน้ตงาน (เมนู 2 ปุ่ม)                               -->
+        <!-- TAB 3: เงินเข้า / รายจ่าย (#tab-cashflow)                  -->
+        <!-- ========================================================= -->
+        <main id="tab-cashflow" class="tab-panel hidden space-y-5">
+            <div class="grid grid-cols-2 gap-1.5 bg-white p-1.5 rounded-2xl shadow-sm border border-slate-100">
+                <button type="button" id="cfSubBtnIncome" onclick="openCashflowSubTab('income')" class="py-2.5 rounded-xl bg-sky-500 text-white font-bold text-sm transition cursor-pointer">
+                    + เงินเข้า
+                </button>
+                <button type="button" id="cfSubBtnExpense" onclick="openCashflowSubTab('expense')" class="py-2.5 rounded-xl text-slate-500 font-bold text-sm transition cursor-pointer">
+                    - รายจ่าย
+                </button>
+            </div>
+
+            <!-- Sub-panel: เงินเข้า -->
+            <div id="cfIncomePanel" class="space-y-5">
+                <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1 rounded-xl flex items-center gap-1">
+                            <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg> จดบันทึกเงินเข้า
+                        </span>
+                        <label class="relative flex items-center gap-1.5 bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">
+                            <svg class="ico-xs text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                            <span id="incDateLabel">วันนี้</span>
+                            <input type="date" id="incDateInput" onchange="updateGeneralIncomeDateLabel()" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;">
+                        </label>
+                    </div>
+
+                    <div class="bg-sky-50/40 border-2 border-sky-200 focus-within:border-sky-500 rounded-3xl p-4 sm:p-5 text-right">
+                        <span class="text-xs font-medium text-slate-400 block text-left mb-1">จำนวนเงินเข้า (บาท)</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-3xl font-extrabold text-sky-600">฿</span>
+                            <input type="number" id="incAmountInput" inputmode="decimal" placeholder="0" oninput="updateGeneralIncomeBtnLabel()" class="w-full text-right text-4xl sm:text-5xl font-extrabold font-mono text-slate-800 bg-transparent focus:outline-none">
+                            <button type="button" onclick="clearGeneralIncomeAmount()" class="w-10 h-10 rounded-xl bg-slate-200/80 text-slate-600 font-bold text-sm shrink-0 cursor-pointer">C</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-2">
+                        <button type="button" onclick="addGeneralIncomeAmount(100)" class="min-h-[46px] rounded-2xl bg-sky-50 text-sky-800 font-bold font-mono text-sm cursor-pointer">+100</button>
+                        <button type="button" onclick="addGeneralIncomeAmount(500)" class="min-h-[46px] rounded-2xl bg-sky-50 text-sky-800 font-bold font-mono text-sm cursor-pointer">+500</button>
+                        <button type="button" onclick="addGeneralIncomeAmount(1000)" class="min-h-[46px] rounded-2xl bg-sky-50 text-sky-800 font-bold font-mono text-sm cursor-pointer">+1,000</button>
+                        <button type="button" onclick="addGeneralIncomeAmount(5000)" class="min-h-[46px] rounded-2xl bg-sky-50 text-sky-800 font-bold font-mono text-sm cursor-pointer">+5,000</button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2" id="incCategoryGrid">
+                        <button type="button" data-cat="เงินเดือน/โอนเข้า" onclick="selectGeneralIncomeCategory('เงินเดือน/โอนเข้า')" class="inc-cat-btn min-h-[44px] px-3 py-2 rounded-2xl border-2 border-sky-500 bg-sky-50 text-sky-700 font-bold text-xs cursor-pointer">💵 เงินเดือน/โอนเข้า</button>
+                        <button type="button" data-cat="ค่าจ้าง/ฟรีแลนซ์" onclick="selectGeneralIncomeCategory('ค่าจ้าง/ฟรีแลนซ์')" class="inc-cat-btn min-h-[44px] px-3 py-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer">💼 ค่าจ้าง/ฟรีแลนซ์</button>
+                        <button type="button" data-cat="โบนัส/รางวัล" onclick="selectGeneralIncomeCategory('โบนัส/รางวัล')" class="inc-cat-btn min-h-[44px] px-3 py-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer">🎁 โบนัส/รางวัล</button>
+                        <button type="button" data-cat="ทางบ้าน/ผู้ใหญ่ให้" onclick="selectGeneralIncomeCategory('ทางบ้าน/ผู้ใหญ่ให้')" class="inc-cat-btn min-h-[44px] px-3 py-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer">👨‍👩‍👧 ทางบ้าน/ผู้ใหญ่ให้</button>
+                        <button type="button" data-cat="คืนเงิน/อื่นๆ" onclick="selectGeneralIncomeCategory('คืนเงิน/อื่นๆ')" class="inc-cat-btn min-h-[44px] px-3 py-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs col-span-2 cursor-pointer">🔄 คืนเงิน/อื่นๆ</button>
+                    </div>
+
+                    <input type="text" id="incNoteInput" placeholder="บันทึกเพิ่มเติม (ไม่บังคับ)" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none">
+
+                    <button type="button" onclick="handleSaveGeneralIncome()" class="w-full min-h-[60px] py-4 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold shadow-lg text-lg cursor-pointer">
+                        <span id="incSaveBtnText">บันทึกเงินเข้า (+฿0)</span>
+                    </button>
+                </section>
+
+                <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-slate-500">ยอดเงินเข้าเดือนนี้</p>
+                        <p id="incMonthCount" class="text-xs font-semibold text-sky-600 mt-0.5">0 รายการ</p>
+                    </div>
+                    <span id="incMonthTotal" class="text-2xl font-extrabold font-mono text-sky-600">฿0</span>
+                </section>
+
+                <div id="incLogsList" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Sub-panel: รายจ่าย -->
+            <div id="cfExpensePanel" class="hidden space-y-5">
+                <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-rose-600 bg-rose-50 px-3 py-1 rounded-xl flex items-center gap-1">
+                            <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17V7"/></svg> จดบันทึกรายจ่าย
+                        </span>
+                        <label class="relative flex items-center gap-1.5 bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">
+                            <svg class="ico-xs text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                            <span id="exDateLabel">วันนี้</span>
+                            <input type="date" id="exDateInput" onchange="updateExpenseDateLabel()" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;">
+                        </label>
+                    </div>
+
+                    <div class="bg-rose-50/40 border-2 border-rose-200 focus-within:border-rose-500 rounded-3xl p-4 sm:p-5 text-right">
+                        <span class="text-xs font-medium text-slate-400 block text-left mb-1">จำนวนเงินที่จ่าย (บาท)</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-3xl font-extrabold text-rose-500">฿</span>
+                            <input type="number" id="exAmountInput" inputmode="decimal" placeholder="0" oninput="updateExpenseBtnLabel()" class="w-full text-right text-4xl sm:text-5xl font-extrabold font-mono text-slate-800 bg-transparent focus:outline-none">
+                            <button type="button" onclick="clearExpenseAmount()" class="w-10 h-10 rounded-xl bg-slate-200/80 text-slate-600 font-bold text-sm shrink-0 cursor-pointer">C</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2" id="expenseCategoryGrid">
+                        <button type="button" data-cat="ค่ากิน" onclick="selectExpenseCategory('ค่ากิน')" class="ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-700 font-bold text-xs cursor-pointer">🍜 ค่ากิน</button>
+                        <button type="button" data-cat="เดินทาง" onclick="selectExpenseCategory('เดินทาง')" class="ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer">🚗 เดินทาง</button>
+                        <button type="button" data-cat="บิล/ค่าห้อง" onclick="selectExpenseCategory('บิล/ค่าห้อง')" class="ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer">🏠 บิล/ค่าห้อง</button>
+                        <button type="button" data-cat="ช้อปปิ้ง" onclick="selectExpenseCategory('ช้อปปิ้ง')" class="ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer">🛍️ ช้อปปิ้ง</button>
+                        <button type="button" data-cat="อื่นๆ" onclick="selectExpenseCategory('อื่นๆ')" class="ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs col-span-2 cursor-pointer">📦 อื่นๆ</button>
+                    </div>
+
+                    <input type="text" id="exNoteInput" placeholder="บันทึกเพิ่มเติม (ไม่บังคับ)" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none">
+
+                    <button type="button" onclick="handleSaveExpense()" class="w-full min-h-[60px] py-4 px-5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold shadow-lg text-lg cursor-pointer">
+                        <span id="exSaveBtnText">บันทึกรายจ่าย (-฿0)</span>
+                    </button>
+                </section>
+
+                <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-bold text-slate-700 text-sm">สรุปรายจ่ายเดือนนี้</h2>
+                        <span id="exMonthTotal" class="text-xl font-extrabold font-mono text-rose-600">-฿0</span>
+                    </div>
+                    <div id="exCategoryBreakdown" class="grid grid-cols-2 gap-2"></div>
+                </section>
+
+                <div id="exLogsList" class="space-y-2.5"></div>
+            </div>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- TAB 4: พาร์ทไทม์ (ระบบรอบทำงานกำหนดเอง + กดค้างจบรอบ)       -->
+        <!-- ========================================================= -->
+        <main id="tab-parttime" class="tab-panel hidden space-y-5">
+            <!-- หน้าเมนูการ์ดรอบงานพาร์ทไทม์ -->
+            <div id="ptMenuView" class="space-y-4">
+                <div class="flex items-center justify-between gap-2 bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100">
+                    <button type="button" onclick="promptCreateNewCycle()" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm cursor-pointer active:scale-95 transition">
+                        + เริ่มรอบทำงานใหม่
+                    </button>
+                    <button type="button" id="ptSortToggleBtn" onclick="togglePartTimeCycleSort()" class="py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs shrink-0 cursor-pointer">
+                        ↓ ล่าสุดอยู่บนสุด
+                    </button>
+                </div>
+
+                <div id="ptCyclesMenuList" class="space-y-3"></div>
+            </div>
+
+            <!-- หน้ารายละเอียดรอบงาน -->
+            <div id="ptDetailView" class="hidden space-y-5">
+                <button type="button" onclick="backToPartTimeMenu()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold shadow-sm cursor-pointer active:scale-95 transition">← กลับหน้ารอบงานพาร์ทไทม์</button>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <span id="ptCycleStatusBadge" class="inline-block px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-[10px] mb-1">กำลังทำงาน</span>
+                            <h2 id="ptCycleDetailTitle" class="font-extrabold text-slate-800 text-base truncate">รอบการทำงาน</h2>
+                            <p id="ptCycleDetailDates" class="text-[11px] text-slate-400">-</p>
+                        </div>
+                        <button type="button" onclick="promptRenameCurrentCycle()" class="px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-700 font-bold text-xs shrink-0 cursor-pointer flex items-center gap-1">
+                            <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> แก้ชื่อ
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                        <span class="text-xs text-slate-500">เรทค่าจ้างต่อชั่วโมงของแอป</span>
+                        <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-1">
+                            <input type="number" id="hourlyRateInput" min="0" step="any" placeholder="50" class="w-16 text-right font-bold text-slate-800 bg-transparent focus:outline-none font-mono text-base">
+                            <span class="text-xs text-slate-500 ml-1">฿/ชม.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ฟอร์มจดชั่วโมงทำงาน -->
+                <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100 space-y-5">
+                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                        <div>
+                            <span id="workDateHeading" class="font-bold text-lg text-slate-800 block leading-tight">เข้างานวันนี้</span>
+                            <span id="formattedThaiDateLabel" class="text-xs text-slate-500">กำลังโหลดวันที่...</span>
+                        </div>
+
+                        <label class="relative flex items-center gap-1.5 bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">
+                            <svg class="ico-xs text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                            <span id="datePickerButtonText">วันนี้</span>
+                            <input type="date" id="workDateInput" onchange="handleDateChange()" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;">
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5" id="presetButtonsGrid">
+                        <button type="button" data-hours="4" onclick="selectPresetHours(4)" class="preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-slate-200 bg-white text-slate-700 cursor-pointer">4 ชม.</button>
+                        <button type="button" data-hours="6" onclick="selectPresetHours(6)" class="preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-slate-200 bg-white text-slate-700 cursor-pointer">6 ชม.</button>
+                        <button type="button" data-hours="8" onclick="selectPresetHours(8)" class="preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-emerald-500 bg-emerald-50 text-emerald-700 cursor-pointer">8 ชม.</button>
+                        <button type="button" data-hours="10" onclick="selectPresetHours(10)" class="preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-slate-200 bg-white text-slate-700 cursor-pointer">10 ชม.</button>
+                        <button type="button" data-hours="12" onclick="selectPresetHours(12)" class="preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-slate-200 bg-white text-slate-700 cursor-pointer">12 ชม.</button>
+                        <div class="flex items-center justify-between bg-slate-50 border-2 border-slate-200 rounded-2xl px-1.5 min-h-[52px]">
+                            <button type="button" onclick="adjustHours(-0.5)" class="w-8 h-10 rounded-xl text-slate-600 font-bold cursor-pointer">-</button>
+                            <input type="number" id="customHoursInput" value="8" min="0.5" max="24" step="0.5" oninput="handleCustomHoursInput()" class="w-10 text-center font-bold text-slate-800 bg-transparent focus:outline-none font-mono text-base">
+                            <button type="button" onclick="adjustHours(0.5)" class="w-8 h-10 rounded-xl text-slate-600 font-bold cursor-pointer">+</button>
+                        </div>
+                    </div>
+
+                    <button id="logWorkBtn" onclick="handleLogWork()" class="w-full min-h-[64px] py-4 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold shadow-lg flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+                        <span id="logBtnMainText" class="text-lg sm:text-xl">บันทึกเข้างานลงรอบนี้</span>
+                        <span id="logBtnSubText" class="text-xs sm:text-sm font-medium text-emerald-50 font-mono">(+8 ชม. = ฿400 สะสมรอรับ)</span>
+                    </button>
+                </section>
+
+                <!-- สรุปรอบนี้ + รับเงินจริง + จบรอบ (กดค้าง) -->
+                <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-bold text-slate-700 text-sm">สรุปยอดรอบนี้</h2>
+                        <button onclick="exportCurrentCycleCSV()" class="text-xs font-medium bg-slate-50 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-xl cursor-pointer flex items-center gap-1">
+                            <svg class="ico-xs text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg> CSV รอบนี้
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100">
+                            <p class="text-[11px] text-slate-500">จำนวนวัน</p>
+                            <p class="mt-1 font-extrabold text-xl font-mono text-slate-800"><span id="summaryTotalDays">0</span> <span class="text-xs font-normal">วัน</span></p>
+                        </div>
+                        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100">
+                            <p class="text-[11px] text-slate-500">ชั่วโมงรวม</p>
+                            <p class="mt-1 font-extrabold text-xl font-mono text-slate-800"><span id="summaryTotalHours">0</span> <span class="text-xs font-normal">ชม.</span></p>
+                        </div>
+                        <div class="bg-amber-50 rounded-2xl p-3 border border-amber-200">
+                            <p class="text-[11px] text-amber-800 font-semibold">ยอดคำนวณได้</p>
+                            <p class="mt-1 font-extrabold text-xl font-mono text-amber-700"><span id="summaryTotalEarnings">0</span>฿</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-emerald-900">💰 บันทึก/แก้ไขยอดเงินที่โอนเข้าจริง</span>
+                            <span id="ptPaidStatusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800">ยังไม่รับเงิน</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="flex-1 flex items-center bg-white border border-emerald-300 rounded-xl px-3 py-2">
+                                <span class="text-sm font-bold text-emerald-700 mr-1">฿</span>
+                                <input type="number" id="ptActualReceivedInput" inputmode="decimal" placeholder="ยอดเงินจริงที่โอนเข้า" class="w-full text-right font-extrabold font-mono text-lg text-slate-800 focus:outline-none">
+                            </div>
+                            <button type="button" onclick="saveCurrentCycleActualPaid()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shrink-0 shadow-sm cursor-pointer">
+                                บันทึกยอดจริง
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Hold-to-Confirm Close Cycle Button -->
+                    <div id="ptHoldCloseContainer">
+                        <button type="button" id="ptHoldCloseBtn"
+                            onmousedown="startHoldCloseCycle()" onmouseup="cancelHoldCloseCycle()" onmouseleave="cancelHoldCloseCycle()"
+                            ontouchstart="startHoldCloseCycle(event)" ontouchend="cancelHoldCloseCycle()" ontouchcancel="cancelHoldCloseCycle()"
+                            class="hold-btn w-full py-3.5 px-4 rounded-2xl bg-slate-800 text-white font-bold text-sm shadow-md cursor-pointer flex items-center justify-center gap-2">
+                            <div id="ptHoldCloseProgress" class="hold-btn-progress"></div>
+                            <span class="relative">⏹️ จบรอบงาน (กดค้าง 1.2 วินาที เพื่อยืนยัน)</span>
+                        </button>
+                    </div>
+
+                    <!-- Reopen Cycle Button (shown when CLOSED) -->
+                    <div id="ptReopenContainer" class="hidden">
+                        <button type="button" onclick="reopenCurrentCycle()" class="w-full py-3 px-4 rounded-2xl bg-amber-100 hover:bg-amber-100/80 text-amber-800 font-bold text-xs cursor-pointer">
+                            🔄 เปิดรอบนี้กลับมาทำงานต่อ
+                        </button>
+                    </div>
+                </section>
+
+                <div id="logsListContainer" class="space-y-2.5"></div>
+            </div>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- TAB 5: แบ่งเงิน %                                          -->
         <!-- ========================================================= -->
         <main id="tab-jobnotes" class="tab-panel hidden space-y-5">
             <!-- หน้าเมนูหลัก 2 ปุ่ม -->
@@ -769,383 +1022,93 @@
         </main>
 
         <!-- ========================================================= -->
-        <!-- TAB 3: เงินเข้า                                            -->
+        <!-- TAB 5: แบ่งเงิน % (#tab-allocation)                        -->
         <!-- ========================================================= -->
-        <main id="tab-income" class="tab-panel hidden space-y-5">
+        <main id="tab-allocation" class="tab-panel hidden space-y-5">
             <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100 space-y-4">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1 rounded-xl flex items-center gap-1">
-                        <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg> จดบันทึกเงินเข้า
-                    </span>
-                    <label class="relative flex items-center gap-1.5 bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">
-                        <svg class="ico-xs text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-                        <span id="incDateLabel">วันนี้</span>
-                        <input type="date" id="incDateInput" onchange="updateGeneralIncomeDateLabel()" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;">
-                    </label>
-                </div>
-
-                <div class="bg-sky-50/40 border-2 border-sky-200 focus-within:border-sky-500 rounded-3xl p-4 sm:p-5 text-right">
-                    <span class="text-xs font-medium text-slate-400 block text-left mb-1">จำนวนเงินเข้า (บาท)</span>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-3xl font-extrabold text-sky-600">฿</span>
-                        <input type="number" id="incAmountInput" inputmode="decimal" placeholder="0" oninput="updateGeneralIncomeBtnLabel()" class="w-full text-right text-4xl sm:text-5xl font-extrabold font-mono text-slate-800 bg-transparent focus:outline-none">
-                        <button type="button" onclick="clearGeneralIncomeAmount()" class="w-10 h-10 rounded-xl bg-slate-200/80 text-slate-600 font-bold text-sm shrink-0 cursor-pointer">C</button>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-4 gap-2">
-                    <button type="button" onclick="addGeneralIncomeAmount(100)" class="min-h-[46px] rounded-2xl bg-sky-50 text-sky-800 font-bold font-mono text-sm cursor-pointer">+100</button>
-                    <button type="button" onclick="addGeneralIncomeAmount(500)" class="min-h-[46px] rounded-2xl bg-sky-50 text-sky-800 font-bold font-mono text-sm cursor-pointer">+500</button>
-                    <button type="button" onclick="addGeneralIncomeAmount(1000)" class="min-h-[46px] rounded-2xl bg-sky-50 text-sky-800 font-bold font-mono text-sm cursor-pointer">+1,000</button>
-                    <button type="button" onclick="addGeneralIncomeAmount(5000)" class="min-h-[46px] rounded-2xl bg-sky-50 text-sky-800 font-bold font-mono text-sm cursor-pointer">+5,000</button>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2" id="incCategoryGrid">
-                    <button type="button" data-cat="เงินเดือน/โอนเข้า" onclick="selectGeneralIncomeCategory('เงินเดือน/โอนเข้า')" class="inc-cat-btn min-h-[44px] px-3 py-2 rounded-2xl border-2 border-sky-500 bg-sky-50 text-sky-700 font-bold text-xs cursor-pointer">💵 เงินเดือน/โอนเข้า</button>
-                    <button type="button" data-cat="โบนัส/รางวัล" onclick="selectGeneralIncomeCategory('โบนัส/รางวัล')" class="inc-cat-btn min-h-[44px] px-3 py-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer">🎁 โบนัส/รางวัล</button>
-                    <button type="button" data-cat="ทางบ้าน/ผู้ใหญ่ให้" onclick="selectGeneralIncomeCategory('ทางบ้าน/ผู้ใหญ่ให้')" class="inc-cat-btn min-h-[44px] px-3 py-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer">👨‍👩‍👧 ทางบ้าน/ผู้ใหญ่ให้</button>
-                    <button type="button" data-cat="คืนเงิน/อื่นๆ" onclick="selectGeneralIncomeCategory('คืนเงิน/อื่นๆ')" class="inc-cat-btn min-h-[44px] px-3 py-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer">🔄 คืนเงิน/อื่นๆ</button>
-                </div>
-
-                <input type="text" id="incNoteInput" placeholder="บันทึกเพิ่มเติม (ไม่บังคับ)" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none">
-
-                <button type="button" onclick="handleSaveGeneralIncome()" class="w-full min-h-[60px] py-4 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold shadow-lg text-lg cursor-pointer">
-                    <span id="incSaveBtnText">บันทึกเงินเข้า (+฿0)</span>
-                </button>
-            </section>
-
-            <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 flex items-center justify-between">
-                <div>
-                    <p class="text-xs text-slate-500">ยอดเงินเข้าเดือนนี้</p>
-                    <p id="incMonthCount" class="text-xs font-semibold text-sky-600 mt-0.5">0 รายการ</p>
-                </div>
-                <span id="incMonthTotal" class="text-2xl font-extrabold font-mono text-sky-600">฿0</span>
-            </section>
-
-            <div id="incLogsList" class="space-y-2.5"></div>
-        </main>
-
-        <!-- ========================================================= -->
-        <!-- TAB 4: ฟรีแลนซ์                                           -->
-        <!-- ========================================================= -->
-        <main id="tab-freelance" class="tab-panel hidden space-y-5">
-            <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100 space-y-4">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-teal-700 bg-teal-50 px-3 py-1 rounded-xl flex items-center gap-1">
-                        <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg> บันทึกเงินเข้าฟรีแลนซ์
-                    </span>
-                    <label class="relative flex items-center gap-1.5 bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">
-                        <svg class="ico-xs text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-                        <span id="flDateLabel">วันนี้</span>
-                        <input type="date" id="flDateInput" onchange="updateFreelanceDateLabel()" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;">
-                    </label>
-                </div>
-
-                <div class="bg-slate-50 border-2 border-teal-200 focus-within:border-teal-500 rounded-3xl p-4 sm:p-5 text-right">
-                    <span class="text-xs font-medium text-slate-400 block text-left mb-1">จำนวนเงินที่ได้รับ (บาท)</span>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-3xl font-extrabold text-teal-600">฿</span>
-                        <input type="number" id="flAmountInput" inputmode="decimal" placeholder="0" oninput="updateFreelanceBtnLabel()" class="w-full text-right text-4xl sm:text-5xl font-extrabold font-mono text-slate-800 bg-transparent focus:outline-none">
-                        <button type="button" onclick="clearFreelanceAmount()" class="w-10 h-10 rounded-xl bg-slate-200/80 text-slate-600 font-bold text-sm shrink-0 cursor-pointer">C</button>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-4 gap-2">
-                    <button type="button" onclick="addFreelanceAmount(500)" class="min-h-[46px] rounded-2xl bg-teal-50 text-teal-800 font-bold font-mono text-sm cursor-pointer">+500</button>
-                    <button type="button" onclick="addFreelanceAmount(1000)" class="min-h-[46px] rounded-2xl bg-teal-50 text-teal-800 font-bold font-mono text-sm cursor-pointer">+1,000</button>
-                    <button type="button" onclick="addFreelanceAmount(3000)" class="min-h-[46px] rounded-2xl bg-teal-50 text-teal-800 font-bold font-mono text-sm cursor-pointer">+3,000</button>
-                    <button type="button" onclick="addFreelanceAmount(5000)" class="min-h-[46px] rounded-2xl bg-teal-50 text-teal-800 font-bold font-mono text-sm cursor-pointer">+5,000</button>
-                </div>
-
-                <input type="text" id="flNoteInput" placeholder="รายละเอียดงาน (เช่น ออกแบบ, ตัดต่อ, ค่าจ้างลูกค้า)" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none">
-
-                <button type="button" onclick="handleSaveFreelance()" class="w-full min-h-[60px] py-4 px-5 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-500 text-white font-bold shadow-lg text-lg cursor-pointer">
-                    <span id="flSaveBtnText">บันทึกเงินเข้าฟรีแลนซ์ (+฿0)</span>
-                </button>
-            </section>
-
-            <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 flex items-center justify-between">
-                <div>
-                    <p class="text-xs text-slate-500">รายได้ฟรีแลนซ์เดือนนี้</p>
-                    <p id="flMonthCount" class="text-xs font-semibold text-teal-600 mt-0.5">0 งาน</p>
-                </div>
-                <span id="flMonthTotal" class="text-2xl font-extrabold font-mono text-teal-600">฿0</span>
-            </section>
-
-            <div id="flLogsList" class="space-y-2.5"></div>
-        </main>
-
-        <!-- ========================================================= -->
-        <!-- TAB 5: พาร์ทไทม์                                          -->
-        <!-- ========================================================= -->
-        <main id="tab-parttime" class="tab-panel hidden space-y-5">
-            <div class="flex items-center justify-between bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
-                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    </div>
-                    <div>
-                        <h2 class="font-bold text-slate-800 text-sm">ค่าจ้างพาร์ทไทม์</h2>
-                        <p class="text-[11px] text-slate-400">สะสมชั่วโมงไว้กดรับเงินสิ้นเดือน</p>
-                    </div>
-                </div>
-
-                <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
-                    <label for="hourlyRateInput" class="text-xs text-slate-500 mr-1.5">เรท/ชม.</label>
-                    <input type="number" id="hourlyRateInput" min="0" step="any" placeholder="50" class="w-16 text-right font-bold text-slate-800 bg-transparent focus:outline-none font-mono text-base">
-                    <span class="text-xs text-slate-500 ml-1">฿</span>
-                </div>
-            </div>
-
-            <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100 space-y-5">
-                <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
-                    <div>
-                        <span id="workDateHeading" class="font-bold text-lg text-slate-800 block leading-tight">เข้างานวันนี้</span>
-                        <span id="formattedThaiDateLabel" class="text-xs text-slate-500">กำลังโหลดวันที่...</span>
-                    </div>
-
-                    <label class="relative flex items-center gap-1.5 bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">
-                        <svg class="ico-xs text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-                        <span id="datePickerButtonText">วันนี้</span>
-                        <input type="date" id="workDateInput" onchange="handleDateChange()" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;">
-                    </label>
-                </div>
-
-                <div class="grid grid-cols-3 gap-2.5" id="presetButtonsGrid">
-                    <button type="button" data-hours="4" onclick="selectPresetHours(4)" class="preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-slate-200 bg-white text-slate-700 cursor-pointer">4 ชม.</button>
-                    <button type="button" data-hours="6" onclick="selectPresetHours(6)" class="preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-slate-200 bg-white text-slate-700 cursor-pointer">6 ชม.</button>
-                    <button type="button" data-hours="8" onclick="selectPresetHours(8)" class="preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-emerald-500 bg-emerald-50 text-emerald-700 cursor-pointer">8 ชม.</button>
-                    <button type="button" data-hours="10" onclick="selectPresetHours(10)" class="preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-slate-200 bg-white text-slate-700 cursor-pointer">10 ชม.</button>
-                    <button type="button" data-hours="12" onclick="selectPresetHours(12)" class="preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-slate-200 bg-white text-slate-700 cursor-pointer">12 ชม.</button>
-                    <div class="flex items-center justify-between bg-slate-50 border-2 border-slate-200 rounded-2xl px-1.5 min-h-[52px]">
-                        <button type="button" onclick="adjustHours(-0.5)" class="w-8 h-10 rounded-xl text-slate-600 font-bold cursor-pointer">-</button>
-                        <input type="number" id="customHoursInput" value="8" min="0.5" max="24" step="0.5" oninput="handleCustomHoursInput()" class="w-10 text-center font-bold text-slate-800 bg-transparent focus:outline-none font-mono text-base">
-                        <button type="button" onclick="adjustHours(0.5)" class="w-8 h-10 rounded-xl text-slate-600 font-bold cursor-pointer">+</button>
-                    </div>
-                </div>
-
-                <button id="logWorkBtn" onclick="handleLogWork()" class="w-full min-h-[64px] py-4 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold shadow-lg flex flex-col items-center justify-center gap-0.5 cursor-pointer">
-                    <span id="logBtnMainText" class="text-lg sm:text-xl">บันทึกเข้างานวันนี้</span>
-                    <span id="logBtnSubText" class="text-xs sm:text-sm font-medium text-emerald-50 font-mono">(+8 ชม. = ฿400 สะสมรอรับ)</span>
-                </button>
-            </section>
-
-            <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-4">
-                <div class="flex items-center justify-between">
-                    <h2 class="font-bold text-slate-700 text-sm">สรุปพาร์ทไทม์สะสมเดือนนี้</h2>
-                    <button onclick="exportToCSV()" class="text-xs font-medium bg-slate-50 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-xl cursor-pointer flex items-center gap-1">
-                        <svg class="ico-xs text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg> CSV
+                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-xl">💰 คำนวณแบ่งเงินอัตโนมัติ</span>
+                    <button type="button" onclick="resetAllocationToMonthlyIncome()" class="text-[11px] font-bold text-sky-600 hover:underline cursor-pointer">
+                        ↺ ดึงรายรับเดือนนี้
                     </button>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2">
-                    <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100">
-                        <p class="text-[11px] text-slate-500">จำนวนวัน</p>
-                        <p class="mt-1 font-extrabold text-xl font-mono text-slate-800"><span id="summaryTotalDays">0</span> <span class="text-xs font-normal">วัน</span></p>
-                    </div>
-                    <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100">
-                        <p class="text-[11px] text-slate-500">ชั่วโมงรวม</p>
-                        <p class="mt-1 font-extrabold text-xl font-mono text-slate-800"><span id="summaryTotalHours">0</span> <span class="text-xs font-normal">ชม.</span></p>
-                    </div>
-                    <div class="bg-amber-50 rounded-2xl p-3 border border-amber-200">
-                        <p class="text-[11px] text-amber-800 font-semibold">ยอดสะสมรอรับ</p>
-                        <p class="mt-1 font-extrabold text-xl font-mono text-amber-700"><span id="summaryTotalEarnings">0</span>฿</p>
-                    </div>
-                </div>
-
-                <div class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-4 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-emerald-900">💰 บันทึกรับเงินพาร์ทไทม์จริงตอนสิ้นเดือน</span>
-                        <span id="ptPaidStatusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800">ยังไม่กดรับเงิน</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <div class="flex-1 flex items-center bg-white border border-emerald-300 rounded-xl px-3 py-2">
-                            <span class="text-sm font-bold text-emerald-700 mr-1">฿</span>
-                            <input type="number" id="ptActualReceivedInput" inputmode="decimal" placeholder="ยอดเงินจริงที่โอนเข้า" class="w-full text-right font-extrabold font-mono text-lg text-slate-800 focus:outline-none">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-[11px] font-semibold text-slate-500 block mb-1">ฐานรายรับจริง (บาท)</label>
+                        <div class="flex items-center bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2.5">
+                            <span class="text-sm font-bold text-emerald-600 mr-1">฿</span>
+                            <input type="number" id="allocBaseIncomeInput" inputmode="decimal" oninput="handleAllocationBaseChange()" class="w-full text-right font-extrabold font-mono text-base text-slate-800 bg-transparent focus:outline-none">
                         </div>
-                        <button type="button" onclick="handleReceivePartTimeSalary()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shrink-0 shadow-sm cursor-pointer">
-                            ยืนยันรับเงินจริง
-                        </button>
                     </div>
-                    <p id="ptActualReceivedNote" class="text-[11px] text-emerald-700">เมื่อกดยืนยัน ระบบจะส่งยอดเงินจริงนี้เข้าหน้าหลักและหน้าแบ่งเงิน % ทันที</p>
-                </div>
-            </section>
-
-            <!-- Pending / Multi-Month Payouts Section -->
-            <section class="bg-white rounded-3xl p-5 shadow-sm border border-amber-200 space-y-3">
-                <div class="flex items-center justify-between">
-                    <h3 class="font-bold text-amber-900 text-sm">🕒 รอบเดือนที่ค้างรับเงิน / แก้ไขยอดรับจริง</h3>
-                </div>
-                <p class="text-[11px] text-slate-500">สามารถจดชั่วโมงงานของเดือนใหม่ควบคู่กันได้โดยไม่ทับรอบเก่า และแก้ไขยอดเงินที่เข้าจริงย้อนหลังได้ทุกเดือน</p>
-                <div id="ptAllMonthsPayoutList" class="space-y-2.5"></div>
-            </section>
-
-            <div id="logsListContainer" class="space-y-2.5"></div>
-        </main>
-
-        <!-- ========================================================= -->
-        <!-- TAB 6: รายจ่าย                                            -->
-        <!-- ========================================================= -->
-        <main id="tab-expense" class="tab-panel hidden space-y-5">
-            <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100 space-y-4">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-rose-600 bg-rose-50 px-3 py-1 rounded-xl flex items-center gap-1">
-                        <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17V7"/></svg> จดบันทึกรายจ่าย
-                    </span>
-                    <label class="relative flex items-center gap-1.5 bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">
-                        <svg class="ico-xs text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-                        <span id="exDateLabel">วันนี้</span>
-                        <input type="date" id="exDateInput" onchange="updateExpenseDateLabel()" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;">
-                    </label>
-                </div>
-
-                <div class="bg-rose-50/40 border-2 border-rose-200 focus-within:border-rose-500 rounded-3xl p-4 sm:p-5 text-right">
-                    <span class="text-xs font-medium text-slate-400 block text-left mb-1">จำนวนเงินที่จ่าย (บาท)</span>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-3xl font-extrabold text-rose-500">฿</span>
-                        <input type="number" id="exAmountInput" inputmode="decimal" placeholder="0" oninput="updateExpenseBtnLabel()" class="w-full text-right text-4xl sm:text-5xl font-extrabold font-mono text-slate-800 bg-transparent focus:outline-none">
-                        <button type="button" onclick="clearExpenseAmount()" class="w-10 h-10 rounded-xl bg-slate-200/80 text-slate-600 font-bold text-sm shrink-0 cursor-pointer">C</button>
+                    <div>
+                        <label class="text-[11px] font-semibold text-slate-500 block mb-1">หักค่ากิน Fix (บาท)</label>
+                        <div class="flex items-center bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2.5">
+                            <span class="text-sm font-bold text-rose-500 mr-1">฿</span>
+                            <input type="number" id="allocFixedFoodInput" inputmode="decimal" oninput="saveAndRecalcAllocation()" class="w-full text-right font-extrabold font-mono text-base text-slate-800 bg-transparent focus:outline-none">
+                        </div>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2" id="expenseCategoryGrid">
-                    <button type="button" data-cat="ค่ากิน" onclick="selectExpenseCategory('ค่ากิน')" class="ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-700 font-bold text-xs cursor-pointer">🍜 ค่ากิน</button>
-                    <button type="button" data-cat="เดินทาง" onclick="selectExpenseCategory('เดินทาง')" class="ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer">🚗 เดินทาง</button>
-                    <button type="button" data-cat="บิล/ค่าห้อง" onclick="selectExpenseCategory('บิล/ค่าห้อง')" class="ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer">🏠 บิล/ค่าห้อง</button>
-                    <button type="button" data-cat="ช้อปปิ้ง" onclick="selectExpenseCategory('ช้อปปิ้ง')" class="ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer">🛍️ ช้อปปิ้ง</button>
-                    <button type="button" data-cat="อื่นๆ" onclick="selectExpenseCategory('อื่นๆ')" class="ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs col-span-2 cursor-pointer">📦 อื่นๆ</button>
-                </div>
-
-                <input type="text" id="exNoteInput" placeholder="บันทึกเพิ่มเติม (ไม่บังคับ)" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none">
-
-                <button type="button" onclick="handleSaveExpense()" class="w-full min-h-[60px] py-4 px-5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold shadow-lg text-lg cursor-pointer">
-                    <span id="exSaveBtnText">บันทึกรายจ่าย (-฿0)</span>
-                </button>
-            </section>
-
-            <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-3">
-                <div class="flex items-center justify-between">
-                    <h2 class="font-bold text-slate-700 text-sm">สรุปรายจ่ายเดือนนี้</h2>
-                    <span id="exMonthTotal" class="text-xl font-extrabold font-mono text-rose-600">-฿0</span>
-                </div>
-                <div id="exCategoryBreakdown" class="grid grid-cols-2 gap-2"></div>
-            </section>
-
-            <div id="exLogsList" class="space-y-2.5"></div>
-        </main>
-
-        <!-- ========================================================= -->
-        <!-- TAB 7: แบ่งเงิน %                                          -->
-        <!-- ========================================================= -->
-        <main id="tab-allocation" class="tab-panel hidden space-y-5">
-            <section class="bg-gradient-to-br from-slate-800 to-slate-900 text-white rounded-3xl p-5 shadow-md space-y-3">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs text-slate-300 font-medium">ยอดรายรับจริงสำหรับแบ่ง</span>
-                    <button type="button" onclick="resetAllocationToMonthlyIncome()" class="text-[11px] bg-white/15 text-white px-2.5 py-1 rounded-xl cursor-pointer">ดึงรายรับเดือนนี้</button>
-                </div>
-                <div class="flex items-baseline justify-between gap-2 bg-white/10 rounded-2xl px-4 py-3 border border-white/10">
-                    <span class="text-xl font-bold text-emerald-300">฿</span>
-                    <input type="number" id="allocBaseIncomeInput" inputmode="decimal" oninput="handleAllocationBaseChange()" class="w-full text-right text-3xl font-extrabold font-mono text-white bg-transparent focus:outline-none">
-                </div>
-            </section>
-
-            <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-3">
-                <div class="flex items-center justify-between bg-amber-50/60 border-2 border-amber-200 rounded-2xl px-4 py-3">
-                    <span class="text-sm font-bold text-amber-800">🍜 ค่ากิน Fix</span>
-                    <div class="flex items-center gap-1">
-                        <input type="number" id="allocFixedFoodInput" inputmode="decimal" oninput="saveAndRecalcAllocation()" class="w-28 text-right text-2xl font-extrabold font-mono text-amber-700 bg-transparent focus:outline-none">
-                        <span class="text-sm font-bold text-amber-700">฿</span>
+                <div class="bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 text-white rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] text-emerald-100">ยอดคงเหลือสำหรับแบ่ง %</p>
+                        <p id="allocRemainingPool" class="text-2xl font-extrabold font-mono mt-0.5">฿0</p>
                     </div>
-                </div>
-                <div class="bg-slate-50 rounded-2xl p-3.5 flex items-center justify-between">
-                    <span class="text-xs font-semibold text-slate-600">เงินคงเหลือสำหรับแบ่ง %</span>
-                    <span id="allocRemainingPool" class="text-lg font-extrabold font-mono text-emerald-600">฿0</span>
-                </div>
-            </section>
-
-            <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-4">
-                <div class="flex items-center justify-between">
-                    <h2 class="font-bold text-slate-800 text-sm">แบ่งสัดส่วน %</h2>
                     <span id="allocPercentBadge" class="text-xs font-bold px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700">รวม 100%</span>
                 </div>
 
-                <!-- Basic Presets -->
-                <div class="space-y-1.5">
-                    <span class="text-[11px] font-semibold text-slate-500 block">สูตรแนะนำ (หลังหักค่ากิน Fix):</span>
-                    <div class="grid grid-cols-3 gap-1.5">
-                        <button type="button" onclick="applyAllocPreset('basic')" class="py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-[11px] cursor-pointer transition">
-                            สมดุล<br><span class="font-normal">50 / 30 / 20</span>
-                        </button>
-                        <button type="button" onclick="applyAllocPreset('safe')" class="py-2 px-2 rounded-xl bg-sky-50 hover:bg-sky-50 border border-sky-200 text-sky-800 font-bold text-[11px] cursor-pointer transition">
-                            เน้นมั่นคง<br><span class="font-normal">40 / 50 / 10</span>
-                        </button>
-                        <button type="button" onclick="applyAllocPreset('growth')" class="py-2 px-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-bold text-[11px] cursor-pointer transition">
-                            เร่งเติบโต<br><span class="font-normal">30 / 20 / 50</span>
-                        </button>
-                    </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="applyAllocPreset('basic')" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] cursor-pointer">50 / 30 / 20</button>
+                    <button type="button" onclick="applyAllocPreset('safe')" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] cursor-pointer">เน้นสำรอง</button>
+                    <button type="button" onclick="applyAllocPreset('growth')" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] cursor-pointer">เน้นลงทุน</button>
                 </div>
 
-                <!-- Dynamic Allocation Buckets -->
                 <div id="allocBucketsList" class="space-y-3"></div>
 
-                <!-- Add New Bucket Form -->
-                <div class="pt-1">
-                    <button type="button" onclick="toggleAddBucketForm()" class="w-full py-2.5 rounded-2xl border-2 border-dashed border-slate-300 text-slate-600 font-bold text-xs hover:bg-slate-50 cursor-pointer transition">+ เพิ่มสัดส่วนการแบ่งเงิน</button>
-                    <div id="addBucketForm" class="hidden mt-2 bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5">
-                        <div class="grid grid-cols-3 gap-2">
-                            <input type="text" id="newBucketEmoji" value="🎯" placeholder="ไอคอน" class="px-2 py-2 rounded-xl bg-white border border-slate-200 text-center text-sm focus:outline-none">
-                            <input type="text" id="newBucketName" placeholder="ชื่อหมวดหมู่ (เช่น เที่ยว)" class="col-span-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:border-indigo-500">
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <div class="flex items-center bg-white border border-slate-200 rounded-xl px-3 py-1.5 flex-1">
-                                <span class="text-xs text-slate-500 mr-1.5">สัดส่วน</span>
-                                <input type="number" id="newBucketPct" min="0" max="100" value="10" class="w-full text-right font-mono font-bold text-sm focus:outline-none">
-                                <span class="text-xs text-slate-500 ml-1">%</span>
-                            </div>
-                            <button type="button" onclick="confirmAddAllocationBucket()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer">เพิ่ม</button>
-                            <button type="button" onclick="toggleAddBucketForm()" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-600 font-bold text-xs cursor-pointer">ยกเลิก</button>
-                        </div>
+                <div id="addBucketForm" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5">
+                    <p class="text-xs font-bold text-slate-700">เพิ่มหมวดหมู่แบ่งเงินใหม่</p>
+                    <div class="flex gap-2">
+                        <input type="text" id="newBucketEmoji" value="📌" class="w-12 text-center py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none">
+                        <input type="text" id="newBucketName" placeholder="ชื่อหมวด (เช่น ท่องเที่ยว)" class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none">
+                        <input type="number" id="newBucketPct" value="10" min="0" max="100" class="w-16 text-center py-2 rounded-xl bg-white border border-slate-200 text-xs font-mono font-bold focus:outline-none">
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="confirmAddAllocationBucket()" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs cursor-pointer">บันทึกหมวดหมู่</button>
+                        <button type="button" onclick="toggleAddBucketForm()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">ยกเลิก</button>
                     </div>
                 </div>
 
-                <button type="button" onclick="copyAllocationSummary()" class="w-full min-h-[50px] py-3 px-4 rounded-2xl bg-slate-800 text-white font-bold text-sm cursor-pointer flex items-center justify-center gap-1.5">
-                    <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> คัดลอกสรุปยอดแบ่งเงิน
-                </button>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onclick="toggleAddBucketForm()" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">+ เพิ่มหมวดหมู่</button>
+                    <button type="button" onclick="copyAllocationSummary()" class="py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-sm cursor-pointer">📋 คัดลอกสรุป</button>
+                </div>
             </section>
         </main>
-
     </div>
 
-    <!-- ========================================================= -->
-    <!-- FIXED 7-TAB BOTTOM NAVIGATION BAR                         -->
+        <!-- ========================================================= -->
+    <!-- FIXED 5-TAB BOTTOM NAVIGATION BAR                         -->
     <!-- ========================================================= -->
     <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 z-40 pb-safe shadow-[0_-4px_20px_rgba(15,23,42,0.05)]">
-        <div class="max-w-md mx-auto flex overflow-x-auto px-2 pt-1.5 pb-1 gap-1 justify-between">
-            <button type="button" data-tab="home" onclick="switchTab('home')" class="nav-tab-btn min-w-[54px] flex-1 min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl bg-emerald-50 text-emerald-600 font-bold transition cursor-pointer">
+        <div class="max-w-md mx-auto grid grid-cols-5 px-2 pt-1.5 pb-1 gap-1">
+            <button type="button" data-tab="home" onclick="switchTab('home')" class="nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl bg-emerald-50 text-emerald-600 font-bold transition cursor-pointer">
                 <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                 <span class="text-[10px] leading-none">หน้าหลัก</span>
             </button>
-            <button type="button" data-tab="jobnotes" onclick="switchTab('jobnotes')" class="nav-tab-btn min-w-[54px] flex-1 min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
+            <button type="button" data-tab="jobnotes" onclick="switchTab('jobnotes')" class="nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
                 <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
                 <span class="text-[10px] leading-none">โน้ตงาน</span>
             </button>
-            <button type="button" data-tab="income" onclick="switchTab('income')" class="nav-tab-btn min-w-[54px] flex-1 min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
-                <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-                <span class="text-[10px] leading-none">เงินเข้า</span>
-            </button>
-            <button type="button" data-tab="freelance" onclick="switchTab('freelance')" class="nav-tab-btn min-w-[54px] flex-1 min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
-                <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                <span class="text-[10px] leading-none">ฟรีแลนซ์</span>
-            </button>
-            <button type="button" data-tab="parttime" onclick="switchTab('parttime')" class="nav-tab-btn min-w-[54px] flex-1 min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
+            <button type="button" data-tab="parttime" onclick="switchTab('parttime')" class="nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
                 <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                 <span class="text-[10px] leading-none">พาร์ทไทม์</span>
             </button>
-            <button type="button" data-tab="expense" onclick="switchTab('expense')" class="nav-tab-btn min-w-[54px] flex-1 min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
-                <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/></svg>
-                <span class="text-[10px] leading-none">รายจ่าย</span>
+            <button type="button" data-tab="cashflow" onclick="switchTab('cashflow')" class="nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
+                <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+                <span class="text-[10px] leading-none">เงินเข้า/จ่าย</span>
             </button>
-            <button type="button" data-tab="allocation" onclick="switchTab('allocation')" class="nav-tab-btn min-w-[54px] flex-1 min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
+            <button type="button" data-tab="allocation" onclick="switchTab('allocation')" class="nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
                 <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
                 <span class="text-[10px] leading-none">แบ่งเงิน</span>
             </button>
@@ -1183,6 +1146,7 @@
             RATE: 'thai_timeclock_rate_v2',
             PARTTIME_LOGS: 'thai_timeclock_logs_v2',
             PARTTIME_PAYOUTS: 'thai_finance_pt_payouts_v1',
+            PARTTIME_CYCLES: 'thai_finance_pt_cycles_v1',
             FREELANCE_LOGS: 'thai_finance_freelance_v1',
             GENERAL_INCOME_LOGS: 'thai_finance_general_income_v1',
             EXPENSE_LOGS: 'thai_finance_expenses_v1',
@@ -1209,11 +1173,25 @@
         let selectedHours = 8;
         let partTimeLogs = [];
         let partTimePayouts = {};
+        let partTimeCycles = [];
+        let activeCycleId = null;
+        let ptCycleSortOrder = 'newest'; // 'newest' | 'oldest'
+        let holdCloseTimer = null;
+        let holdCloseInterval = null;
+        let holdCloseStartTime = 0;
+
         let freelanceLogs = [];
         let selectedGeneralIncomeCat = 'เงินเดือน/โอนเข้า';
         let generalIncomeLogs = [];
         let selectedExpenseCat = 'ค่ากิน';
         let expenseLogs = [];
+        let cashflowSubTab = 'income';
+        let customAllocationBase = null;
+
+        let jobNotes = [];
+        let jobNoteFilter = 'PENDING';
+        let editingJobNoteId = null;
+        let pendingDeleteTarget = null;
         let allocationConfig = {
             fixedFood: 6000,
             buckets: [
@@ -1222,23 +1200,22 @@
                 { id: 'invest', name: 'ลงทุน', emoji: '📈', pct: 20 }
             ]
         };
-        let customAllocationBase = null;
-
-        let jobNotes = [];
-        let jobNoteFilter = 'PENDING';
-        let editingJobNoteId = null;
 
         const THAI_SHORT_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
         const THAI_DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
-        const INCOME_EMOJIS = { 'เงินเดือน/โอนเข้า': '💵', 'โบนัส/รางวัล': '🎁', 'ทางบ้าน/ผู้ใหญ่ให้': '👨‍👩‍👧', 'คืนเงิน/อื่นๆ': '🔄' };
+        const INCOME_EMOJIS = {
+            'เงินเดือน/โอนเข้า': '💵',
+            'ค่าจ้าง/ฟรีแลนซ์': '💼',
+            'โบนัส/รางวัล': '🎁',
+            'ทางบ้าน/ผู้ใหญ่ให้': '👨‍👩‍👧',
+            'คืนเงิน/อื่นๆ': '🔄'
+        };
         const EXPENSE_EMOJIS = { 'ค่ากิน': '🍜', 'เดินทาง': '🚗', 'บิล/ค่าห้อง': '🏠', 'ช้อปปิ้ง': '🛍️', 'อื่นๆ': '📦' };
         const TAB_TITLES = {
             home: 'ภาพรวมบัญชี (หน้าหลัก)',
             jobnotes: 'โน้ตงาน & ตารางนัดหมาย',
-            income: 'จดบันทึกเงินเข้า',
-            freelance: 'จดเงินเข้าฟรีแลนซ์',
-            parttime: 'บันทึกงานพาร์ทไทม์',
-            expense: 'จดบันทึกรายจ่าย',
+            parttime: 'รอบงานพาร์ทไทม์',
+            cashflow: 'เงินเข้า & รายจ่าย',
             allocation: 'ระบบแบ่งเงิน %'
         };
 
@@ -1293,10 +1270,6 @@
                 selectGeneralIncomeCategory('เงินเดือน/โอนเข้า');
                 updateGeneralIncomeBtnLabel();
 
-                document.getElementById('flDateInput').value = todayStr;
-                updateFreelanceDateLabel();
-                updateFreelanceBtnLabel();
-
                 setupRateInput();
                 initDateInput();
                 selectPresetHours(8);
@@ -1307,7 +1280,6 @@
                 updateExpenseBtnLabel();
 
                 initAllocationInputs();
-
                 updateGlobalMonthLabel();
                 refreshAllViews();
             } catch (e) {
@@ -1332,6 +1304,11 @@
 
                 const ptp = localStorage.getItem(STORAGE_KEYS.PARTTIME_PAYOUTS);
                 if (ptp) partTimePayouts = JSON.parse(ptp);
+
+                const ptc = localStorage.getItem(STORAGE_KEYS.PARTTIME_CYCLES);
+                if (ptc) partTimeCycles = JSON.parse(ptc);
+
+                migratePartTimeLogsToCycles();
 
                 const fl = localStorage.getItem(STORAGE_KEYS.FREELANCE_LOGS);
                 if (fl) freelanceLogs = JSON.parse(fl);
@@ -1374,6 +1351,137 @@
                 if (banner) banner.classList.remove('hidden');
             }
         }
+        function updateGlobalMonthLabel() {
+            const el = document.getElementById('globalMonthLabel');
+            if (!el || !activeMonthKey) return;
+            const [y, m] = activeMonthKey.split('-').map(Number);
+            el.textContent = THAI_SHORT_MONTHS[m - 1] + ' ' + (y + 543);
+        }
+
+        function changeActiveMonth(delta) {
+            const [y, m] = activeMonthKey.split('-').map(Number);
+            const dt = new Date(y, m - 1 + delta, 1);
+            activeMonthKey = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
+            customAllocationBase = null;
+            updateGlobalMonthLabel();
+            refreshAllViews();
+        }
+
+        function formatMoney(num) {
+            return Number(num || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        }
+
+        function formatThaiShortDate(dateStr) {
+            if (!dateStr) return '-';
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            return 'วัน' + THAI_DAYS[dt.getDay()] + 'ที่ ' + d + ' ' + THAI_SHORT_MONTHS[m - 1] + ' ' + (y + 543);
+        }
+
+        function calcDaysBetweenInclusive(startStr, endStr) {
+            if (!startStr || !endStr || endStr < startStr) return 1;
+            const [y1, m1, d1] = startStr.split('-').map(Number);
+            const [y2, m2, d2] = endStr.split('-').map(Number);
+            const t1 = Date.UTC(y1, m1 - 1, d1);
+            const t2 = Date.UTC(y2, m2 - 1, d2);
+            return Math.max(1, Math.round((t2 - t1) / 86400000) + 1);
+        }
+
+        function addDaysToYYYYMMDD(dateStr, addDays) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dt = new Date(y, m - 1, d + addDays);
+            return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+        }
+
+        function getTodayYYYYMMDD() {
+            const now = new Date();
+            return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+        }
+
+        function setJobNoteView(view) {
+            const menu = document.getElementById('jnMenuView');
+            const form = document.getElementById('jnFormView');
+            const list = document.getElementById('jnListView');
+            if (menu) menu.classList.toggle('hidden', view !== 'menu');
+            if (form) form.classList.toggle('hidden', view !== 'form');
+            if (list) list.classList.toggle('hidden', view !== 'list');
+            if (view === 'menu') {
+                const pending = jobNotes.filter(j => j.status === 'PENDING').length;
+                const badge = document.getElementById('jnMenuPendingBadge');
+                if (badge) badge.textContent = pending + ' งานที่รอดำเนินการ';
+            }
+        }
+
+        function applyJobDurationDays(days) {
+            const startStr = document.getElementById('jnDateInput').value || getTodayYYYYMMDD();
+            const endStr = addDaysToYYYYMMDD(startStr, Math.max(0, days - 1));
+            document.getElementById('jnEndDateInput').value = endStr;
+            updateJobDurationBadge();
+        }
+
+        function syncJobEndDateFromStart() {
+            const startStr = document.getElementById('jnDateInput').value || getTodayYYYYMMDD();
+            const endInput = document.getElementById('jnEndDateInput');
+            if (!endInput.value || endInput.value < startStr) {
+                endInput.value = startStr;
+            }
+            updateJobDurationBadge();
+        }
+
+        function updateJobDurationBadge() {
+            const startStr = document.getElementById('jnDateInput').value || getTodayYYYYMMDD();
+            const endInput = document.getElementById('jnEndDateInput');
+            if (!endInput.value || endInput.value < startStr) {
+                endInput.value = startStr;
+            }
+            const days = calcDaysBetweenInclusive(startStr, endInput.value);
+            const badge = document.getElementById('jnDurationBadge');
+            if (badge) badge.textContent = days + (days > 1 ? ' วันต่อเนื่อง' : ' วัน');
+            document.querySelectorAll('.jn-dur-btn').forEach(btn => {
+                const match = parseInt(btn.textContent, 10) === days;
+                btn.className = match
+                    ? 'jn-dur-btn py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs cursor-pointer'
+                    : 'jn-dur-btn py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs cursor-pointer';
+            });
+        }
+
+        function setJobNoteFilter(filter) {
+            jobNoteFilter = filter;
+            renderJobNotesTab();
+        }
+
+        function ensureAllocBuckets() {
+            if (!Array.isArray(allocationConfig.buckets) || allocationConfig.buckets.length === 0) {
+                allocationConfig.buckets = [
+                    { id: 'savings', name: 'ออมเก็บ', emoji: '💰', pct: 50 },
+                    { id: 'emergency', name: 'สำรองฉุกเฉิน', emoji: '🛡️', pct: 30 },
+                    { id: 'invest', name: 'ลงทุน', emoji: '📈', pct: 20 }
+                ];
+            }
+        }
+
+        function initAllocationInputs() {
+            const el = document.getElementById('allocFixedFoodInput');
+            if (el) el.value = allocationConfig.fixedFood;
+        }
+
+        function promptDeleteItem(type, id) {
+            pendingDeleteTarget = { type, id };
+            const modal = document.getElementById('deleteModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteTarget = null;
+            const modal = document.getElementById('deleteModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
 
         function saveData(key, data) {
             try {
@@ -1407,9 +1515,6 @@
             showToast(toastMsg);
         }
 
-        // ==========================================
-        // 4. NAVIGATION & HELPERS
-        // ==========================================
         function switchTab(tabName) {
             activeTab = tabName;
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
@@ -1421,59 +1526,53 @@
             document.querySelectorAll('.nav-tab-btn').forEach(btn => {
                 const isTarget = btn.getAttribute('data-tab') === tabName;
                 btn.className = isTarget
-                    ? 'nav-tab-btn min-w-[54px] flex-1 min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl bg-emerald-50 text-emerald-600 font-bold transition cursor-pointer'
-                    : 'nav-tab-btn min-w-[54px] flex-1 min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer';
+                    ? 'nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl bg-emerald-50 text-emerald-600 font-bold transition cursor-pointer'
+                    : 'nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer';
             });
 
-            if (tabName === 'jobnotes') {
-                setJobNoteView('menu');
-            }
+            if (tabName === 'jobnotes') setJobNoteView('menu');
+            if (tabName === 'parttime') backToPartTimeMenu();
+            if (tabName === 'cashflow') openCashflowSubTab(cashflowSubTab);
 
             refreshAllViews();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function changeActiveMonth(delta) {
-            const [y, m] = activeMonthKey.split('-').map(Number);
-            const dt = new Date(y, m - 1 + delta, 1);
-            activeMonthKey = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
-            customAllocationBase = null;
-            updateGlobalMonthLabel();
-            refreshAllViews();
-        }
-
-        function updateGlobalMonthLabel() {
-            const [y, m] = activeMonthKey.split('-').map(Number);
-            document.getElementById('globalMonthLabel').textContent = THAI_SHORT_MONTHS[m - 1] + ' ' + (y + 543);
-        }
-
-        function refreshAllViews() {
-            renderDashboardTab();
-            renderJobNotesTab();
-            renderGeneralIncomeTab();
-            renderFreelanceTab();
-            renderPartTimeTab();
-            renderExpenseTab();
-            renderAllocationTab();
-        }
-
-        function formatMoney(num) {
-            return Number(num || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-        }
-
-        function formatThaiShortDate(dateStr) {
-            if (!dateStr) return '-';
-            const [y, m, d] = dateStr.split('-').map(Number);
-            const dt = new Date(y, m - 1, d);
-            return 'วัน' + THAI_DAYS[dt.getDay()] + 'ที่ ' + d + ' ' + THAI_SHORT_MONTHS[m - 1] + ' ' + (y + 543);
+        function openCashflowSubTab(subTab) {
+            cashflowSubTab = subTab;
+            if (activeTab !== 'cashflow') {
+                activeTab = 'cashflow';
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+                document.getElementById('tab-cashflow').classList.remove('hidden');
+                document.getElementById('topPageTitle').textContent = TAB_TITLES.cashflow;
+                document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                    const isTarget = btn.getAttribute('data-tab') === 'cashflow';
+                    btn.className = isTarget
+                        ? 'nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl bg-emerald-50 text-emerald-600 font-bold transition cursor-pointer'
+                        : 'nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer';
+                });
+            }
+            const incBtn = document.getElementById('cfSubBtnIncome');
+            const exBtn = document.getElementById('cfSubBtnExpense');
+            const incPanel = document.getElementById('cfIncomePanel');
+            const exPanel = document.getElementById('cfExpensePanel');
+            if (subTab === 'income') {
+                incBtn.className = 'py-2.5 rounded-xl bg-sky-500 text-white font-bold text-sm transition cursor-pointer';
+                exBtn.className = 'py-2.5 rounded-xl text-slate-500 font-bold text-sm transition cursor-pointer';
+                incPanel.classList.remove('hidden');
+                exPanel.classList.add('hidden');
+            } else {
+                exBtn.className = 'py-2.5 rounded-xl bg-rose-500 text-white font-bold text-sm transition cursor-pointer';
+                incBtn.className = 'py-2.5 rounded-xl text-slate-500 font-bold text-sm transition cursor-pointer';
+                exPanel.classList.remove('hidden');
+                incPanel.classList.add('hidden');
+            }
         }
 
         function formatThaiCompactRange(startStr, endStr) {
             if (!startStr) return '-';
             const [y1, m1, d1] = startStr.split('-').map(Number);
-            if (!endStr || endStr <= startStr) {
-                return formatThaiShortDate(startStr);
-            }
+            if (!endStr || endStr <= startStr) return formatThaiShortDate(startStr);
             const [y2, m2, d2] = endStr.split('-').map(Number);
             const days = calcDaysBetweenInclusive(startStr, endStr);
             if (y1 === y2 && m1 === m2) {
@@ -1482,221 +1581,9 @@
             return d1 + ' ' + THAI_SHORT_MONTHS[m1 - 1] + ' - ' + d2 + ' ' + THAI_SHORT_MONTHS[m2 - 1] + ' ' + (y2 + 543) + ' (' + days + ' วันติด)';
         }
 
-        function calcDaysBetweenInclusive(startStr, endStr) {
-            if (!startStr || !endStr || endStr < startStr) return 1;
-            const [y1, m1, d1] = startStr.split('-').map(Number);
-            const [y2, m2, d2] = endStr.split('-').map(Number);
-            const t1 = Date.UTC(y1, m1 - 1, d1);
-            const t2 = Date.UTC(y2, m2 - 1, d2);
-            return Math.max(1, Math.round((t2 - t1) / 86400000) + 1);
-        }
-
-        function addDaysToYYYYMMDD(dateStr, addDays) {
-            const [y, m, d] = dateStr.split('-').map(Number);
-            const dt = new Date(y, m - 1, d + addDays);
-            return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
-        }
-
-        function getTodayYYYYMMDD() {
-            const now = new Date();
-            return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
-        }
-
-        // ==========================================
-        // 5. TAB 1: DASHBOARD
-        // ==========================================
-        function setDashboardScope(scope) {
-            dashboardScope = scope;
-            const mBtn = document.getElementById('scopeMonthlyBtn');
-            const aBtn = document.getElementById('scopeAllBtn');
-            if (scope === 'monthly') {
-                mBtn.className = 'px-2.5 py-1 rounded-lg bg-white text-teal-800 shadow-sm transition cursor-pointer';
-                aBtn.className = 'px-2.5 py-1 rounded-lg text-emerald-100 hover:text-white transition cursor-pointer';
-                document.getElementById('balanceScopeSubtitle').textContent = 'ยอดเงินคงเหลือจริง (รายเดือน)';
-            } else {
-                aBtn.className = 'px-2.5 py-1 rounded-lg bg-white text-teal-800 shadow-sm transition cursor-pointer';
-                mBtn.className = 'px-2.5 py-1 rounded-lg text-emerald-100 hover:text-white transition cursor-pointer';
-                document.getElementById('balanceScopeSubtitle').textContent = 'ยอดเงินคงเหลือจริง (สะสมทั้งหมด)';
-            }
-            renderDashboardTab();
-        }
-
-        function renderDashboardTab() {
-            const filterFn = (item) => dashboardScope === 'all' ? true : (item.dateStr && item.dateStr.startsWith(activeMonthKey));
-
-            const incFiltered = generalIncomeLogs.filter(filterFn);
-            const flFiltered = freelanceLogs.filter(filterFn);
-            const exFiltered = expenseLogs.filter(filterFn);
-
-            const pendingJobs = jobNotes.filter(j => j.status === 'PENDING');
-            const pendingJobsSum = pendingJobs.reduce((a, j) => a + (Number(j.price) || 0), 0);
-            document.getElementById('dashJobNotesAmount').textContent = '฿' + formatMoney(pendingJobsSum);
-            document.getElementById('dashJobNotesSub').textContent = pendingJobs.length + ' งานที่รอดำเนินการ • ยังไม่รวมในยอดเงินหลัก';
-
-            const previewEl = document.getElementById('dashPendingJobsPreview');
-            if (pendingJobs.length > 0) {
-                previewEl.innerHTML = pendingJobs.slice(0, 2).map(j => {
-                    const days = calcDaysBetweenInclusive(j.dateStr, j.endDateStr || j.dateStr);
-                    const dayTag = days > 1 ? ' • ' + days + ' วัน' : '';
-                    const priceVal = Number(j.price) || 0;
-                    const priceTag = priceVal > 0
-                        ? '<span class="font-mono font-bold text-indigo-700 shrink-0">฿' + formatMoney(priceVal) + '</span>'
-                        : '<span class="text-[10px] font-semibold text-slate-400 shrink-0">ไม่มีค่าจ้าง</span>';
-                    return '<div class="bg-white/80 rounded-xl px-3 py-1.5 flex items-center justify-between text-[11px] border border-indigo-100">' +
-                        '<div class="truncate pr-2"><b class="text-indigo-950">' + escapeHtml(j.title) + '</b> <span class="text-slate-500">(' + escapeHtml(j.client) + dayTag + ')</span></div>' +
-                        priceTag +
-                        '</div>';
-                }).join('');
-            } else {
-                previewEl.innerHTML = '';
-            }
-
-            let ptReceivedSum = 0;
-            if (dashboardScope === 'all') {
-                ptReceivedSum = Object.values(partTimePayouts).reduce((a, b) => a + (Number(b) || 0), 0);
-            } else {
-                ptReceivedSum = Number(partTimePayouts[activeMonthKey]) || 0;
-            }
-
-            const ptMonthLogs = partTimeLogs.filter(x => x.dateStr && x.dateStr.startsWith(activeMonthKey));
-            const ptPendingHours = ptMonthLogs.reduce((a, x) => a + (x.hours || 0), 0);
-            const ptPendingEarnings = ptMonthLogs.reduce((a, x) => a + (x.earnings || 0), 0);
-            const isPaidThisMonth = (Number(partTimePayouts[activeMonthKey]) || 0) > 0;
-
-            document.getElementById('dashPendingPTAmount').textContent = '฿' + formatMoney(ptPendingEarnings);
-            document.getElementById('dashPendingPTSub').textContent = isPaidThisMonth
-                ? ptPendingHours + ' ชม. • รับเงินจริงเข้าบัญชีแล้ว (฿' + formatMoney(ptReceivedSum) + ')'
-                : ptPendingHours + ' ชม. • ยังไม่รวมในยอดเงินหลัก';
-
-            const incSum = incFiltered.reduce((a, x) => a + (x.amount || 0), 0);
-            const flSum = flFiltered.reduce((a, x) => a + (x.amount || 0), 0);
-            const totalIncome = incSum + flSum + ptReceivedSum;
-            const totalExpense = exFiltered.reduce((a, x) => a + (x.amount || 0), 0);
-            const netBalance = totalIncome - totalExpense;
-
-            document.getElementById('dashNetBalance').textContent = (netBalance < 0 ? '-' : '') + formatMoney(Math.abs(netBalance));
-            document.getElementById('dashTotalIncome').textContent = '+฿' + formatMoney(totalIncome);
-            document.getElementById('dashTotalExpense').textContent = '-฿' + formatMoney(totalExpense);
-
-            document.getElementById('dashGeneralIncomeAmount').textContent = '฿' + formatMoney(incSum);
-            document.getElementById('dashFreelanceAmount').textContent = '฿' + formatMoney(flSum);
-            document.getElementById('dashPartTimeAmount').textContent = '฿' + formatMoney(ptReceivedSum);
-
-            let incPct = 34, flPct = 33, ptPct = 33;
-            if (totalIncome > 0) {
-                incPct = Math.round((incSum / totalIncome) * 100);
-                flPct = Math.round((flSum / totalIncome) * 100);
-                ptPct = Math.max(0, 100 - incPct - flPct);
-                document.getElementById('incomeRatioText').textContent = 'เข้า ' + incPct + '% • ฟรี ' + flPct + '% • พาร์ท ' + ptPct + '%';
-            } else {
-                document.getElementById('incomeRatioText').textContent = 'ยังไม่มีรายรับจริง';
-            }
-            document.getElementById('barGeneralIncome').style.width = incPct + '%';
-            document.getElementById('barFreelance').style.width = flPct + '%';
-            document.getElementById('barPartTime').style.width = ptPct + '%';
-
-            const ptPayoutItems = Object.entries(partTimePayouts)
-                .filter(([mKey, amt]) => (Number(amt) || 0) > 0 && (dashboardScope === 'all' || mKey === activeMonthKey))
-                .map(([mKey, amt]) => ({
-                    type: 'parttime_payout',
-                    id: 'ptpay_' + mKey,
-                    dateStr: mKey + '-28',
-                    createdAt: 0,
-                    title: 'รับเงินพาร์ทไทม์จริง (' + mKey + ')',
-                    emoji: '🕒',
-                    amount: Number(amt),
-                    isExpense: false
-                }));
-
-            const combined = [
-                ...incFiltered.map(item => ({ type: 'income', id: item.id, dateStr: item.dateStr, createdAt: item.createdAt || 0, title: item.note ? item.category + ' (' + item.note + ')' : item.category, emoji: INCOME_EMOJIS[item.category] || '💵', amount: item.amount, isExpense: false })),
-                ...flFiltered.map(item => ({ type: 'freelance', id: item.id, dateStr: item.dateStr, createdAt: item.createdAt || 0, title: item.note ? 'ฟรีแลนซ์: ' + item.note : 'รายรับฟรีแลนซ์', emoji: '💼', amount: item.amount, isExpense: false })),
-                ...ptPayoutItems,
-                ...exFiltered.map(item => ({ type: 'expense', id: item.id, dateStr: item.dateStr, createdAt: item.createdAt || 0, title: item.note ? item.category + ' (' + item.note + ')' : item.category, emoji: EXPENSE_EMOJIS[item.category] || '💸', amount: item.amount, isExpense: true }))
-            ].sort((a, b) => b.dateStr.localeCompare(a.dateStr) || b.createdAt - a.createdAt);
-
-            document.getElementById('dashTxCountBadge').textContent = combined.length + ' รายการ';
-            const feedEl = document.getElementById('dashRecentFeed');
-            if (combined.length === 0) {
-                feedEl.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center border border-slate-100 text-slate-400 text-xs">ยังไม่มีรายการรับ-จ่ายจริงในช่วงเวลานี้</div>';
-                return;
-            }
-
-            feedEl.innerHTML = combined.slice(0, 12).map(tx => {
-                const amountClass = tx.isExpense ? 'text-rose-600' : 'text-emerald-600';
-                const sign = tx.isExpense ? '-' : '+';
-                const actionBtn = tx.type === 'parttime_payout'
-                    ? '<button onclick="switchTab(\'parttime\')" title="แก้ไขในหน้าพาร์ทไทม์" class="w-8 h-8 rounded-xl bg-slate-50 text-slate-400 hover:text-emerald-600 flex items-center justify-center cursor-pointer">' + INLINE_ICONS.pen + '</button>'
-                    : '<button onclick="promptDeleteItem(\'' + tx.type + '\', \'' + tx.id + '\')" class="w-8 h-8 rounded-xl bg-slate-50 text-slate-400 hover:text-rose-500 flex items-center justify-center cursor-pointer">' + INLINE_ICONS.trash + '</button>';
-                return '<div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 flex items-center justify-between gap-3">' +
-                    '<div class="flex items-center gap-3 min-w-0">' +
-                    '<div class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center shrink-0 text-base">' + tx.emoji + '</div>' +
-                    '<div class="min-w-0"><p class="font-bold text-slate-800 text-sm truncate">' + escapeHtml(tx.title) + '</p>' +
-                    '<p class="text-[11px] text-slate-400">' + formatThaiShortDate(tx.dateStr) + '</p></div></div>' +
-                    '<div class="flex items-center gap-2 shrink-0">' +
-                    '<span class="font-bold font-mono text-sm ' + amountClass + '">' + sign + '฿' + formatMoney(tx.amount) + '</span>' +
-                    actionBtn +
-                    '</div></div>';
-            }).join('');
-        }
-
-        // ==========================================
-        // 6. TAB 2: JOB NOTES (2-BUTTON MENU + OFFLINE .ICS EXPORT)
-        // ==========================================
-        function setJobNoteView(view) {
-            const menuView = document.getElementById('jnMenuView');
-            const formView = document.getElementById('jnFormView');
-            const listView = document.getElementById('jnListView');
-            if (menuView) menuView.classList.toggle('hidden', view !== 'menu');
-            if (formView) formView.classList.toggle('hidden', view !== 'form');
-            if (listView) listView.classList.toggle('hidden', view !== 'list');
-
-            const pendingCount = jobNotes.filter(j => j.status === 'PENDING').length;
-            const badge = document.getElementById('jnMenuPendingBadge');
-            if (badge) badge.textContent = pendingCount + ' งานที่รอดำเนินการ';
-
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function applyJobDurationDays(days) {
-            const startStr = document.getElementById('jnDateInput').value || getTodayYYYYMMDD();
-            const endStr = addDaysToYYYYMMDD(startStr, Math.max(0, days - 1));
-            document.getElementById('jnEndDateInput').value = endStr;
-            updateJobDurationBadge();
-        }
-
-        function syncJobEndDateFromStart() {
-            const startStr = document.getElementById('jnDateInput').value || getTodayYYYYMMDD();
-            const endInput = document.getElementById('jnEndDateInput');
-            if (!endInput.value || endInput.value < startStr) {
-                endInput.value = startStr;
-            }
-            updateJobDurationBadge();
-        }
-
-        function updateJobDurationBadge() {
-            const startStr = document.getElementById('jnDateInput').value || getTodayYYYYMMDD();
-            const endInput = document.getElementById('jnEndDateInput');
-            if (!endInput.value || endInput.value < startStr) {
-                endInput.value = startStr;
-            }
-            const days = calcDaysBetweenInclusive(startStr, endInput.value);
-            document.getElementById('jnDurationBadge').textContent = days + (days > 1 ? ' วันต่อเนื่อง' : ' วัน');
-
-            document.querySelectorAll('.jn-dur-btn').forEach(btn => {
-                const match = parseInt(btn.textContent, 10) === days;
-                btn.className = match
-                    ? 'jn-dur-btn py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs cursor-pointer'
-                    : 'jn-dur-btn py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs cursor-pointer';
-            });
-        }
-
         function startEditJobNote(jobId) {
             const job = jobNotes.find(j => j.id === jobId);
             if (!job) return;
-
-            setJobNoteView('form');
-
             editingJobNoteId = jobId;
             document.getElementById('jnTitleInput').value = job.title || '';
             document.getElementById('jnClientInput').value = job.client || '';
@@ -1708,17 +1595,13 @@
             document.getElementById('jnNoteInput').value = job.note || '';
             updateJobDurationBadge();
 
-            const card = document.getElementById('jnFormCard');
-            card.className = 'bg-amber-50/40 rounded-3xl p-5 sm:p-6 shadow-sm border-2 border-amber-400 space-y-4';
+            document.getElementById('jnFormCard').className = 'bg-amber-50/40 rounded-3xl p-5 sm:p-6 shadow-sm border-2 border-amber-400 space-y-4';
             document.getElementById('jnFormHeaderBadge').innerHTML = INLINE_ICONS.pen + ' กำลังแก้ไขโน้ตงาน';
             document.getElementById('jnFormHeaderBadge').className = 'text-xs font-bold text-amber-800 bg-amber-100 px-3 py-1 rounded-xl flex items-center gap-1';
             document.getElementById('jnCancelEditBtn').classList.remove('hidden');
-
-            const submitBtn = document.getElementById('jnSubmitBtn');
-            submitBtn.className = 'w-full min-h-[56px] py-3.5 px-5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold shadow-lg text-base flex items-center justify-center gap-2 cursor-pointer';
+            document.getElementById('jnSubmitBtn').className = 'w-full min-h-[56px] py-3.5 px-5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold shadow-lg text-base flex items-center justify-center gap-2 cursor-pointer';
             document.getElementById('jnSubmitBtnText').textContent = 'บันทึกการแก้ไขโน้ตงาน';
-
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            setJobNoteView('form');
         }
 
         function cancelEditJobNote() {
@@ -1734,14 +1617,11 @@
             document.getElementById('jnNoteInput').value = '';
             updateJobDurationBadge();
 
-            const card = document.getElementById('jnFormCard');
-            card.className = 'bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100 space-y-4';
+            document.getElementById('jnFormCard').className = 'bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100 space-y-4';
             document.getElementById('jnFormHeaderBadge').innerHTML = 'จดโน้ตงาน & นัดหมาย';
             document.getElementById('jnFormHeaderBadge').className = 'text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-xl flex items-center gap-1';
             document.getElementById('jnCancelEditBtn').classList.add('hidden');
-
-            const submitBtn = document.getElementById('jnSubmitBtn');
-            submitBtn.className = 'w-full min-h-[56px] py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-lg text-base flex items-center justify-center gap-2 cursor-pointer';
+            document.getElementById('jnSubmitBtn').className = 'w-full min-h-[56px] py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-lg text-base flex items-center justify-center gap-2 cursor-pointer';
             document.getElementById('jnSubmitBtnText').textContent = 'บันทึกโน้ตงาน & เพิ่มลงตาราง';
         }
 
@@ -1767,32 +1647,24 @@
                     saveData(STORAGE_KEYS.JOB_NOTES, jobNotes);
                     cancelEditJobNote();
                     refreshAllViews();
+                    setJobNoteView('list');
                     showToast('อัปเดตโน้ตงาน "' + title + '" เรียบร้อย!');
                     return;
                 }
             }
 
-            const newJob = {
+            jobNotes.unshift({
                 id: 'jn_' + Date.now(),
                 title, client, price, dateStr, endDateStr, timeStr, location, note,
                 status: 'PENDING',
                 createdAt: Date.now()
-            };
-
-            jobNotes.unshift(newJob);
+            });
             saveData(STORAGE_KEYS.JOB_NOTES, jobNotes);
             cancelEditJobNote();
-
             jobNoteFilter = 'PENDING';
             refreshAllViews();
-            const days = calcDaysBetweenInclusive(dateStr, endDateStr);
-            const priceToast = price > 0 ? ' • ฿' + formatMoney(price) : ' • ไม่มีค่าจ้าง';
-            showToast('บันทึกงาน "' + title + '" (' + days + ' วัน' + priceToast + ') แล้ว!');
-        }
-
-        function setJobNoteFilter(filter) {
-            jobNoteFilter = filter;
-            renderJobNotesTab();
+            setJobNoteView('list');
+            showToast('บันทึกงาน "' + title + '" เรียบร้อยแล้ว!');
         }
 
         function downloadOfflineCalendarICS(jobId) {
@@ -1802,27 +1674,18 @@
             const cleanEnd = (job.endDateStr && job.endDateStr >= job.dateStr ? job.endDateStr : job.dateStr).replace(/-/g, '');
             const [hh, mm] = (job.timeStr || '09:00').split(':').map(Number);
             const startClock = String(hh).padStart(2, '0') + String(mm).padStart(2, '0') + '00';
-            const endHour = Math.min(23, hh + 2);
-            const endClock = String(endHour).padStart(2, '0') + String(mm).padStart(2, '0') + '00';
-
-            const priceVal = Number(job.price) || 0;
-            const desc = 'ผู้จ้าง/ติดต่อ: ' + job.client + (priceVal > 0 ? ' | ค่าจ้าง: ' + formatMoney(priceVal) + ' บาท' : '') + (job.note ? ' | โน้ต: ' + job.note : '');
+            const endClock = String(Math.min(23, hh + 2)).padStart(2, '0') + String(mm).padStart(2, '0') + '00';
+            const desc = 'ผู้จ้าง/ติดต่อ: ' + job.client + (job.note ? ' | โน้ต: ' + job.note : '');
             const ics = [
-                'BEGIN:VCALENDAR',
-                'VERSION:2.0',
-                'PRODID:-//MyFinanceWork//OfflineApp//TH',
-                'BEGIN:VEVENT',
-                'UID:' + job.id + '@myfinance.local',
+                'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MyFinanceWork//OfflineApp//TH',
+                'BEGIN:VEVENT', 'UID:' + job.id + '@myfinance.local',
                 'DTSTAMP:' + cleanStart + 'T' + startClock,
                 'DTSTART:' + cleanStart + 'T' + startClock,
                 'DTEND:' + cleanEnd + 'T' + endClock,
                 'SUMMARY:' + job.title + ' (' + job.client + ')',
-                'DESCRIPTION:' + desc,
-                'LOCATION:' + (job.location || ''),
-                'END:VEVENT',
-                'END:VCALENDAR'
+                'DESCRIPTION:' + desc, 'LOCATION:' + (job.location || ''),
+                'END:VEVENT', 'END:VCALENDAR'
             ].join('\r\n');
-
             const a = document.createElement('a');
             a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
             a.download = 'appointment_' + job.dateStr + '.ics';
@@ -1835,18 +1698,10 @@
             const cleanEnd = (job.endDateStr && job.endDateStr >= job.dateStr ? job.endDateStr : job.dateStr).replace(/-/g, '');
             const [hh, mm] = (job.timeStr || '09:00').split(':').map(Number);
             const startClock = String(hh).padStart(2, '0') + String(mm).padStart(2, '0') + '00';
-            const endHour = Math.min(23, hh + 2);
-            const endClock = String(endHour).padStart(2, '0') + String(mm).padStart(2, '0') + '00';
-            const datesParam = cleanStart + 'T' + startClock + '/' + cleanEnd + 'T' + endClock;
-
-            const days = calcDaysBetweenInclusive(job.dateStr, job.endDateStr || job.dateStr);
-            const priceVal = Number(job.price) || 0;
-            const priceLine = priceVal > 0 ? 'ค่าจ้าง: ฿' + formatMoney(priceVal) : 'ค่าจ้าง: ไม่มีค่าจ้าง';
-            const text = encodeURIComponent(job.title + ' (' + job.client + ')');
-            const details = encodeURIComponent('ผู้จ้าง/ติดต่อ: ' + job.client + '\nระยะเวลา: ' + days + ' วัน\n' + priceLine + (job.note ? '\nโน้ต: ' + job.note : ''));
-            const location = encodeURIComponent(job.location || '');
-
-            return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + text + '&dates=' + datesParam + '&details=' + details + '&location=' + location;
+            const endClock = String(Math.min(23, hh + 2)).padStart(2, '0') + String(mm).padStart(2, '0') + '00';
+            return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(job.title + ' (' + job.client + ')') +
+                '&dates=' + cleanStart + 'T' + startClock + '/' + cleanEnd + 'T' + endClock +
+                '&location=' + encodeURIComponent(job.location || '');
         }
 
         function buildGoogleMapsUrl(location) {
@@ -1855,56 +1710,25 @@
             return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(location);
         }
 
-        function completeJobNoteAndReceiveMoney(jobId) {
-            const job = jobNotes.find(j => j.id === jobId);
-            if (!job || job.status === 'COMPLETED') return;
-
-            const todayStr = getTodayYYYYMMDD();
-            const priceVal = Number(job.price) || 0;
-            job.status = 'COMPLETED';
-            job.completedDate = todayStr;
-            saveData(STORAGE_KEYS.JOB_NOTES, jobNotes);
-
-            if (priceVal > 0) {
-                freelanceLogs.unshift({
-                    id: 'fl_from_' + job.id,
-                    dateStr: todayStr,
-                    amount: priceVal,
-                    note: job.title + ' (ผู้จ้าง: ' + job.client + ')',
-                    createdAt: Date.now()
-                });
-                saveData(STORAGE_KEYS.FREELANCE_LOGS, freelanceLogs);
-                activeMonthKey = todayStr.slice(0, 7);
-                updateGlobalMonthLabel();
-                refreshAllViews();
-                showToast('รับเงินค่าจ้าง +฿' + formatMoney(priceVal) + ' เข้าบัญชีหลักแล้ว!');
-            } else {
-                refreshAllViews();
-                showToast('บันทึกว่างาน "' + job.title + '" เสร็จเรียบร้อย!');
-            }
-        }
-
         function renderJobNotesTab() {
             const pending = jobNotes.filter(j => j.status === 'PENDING');
             const completed = jobNotes.filter(j => j.status === 'COMPLETED');
+            const sumPending = pending.reduce((a, j) => a + (Number(j.price) || 0), 0);
+            const sumCompleted = completed.reduce((a, j) => a + (Number(j.price) || 0), 0);
 
             const menuBadge = document.getElementById('jnMenuPendingBadge');
             if (menuBadge) menuBadge.textContent = pending.length + ' งานที่รอดำเนินการ';
-
-            const sumPending = pending.reduce((a, j) => a + (Number(j.price) || 0), 0);
-            const sumCompleted = completed.reduce((a, j) => a + (Number(j.price) || 0), 0);
-            const sumAll = sumPending + sumCompleted;
 
             document.getElementById('jnTotalCountBadge').textContent = jobNotes.length + ' งาน';
             document.getElementById('jnSumPending').textContent = '฿' + formatMoney(sumPending);
             document.getElementById('jnCountPending').textContent = pending.length + ' งาน';
             document.getElementById('jnSumCompleted').textContent = '฿' + formatMoney(sumCompleted);
             document.getElementById('jnCountCompleted').textContent = completed.length + ' งาน';
-            document.getElementById('jnSumAll').textContent = '฿' + formatMoney(sumAll);
+            document.getElementById('jnSumAll').textContent = '฿' + formatMoney(sumPending + sumCompleted);
 
             ['PENDING', 'COMPLETED', 'ALL'].forEach(f => {
                 const btn = document.getElementById(f === 'PENDING' ? 'jnFilterPending' : f === 'COMPLETED' ? 'jnFilterCompleted' : 'jnFilterAll');
-                btn.className = jobNoteFilter === f
+                if (btn) btn.className = jobNoteFilter === f
                     ? 'py-1.5 rounded-lg bg-indigo-500 text-white transition cursor-pointer'
                     : 'py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer';
             });
@@ -1912,10 +1736,10 @@
             let list = jobNotes;
             if (jobNoteFilter === 'PENDING') list = pending;
             if (jobNoteFilter === 'COMPLETED') list = completed;
-
             list = [...list].sort((a, b) => a.dateStr.localeCompare(b.dateStr));
 
             const listEl = document.getElementById('jnLogsList');
+            if (!listEl) return;
             if (list.length === 0) {
                 listEl.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center border border-slate-100 text-slate-400 text-xs">ไม่มีรายการโน้ตงานในหมวดนี้</div>';
                 return;
@@ -1930,71 +1754,170 @@
                 const isToday = (today >= job.dateStr && today <= endStr) && !isDone;
                 const daysCount = calcDaysBetweenInclusive(job.dateStr, endStr);
                 const dateDisplay = formatThaiCompactRange(job.dateStr, endStr);
-                const calUrl = buildGoogleCalendarUrl(job);
-                const mapUrl = buildGoogleMapsUrl(job.location);
 
                 const statusBadgeHtml = isDone
-                    ? (hasPrice
-                        ? '<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-[10px]">✅ รับเงินเข้าบัญชีแล้ว</span>'
-                        : '<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-[10px]">✅ ดำเนินการเสร็จแล้ว</span>')
-                    : (hasPrice
-                        ? '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-[10px]">⏳ รอทำงาน / รอรับเงิน</span>'
-                        : '<span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 font-bold text-[10px]">📌 นัดหมาย / รอดำเนินการ</span>');
+                    ? '<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-[10px]">✅ ' + (hasPrice ? 'รับเงินเข้าบัญชีแล้ว' : 'ดำเนินการเสร็จแล้ว') + '</span>'
+                    : '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-[10px]">' + (hasPrice ? '⏳ รอทำงาน / รอรับเงิน' : '📌 นัดหมาย / รอดำเนินการ') + '</span>';
 
                 const priceDisplayHtml = hasPrice
                     ? '<span class="font-extrabold font-mono text-lg ' + (isDone ? 'text-emerald-600' : 'text-indigo-700') + '">฿' + formatMoney(priceVal) + '</span>'
                     : '<span class="inline-block px-2.5 py-1 rounded-xl bg-slate-100 text-slate-500 font-bold text-xs">ไม่มีค่าจ้าง</span>';
 
                 const completeBtnHtml = !isDone
-                    ? (hasPrice
-                        ? '<button type="button" onclick="completeJobNoteAndReceiveMoney(\'' + job.id + '\')" class="w-full py-2.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">' +
-                          INLINE_ICONS.checkCircle +
-                          '<span>ทำงานเสร็จ & รับเงิน ฿' + formatMoney(priceVal) + ' เข้าบัญชีหลัก</span>' +
-                          '</button>'
-                        : '<button type="button" onclick="completeJobNoteAndReceiveMoney(\'' + job.id + '\')" class="w-full py-2.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">' +
-                          INLINE_ICONS.checkCircle +
-                          '<span>ทำเสร็จแล้ว (ไม่มีค่าจ้าง)</span>' +
-                          '</button>')
+                    ? '<button type="button" onclick="completeJobNoteAndReceiveMoney(\'' + job.id + '\')" class="w-full py-2.5 px-4 rounded-2xl ' + (hasPrice ? 'bg-emerald-500 hover:bg-emerald-600' : 'bg-indigo-600 hover:bg-indigo-700') + ' text-white font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">' +
+                      INLINE_ICONS.checkCircle + '<span>' + (hasPrice ? 'ทำงานเสร็จ & รับเงิน ฿' + formatMoney(priceVal) + ' เข้าบัญชีหลัก' : 'ทำเสร็จแล้ว (ไม่มีค่าจ้าง)') + '</span></button>'
                     : '';
 
                 return '<div class="bg-white rounded-3xl p-4 shadow-sm border ' + (isToday ? 'border-amber-400 ring-2' : 'border-slate-100') + ' space-y-3">' +
-                    '<div class="flex items-start justify-between gap-2">' +
-                    '<div class="min-w-0">' +
-                    '<div class="flex items-center gap-1.5 flex-wrap">' +
-                    statusBadgeHtml +
+                    '<div class="flex items-start justify-between gap-2"><div class="min-w-0">' +
+                    '<div class="flex items-center gap-1.5 flex-wrap">' + statusBadgeHtml +
                     (daysCount > 1 ? '<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-bold text-[10px]">📅 ' + daysCount + ' วันต่อเนื่อง</span>' : '') +
-                    (isToday ? '<span class="px-2 py-0.5 rounded-md bg-rose-500 text-white font-bold text-[10px]">ช่วงทำงานวันนี้!</span>' : '') +
-                    '</div>' +
+                    (isToday ? '<span class="px-2 py-0.5 rounded-md bg-rose-500 text-white font-bold text-[10px]">ช่วงทำงานวันนี้!</span>' : '') + '</div>' +
                     '<h3 class="font-extrabold text-slate-800 text-base mt-1">' + escapeHtml(job.title) + '</h3>' +
-                    '<p class="text-xs text-indigo-700 font-semibold flex items-center gap-1">' + INLINE_ICONS.user + ' ผู้จ้าง/ติดต่อ: ' + escapeHtml(job.client) + '</p>' +
-                    '</div>' +
-                    '<div class="text-right shrink-0">' +
-                    priceDisplayHtml +
+                    '<p class="text-xs text-indigo-700 font-semibold flex items-center gap-1">' + INLINE_ICONS.user + ' ผู้จ้าง/ติดต่อ: ' + escapeHtml(job.client) + '</p></div>' +
+                    '<div class="text-right shrink-0">' + priceDisplayHtml +
                     '<div class="flex items-center justify-end gap-2 mt-1.5">' +
                     '<button type="button" onclick="startEditJobNote(\'' + job.id + '\')" class="px-2 py-0.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-[11px] cursor-pointer flex items-center gap-0.5">' + INLINE_ICONS.pen + ' แก้ไข</button>' +
-                    '<button type="button" onclick="promptDeleteItem(\'jobnote\', \'' + job.id + '\')" class="px-2 py-0.5 rounded-lg bg-slate-50 hover:bg-rose-50 text-slate-400 hover:text-rose-500 font-bold text-[11px] cursor-pointer">' + INLINE_ICONS.trash + '</button>' +
-                    '</div>' +
-                    '</div></div>' +
-
+                    '<button type="button" onclick="promptDeleteItem(\'jobnote\', \'' + job.id + '\')" class="px-2 py-0.5 rounded-lg bg-slate-50 hover:bg-rose-50 text-slate-400 hover:text-rose-500 font-bold text-[11px] cursor-pointer">' + INLINE_ICONS.trash + '</button></div></div></div>' +
                     '<div class="bg-slate-50 rounded-2xl p-3 space-y-1.5 text-xs text-slate-600">' +
-                    '<div class="flex items-center justify-between gap-2 flex-wrap">' +
-                    '<span class="font-medium flex items-center gap-1.5">' + INLINE_ICONS.calendar + dateDisplay + ' • ' + (job.timeStr || '09:00') + ' น.</span>' +
+                    '<div class="flex items-center justify-between gap-2 flex-wrap"><span class="font-medium flex items-center gap-1.5">' + INLINE_ICONS.calendar + dateDisplay + ' • ' + (job.timeStr || '09:00') + ' น.</span>' +
                     '<div class="flex items-center gap-2 shrink-0">' +
                     '<button type="button" onclick="downloadOfflineCalendarICS(\'' + job.id + '\')" class="text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer">📥 ปฏิทินออฟไลน์ (.ics)</button>' +
-                    '<a href="' + calUrl + '" target="_blank" rel="noopener" class="text-[11px] font-bold text-indigo-600 hover:underline">Google Cal</a>' +
-                    '</div>' +
-                    '</div>' +
-                    (job.location
-                        ? '<div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/60">' +
-                          '<span class="truncate flex items-center gap-1.5">' + INLINE_ICONS.pin + escapeHtml(job.location) + '</span>' +
-                          '<a href="' + mapUrl + '" target="_blank" rel="noopener" class="text-[11px] font-bold text-rose-600 hover:underline shrink-0">เปิดแผนที่</a>' +
-                          '</div>'
-                        : '') +
-                    (job.note ? '<p class="text-[11px] text-slate-500 pt-1 border-t border-slate-200/60">📝 ' + escapeHtml(job.note) + '</p>' : '') +
-                    '</div>' +
+                    '<a href="' + buildGoogleCalendarUrl(job) + '" target="_blank" rel="noopener" class="text-[11px] font-bold text-indigo-600 hover:underline">Google Cal</a></div></div>' +
+                    (job.location ? '<div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/60"><span class="truncate flex items-center gap-1.5">' + INLINE_ICONS.pin + escapeHtml(job.location) + '</span><a href="' + buildGoogleMapsUrl(job.location) + '" target="_blank" rel="noopener" class="text-[11px] font-bold text-rose-600 hover:underline shrink-0">เปิดแผนที่</a></div>' : '') +
+                    (job.note ? '<p class="text-[11px] text-slate-500 pt-1 border-t border-slate-200/60">📝 ' + escapeHtml(job.note) + '</p>' : '') + '</div>' +
+                    completeBtnHtml + '</div>';
+            }).join('');
+        }
 
-                    completeBtnHtml +
-                    '</div>';
+        function refreshAllViews() {
+            renderDashboardTab();
+            renderJobNotesTab();
+            renderGeneralIncomeTab();
+            renderPartTimeTab();
+            renderExpenseTab();
+            renderAllocationTab();
+        }
+        function setDashboardScope(scope) {
+            dashboardScope = scope;
+            const mBtn = document.getElementById('scopeMonthlyBtn');
+            const aBtn = document.getElementById('scopeAllBtn');
+            if (scope === 'monthly') {
+                mBtn.className = 'px-2.5 py-1 rounded-lg bg-white text-teal-800 shadow-sm transition cursor-pointer';
+                aBtn.className = 'px-2.5 py-1 rounded-lg text-emerald-100 hover:text-white transition cursor-pointer';
+                document.getElementById('balanceScopeSubtitle').textContent = 'ยอดเงินคงเหลือจริง (รายเดือน)';
+            } else {
+                aBtn.className = 'px-2.5 py-1 rounded-lg bg-white text-teal-800 shadow-sm transition cursor-pointer';
+                mBtn.className = 'px-2.5 py-1 rounded-lg text-emerald-100 hover:text-white transition cursor-pointer';
+                document.getElementById('balanceScopeSubtitle').textContent = 'ยอดเงินคงเหลือจริง (สะสมทั้งหมด)';
+            }
+            renderDashboardTab();
+        }
+
+        function renderDashboardTab() {
+            const filterFn = (item) => dashboardScope === 'all' ? true : (item.dateStr && item.dateStr.startsWith(activeMonthKey));
+            const incFiltered = generalIncomeLogs.filter(filterFn);
+            const flFiltered = freelanceLogs.filter(filterFn);
+            const exFiltered = expenseLogs.filter(filterFn);
+
+            const pendingJobs = jobNotes.filter(j => j.status === 'PENDING');
+            const pendingJobsSum = pendingJobs.reduce((a, j) => a + (Number(j.price) || 0), 0);
+            document.getElementById('dashJobNotesAmount').textContent = '฿' + formatMoney(pendingJobsSum);
+            document.getElementById('dashJobNotesSub').textContent = pendingJobs.length + ' งานที่รอดำเนินการ • ยังไม่รวมในยอดเงินหลัก';
+
+            const previewEl = document.getElementById('dashPendingJobsPreview');
+            if (pendingJobs.length > 0) {
+                previewEl.innerHTML = pendingJobs.slice(0, 2).map(j => {
+                    const days = calcDaysBetweenInclusive(j.dateStr, j.endDateStr || j.dateStr);
+                    const dayTag = days > 1 ? ' • ' + days + ' วัน' : '';
+                    const priceVal = Number(j.price) || 0;
+                    const priceTag = priceVal > 0
+                        ? '<span class="font-mono font-bold text-indigo-700 shrink-0">฿' + formatMoney(priceVal) + '</span>'
+                        : '<span class="text-[10px] font-semibold text-slate-400 shrink-0">ไม่มีค่าจ้าง</span>';
+                    return '<div class="bg-white/80 rounded-xl px-3 py-1.5 flex items-center justify-between text-[11px] border border-indigo-100">' +
+                        '<div class="truncate pr-2"><b class="text-indigo-950">' + escapeHtml(j.title) + '</b> <span class="text-slate-500">(' + escapeHtml(j.client) + dayTag + ')</span></div>' +
+                        priceTag + '</div>';
+                }).join('');
+            } else {
+                previewEl.innerHTML = '';
+            }
+
+            // คำนวณยอดพาร์ทไทม์ที่รับจริงแล้วจาก partTimeCycles
+            const ptReceivedCycles = partTimeCycles.filter(c => (Number(c.actualPaid) || 0) > 0 && (dashboardScope === 'all' || ((c.endDate || c.startDate || '').startsWith(activeMonthKey))));
+            const ptReceivedSum = ptReceivedCycles.reduce((a, c) => a + (Number(c.actualPaid) || 0), 0);
+
+            // คำนวณยอดพาร์ทไทม์ที่กำลังทำ/รอรับเงิน
+            const pendingCycles = partTimeCycles.filter(c => c.status === 'ACTIVE' || !(Number(c.actualPaid) > 0));
+            const pendingCycleIds = new Set(pendingCycles.map(c => c.id));
+            const pendingLogs = partTimeLogs.filter(l => pendingCycleIds.has(l.cycleId));
+            const ptPendingHours = pendingLogs.reduce((a, x) => a + (x.hours || 0), 0);
+            const ptPendingEarnings = pendingLogs.reduce((a, x) => a + (x.earnings || 0), 0);
+
+            document.getElementById('dashPendingPTAmount').textContent = '฿' + formatMoney(ptPendingEarnings);
+            document.getElementById('dashPendingPTSub').textContent = pendingCycles.length + ' รอบ (' + ptPendingHours + ' ชม.) • ยังไม่รวมในยอดเงินหลัก';
+
+            const incSum = incFiltered.reduce((a, x) => a + (x.amount || 0), 0) + flFiltered.reduce((a, x) => a + (x.amount || 0), 0);
+            const totalIncome = incSum + ptReceivedSum;
+            const totalExpense = exFiltered.reduce((a, x) => a + (x.amount || 0), 0);
+            const netBalance = totalIncome - totalExpense;
+
+            document.getElementById('dashNetBalance').textContent = (netBalance < 0 ? '-' : '') + formatMoney(Math.abs(netBalance));
+            document.getElementById('dashTotalIncome').textContent = '+฿' + formatMoney(totalIncome);
+            document.getElementById('dashTotalExpense').textContent = '-฿' + formatMoney(totalExpense);
+
+            document.getElementById('dashGeneralIncomeAmount').textContent = '฿' + formatMoney(incSum);
+            document.getElementById('dashPartTimeAmount').textContent = '฿' + formatMoney(ptReceivedSum);
+
+            let incPct = 50, ptPct = 50;
+            if (totalIncome > 0) {
+                incPct = Math.round((incSum / totalIncome) * 100);
+                ptPct = Math.max(0, 100 - incPct);
+                document.getElementById('incomeRatioText').textContent = 'เงินเข้า ' + incPct + '% • พาร์ทไทม์ ' + ptPct + '%';
+            } else {
+                document.getElementById('incomeRatioText').textContent = 'ยังไม่มีรายรับจริง';
+            }
+            document.getElementById('barGeneralIncome').style.width = incPct + '%';
+            document.getElementById('barPartTime').style.width = ptPct + '%';
+
+            const ptPayoutItems = ptReceivedCycles.map(c => ({
+                type: 'parttime_cycle',
+                id: c.id,
+                dateStr: c.endDate || c.startDate || getTodayYYYYMMDD(),
+                createdAt: c.createdAt || 0,
+                title: 'รับเงินพาร์ทไทม์: ' + c.name,
+                emoji: '🕒',
+                amount: Number(c.actualPaid),
+                isExpense: false
+            }));
+
+            const combined = [
+                ...incFiltered.map(item => ({ type: 'income', id: item.id, dateStr: item.dateStr, createdAt: item.createdAt || 0, title: item.note ? item.category + ' (' + item.note + ')' : item.category, emoji: INCOME_EMOJIS[item.category] || '💵', amount: item.amount, isExpense: false })),
+                ...flFiltered.map(item => ({ type: 'freelance', id: item.id, dateStr: item.dateStr, createdAt: item.createdAt || 0, title: item.note ? 'ค่าจ้าง(เก่า): ' + item.note : 'ค่าจ้าง/ฟรีแลนซ์(เก่า)', emoji: '💼', amount: item.amount, isExpense: false })),
+                ...ptPayoutItems,
+                ...exFiltered.map(item => ({ type: 'expense', id: item.id, dateStr: item.dateStr, createdAt: item.createdAt || 0, title: item.note ? item.category + ' (' + item.note + ')' : item.category, emoji: EXPENSE_EMOJIS[item.category] || '💸', amount: item.amount, isExpense: true }))
+            ].sort((a, b) => b.dateStr.localeCompare(a.dateStr) || b.createdAt - a.createdAt);
+
+            document.getElementById('dashTxCountBadge').textContent = combined.length + ' รายการ';
+            const feedEl = document.getElementById('dashRecentFeed');
+            if (combined.length === 0) {
+                feedEl.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center border border-slate-100 text-slate-400 text-xs">ยังไม่มีรายการรับ-จ่ายจริงในช่วงเวลานี้</div>';
+                return;
+            }
+
+            feedEl.innerHTML = combined.slice(0, 12).map(tx => {
+                const amountClass = tx.isExpense ? 'text-rose-600' : 'text-emerald-600';
+                const sign = tx.isExpense ? '-' : '+';
+                const actionBtn = tx.type === 'parttime_cycle'
+                    ? '<button onclick="openPartTimeCycle(\'' + tx.id + '\')" title="แก้ไขในรอบพาร์ทไทม์" class="w-8 h-8 rounded-xl bg-slate-50 text-slate-400 hover:text-emerald-600 flex items-center justify-center cursor-pointer">' + INLINE_ICONS.pen + '</button>'
+                    : '<button onclick="promptDeleteItem(\'' + tx.type + '\', \'' + tx.id + '\')" class="w-8 h-8 rounded-xl bg-slate-50 text-slate-400 hover:text-rose-500 flex items-center justify-center cursor-pointer">' + INLINE_ICONS.trash + '</button>';
+                return '<div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 flex items-center justify-between gap-3">' +
+                    '<div class="flex items-center gap-3 min-w-0">' +
+                    '<div class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center shrink-0 text-base">' + tx.emoji + '</div>' +
+                    '<div class="min-w-0"><p class="font-bold text-slate-800 text-sm truncate">' + escapeHtml(tx.title) + '</p>' +
+                    '<p class="text-[11px] text-slate-400">' + formatThaiShortDate(tx.dateStr) + '</p></div></div>' +
+                    '<div class="flex items-center gap-2 shrink-0">' +
+                    '<span class="font-bold font-mono text-sm ' + amountClass + '">' + sign + '฿' + formatMoney(tx.amount) + '</span>' +
+                    actionBtn + '</div></div>';
             }).join('');
         }
 
@@ -2292,17 +2215,32 @@
             ).join('');
         }
 
-        function initAllocationInputs() {
-            document.getElementById('allocFixedFoodInput').value = allocationConfig.fixedFood;
-            ensureAllocBuckets();
-        }
-        function ensureAllocBuckets() {
-            if (!Array.isArray(allocationConfig.buckets) || allocationConfig.buckets.length === 0) {
-                allocationConfig.buckets = [
-                    { id: 'savings', name: 'ออมเก็บ', emoji: '💰', pct: 50 },
-                    { id: 'emergency', name: 'สำรองฉุกเฉิน', emoji: '🛡️', pct: 30 },
-                    { id: 'invest', name: 'ลงทุน', emoji: '📈', pct: 20 }
-                ];
+        function completeJobNoteAndReceiveMoney(jobId) {
+            const job = jobNotes.find(j => j.id === jobId);
+            if (!job || job.status === 'COMPLETED') return;
+            const todayStr = getTodayYYYYMMDD();
+            const priceVal = Number(job.price) || 0;
+            job.status = 'COMPLETED';
+            job.completedDate = todayStr;
+            saveData(STORAGE_KEYS.JOB_NOTES, jobNotes);
+
+            if (priceVal > 0) {
+                generalIncomeLogs.unshift({
+                    id: 'inc_from_' + job.id,
+                    dateStr: todayStr,
+                    category: 'ค่าจ้าง/ฟรีแลนซ์',
+                    amount: priceVal,
+                    note: job.title + ' (ผู้จ้าง: ' + job.client + ')',
+                    createdAt: Date.now()
+                });
+                saveData(STORAGE_KEYS.GENERAL_INCOME_LOGS, generalIncomeLogs);
+                activeMonthKey = todayStr.slice(0, 7);
+                updateGlobalMonthLabel();
+                refreshAllViews();
+                showToast('รับเงินค่าจ้าง +฿' + formatMoney(priceVal) + ' เข้าบัญชีหลักแล้ว!');
+            } else {
+                refreshAllViews();
+                showToast('บันทึกว่างาน "' + job.title + '" เสร็จเรียบร้อย!');
             }
         }
         function applyAllocPreset(type) {
@@ -2378,8 +2316,10 @@
         }
         function renderAllocationTab(skipBase = false) {
             ensureAllocBuckets();
+            const baseInput = document.getElementById('allocBaseIncomeInput');
+            if (!baseInput) return;
             const base = customAllocationBase !== null ? customAllocationBase : getActiveMonthActualIncome();
-            if (!skipBase) document.getElementById('allocBaseIncomeInput').value = base;
+            if (!skipBase) baseInput.value = base;
             const rem = Math.max(0, base - allocationConfig.fixedFood);
             document.getElementById('allocRemainingPool').textContent = '฿' + formatMoney(rem);
 
@@ -2442,18 +2382,318 @@
         }
 
         // ==========================================
-        // 10. DELETE MODAL, BACKUP & TOAST
+        // 8. TAB 4: PART-TIME CYCLES & HOLD-TO-CONFIRM
         // ==========================================
-        let pendingDeleteTarget = null;
-        function promptDeleteItem(type, id) {
-            pendingDeleteTarget = { type, id };
-            const modal = document.getElementById('deleteModal');
-            modal.classList.remove('hidden'); modal.classList.add('flex');
+        function migratePartTimeLogsToCycles() {
+            let changed = false;
+            partTimeLogs.forEach(log => {
+                if (!log.cycleId) {
+                    const mKey = (log.dateStr || getTodayYYYYMMDD()).slice(0, 7);
+                    const cId = 'cycle_mig_' + mKey;
+                    let cycle = partTimeCycles.find(c => c.id === cId);
+                    if (!cycle) {
+                        const paid = Number(partTimePayouts[mKey]) || 0;
+                        cycle = {
+                            id: cId,
+                            name: 'รอบเดือน ' + mKey,
+                            status: paid > 0 ? 'CLOSED' : 'ACTIVE',
+                            startDate: mKey + '-01',
+                            endDate: mKey + '-28',
+                            actualPaid: paid,
+                            createdAt: new Date(mKey + '-01').getTime() || Date.now()
+                        };
+                        partTimeCycles.push(cycle);
+                    }
+                    log.cycleId = cId;
+                    changed = true;
+                }
+            });
+            if (changed) {
+                saveData(STORAGE_KEYS.PARTTIME_CYCLES, partTimeCycles);
+                saveData(STORAGE_KEYS.PARTTIME_LOGS, partTimeLogs);
+            }
         }
-        function closeDeleteModal() {
-            pendingDeleteTarget = null;
-            const modal = document.getElementById('deleteModal');
-            modal.classList.add('hidden'); modal.classList.remove('flex');
+
+        function togglePartTimeCycleSort() {
+            ptCycleSortOrder = ptCycleSortOrder === 'newest' ? 'oldest' : 'newest';
+            const btn = document.getElementById('ptSortToggleBtn');
+            if (btn) btn.textContent = ptCycleSortOrder === 'newest' ? '↓ ล่าสุดอยู่บนสุด' : '↑ นานสุดอยู่บนสุด';
+            renderPartTimeMenu();
+        }
+
+        function promptCreateNewCycle() {
+            const today = getTodayYYYYMMDD();
+            const defaultName = 'รอบงานใหม่ (' + today.slice(5) + ')';
+            const name = prompt('ตั้งชื่อรอบการทำงาน (เช่น รอบกลาง ธ.ค. - กลาง ม.ค.):', defaultName);
+            if (!name || !name.trim()) return;
+            const newCycle = {
+                id: 'cycle_' + Date.now(),
+                name: name.trim(),
+                status: 'ACTIVE',
+                startDate: today,
+                endDate: '',
+                actualPaid: 0,
+                createdAt: Date.now()
+            };
+            partTimeCycles.push(newCycle);
+            saveData(STORAGE_KEYS.PARTTIME_CYCLES, partTimeCycles);
+            openPartTimeCycle(newCycle.id);
+            showToast('สร้างรอบงาน "' + newCycle.name + '" แล้ว!');
+        }
+
+        function openPartTimeCycle(cycleId) {
+            activeCycleId = cycleId;
+            if (activeTab !== 'parttime') {
+                switchTab('parttime');
+                activeCycleId = cycleId;
+            }
+            document.getElementById('ptMenuView').classList.add('hidden');
+            document.getElementById('ptDetailView').classList.remove('hidden');
+            renderPartTimeDetail();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function backToPartTimeMenu() {
+            activeCycleId = null;
+            document.getElementById('ptMenuView').classList.remove('hidden');
+            document.getElementById('ptDetailView').classList.add('hidden');
+            renderPartTimeMenu();
+        }
+
+        function promptRenameCurrentCycle() {
+            const cycle = partTimeCycles.find(c => c.id === activeCycleId);
+            if (!cycle) return;
+            const newName = prompt('แก้ไขชื่อรอบการทำงาน:', cycle.name);
+            if (!newName || !newName.trim()) return;
+            cycle.name = newName.trim();
+            saveData(STORAGE_KEYS.PARTTIME_CYCLES, partTimeCycles);
+            renderPartTimeDetail();
+            refreshAllViews();
+            showToast('เปลี่ยนชื่อรอบเรียบร้อย');
+        }
+
+        function setupRateInput() {
+            const inp = document.getElementById('hourlyRateInput');
+            inp.value = hourlyRate;
+            inp.addEventListener('input', e => {
+                hourlyRate = Math.max(0, parseFloat(e.target.value) || 0);
+                localStorage.setItem(STORAGE_KEYS.RATE, hourlyRate.toString());
+                updateActionButtonLabel();
+            });
+        }
+        function initDateInput() {
+            document.getElementById('workDateInput').value = getTodayYYYYMMDD();
+            handleDateChange();
+        }
+        function handleDateChange() {
+            const val = document.getElementById('workDateInput').value || getTodayYYYYMMDD();
+            const isToday = val === getTodayYYYYMMDD();
+            const [y, m, d] = val.split('-').map(Number);
+            document.getElementById('workDateHeading').textContent = isToday ? 'เข้างานวันนี้' : 'เข้างานวันที่ ' + d + ' ' + THAI_SHORT_MONTHS[m - 1];
+            document.getElementById('formattedThaiDateLabel').textContent = formatThaiShortDate(val);
+            document.getElementById('datePickerButtonText').textContent = isToday ? 'วันนี้' : 'เปลี่ยนวัน';
+            updateActionButtonLabel();
+        }
+        function selectPresetHours(h) {
+            selectedHours = h;
+            document.getElementById('customHoursInput').value = h;
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                const active = parseFloat(btn.getAttribute('data-hours')) === h;
+                btn.className = active
+                    ? 'preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-emerald-500 bg-emerald-50 text-emerald-700 cursor-pointer'
+                    : 'preset-btn min-h-[52px] py-3 rounded-2xl font-bold text-base border-2 border-slate-200 bg-white text-slate-700 cursor-pointer';
+            });
+            updateActionButtonLabel();
+        }
+        function adjustHours(d) { selectPresetHours(Math.min(24, Math.max(0.5, Math.round((selectedHours + d) * 10) / 10))); }
+        function handleCustomHoursInput() {
+            selectedHours = Math.min(24, Math.max(0, parseFloat(document.getElementById('customHoursInput').value) || 0));
+            updateActionButtonLabel();
+        }
+        function updateActionButtonLabel() {
+            const earned = selectedHours * hourlyRate;
+            document.getElementById('logBtnSubText').textContent = '(+' + selectedHours + ' ชม. = ฿' + formatMoney(earned) + ' สะสมรอรับ)';
+        }
+        function handleLogWork() {
+            if (!activeCycleId) { showToast('กรุณาเลือกรอบงานก่อน', true); return; }
+            if (!selectedHours || selectedHours <= 0) { showToast('กรุณาระบุชั่วโมงทำงาน', true); return; }
+            const dateStr = document.getElementById('workDateInput').value || getTodayYYYYMMDD();
+            const earnings = selectedHours * hourlyRate;
+            partTimeLogs.unshift({ id: 'log_' + Date.now(), cycleId: activeCycleId, dateStr, hours: selectedHours, rate: hourlyRate, earnings, createdAt: Date.now() });
+            saveData(STORAGE_KEYS.PARTTIME_LOGS, partTimeLogs);
+            refreshAllViews();
+            showToast('สะสมพาร์ทไทม์ +' + selectedHours + ' ชม. (฿' + formatMoney(earnings) + ')');
+        }
+        function saveCurrentCycleActualPaid() {
+            const cycle = partTimeCycles.find(c => c.id === activeCycleId);
+            if (!cycle) return;
+            const actual = parseFloat(document.getElementById('ptActualReceivedInput').value);
+            if (isNaN(actual) || actual < 0) { showToast('กรุณากรอกยอดเงินจริงที่ได้รับ', true); return; }
+            cycle.actualPaid = actual;
+            saveData(STORAGE_KEYS.PARTTIME_CYCLES, partTimeCycles);
+            customAllocationBase = null;
+            refreshAllViews();
+            showToast('บันทึกยอดเงินจริงรอบนี้ ฿' + formatMoney(actual) + ' แล้ว!');
+        }
+
+        // Hold-to-Confirm 1.2s Logic
+        function startHoldCloseCycle(e) {
+            if (e && e.cancelable) e.preventDefault();
+            cancelHoldCloseCycle();
+            const progressEl = document.getElementById('ptHoldCloseProgress');
+            holdCloseStartTime = Date.now();
+            const duration = 1200;
+            holdCloseInterval = setInterval(() => {
+                const elapsed = Date.now() - holdCloseStartTime;
+                const pct = Math.min(100, (elapsed / duration) * 100);
+                if (progressEl) progressEl.style.width = pct + '%';
+            }, 30);
+            holdCloseTimer = setTimeout(() => {
+                cancelHoldCloseCycle();
+                closeCurrentCycle();
+            }, duration);
+        }
+        function cancelHoldCloseCycle() {
+            clearTimeout(holdCloseTimer);
+            clearInterval(holdCloseInterval);
+            holdCloseTimer = null;
+            holdCloseInterval = null;
+            const progressEl = document.getElementById('ptHoldCloseProgress');
+            if (progressEl) progressEl.style.width = '0%';
+        }
+        function closeCurrentCycle() {
+            const cycle = partTimeCycles.find(c => c.id === activeCycleId);
+            if (!cycle) return;
+            cycle.status = 'CLOSED';
+            cycle.endDate = getTodayYYYYMMDD();
+            const logs = partTimeLogs.filter(x => x.cycleId === cycle.id);
+            const est = logs.reduce((a, x) => a + (x.earnings || 0), 0);
+            if (!(Number(cycle.actualPaid) > 0) && est > 0) {
+                cycle.actualPaid = est;
+            }
+            saveData(STORAGE_KEYS.PARTTIME_CYCLES, partTimeCycles);
+            customAllocationBase = null;
+            refreshAllViews();
+            showToast('จบรอบงาน "' + cycle.name + '" เรียบร้อย!');
+            backToPartTimeMenu();
+        }
+        function reopenCurrentCycle() {
+            const cycle = partTimeCycles.find(c => c.id === activeCycleId);
+            if (!cycle) return;
+            cycle.status = 'ACTIVE';
+            saveData(STORAGE_KEYS.PARTTIME_CYCLES, partTimeCycles);
+            refreshAllViews();
+            showToast('เปิดรอบงาน "' + cycle.name + '" กลับมาทำต่อแล้ว');
+        }
+
+        function renderPartTimeTab() {
+            if (activeCycleId) {
+                renderPartTimeDetail();
+            } else {
+                renderPartTimeMenu();
+            }
+        }
+        function renderPartTimeMenu() {
+            const container = document.getElementById('ptCyclesMenuList');
+            if (!container) return;
+            if (partTimeCycles.length === 0) {
+                container.innerHTML = '<div class="bg-white rounded-3xl p-8 text-center border border-slate-100 text-slate-400 text-sm">ยังไม่มีรอบการทำงานพาร์ทไทม์<br><span class="text-xs">กด "+ เริ่มรอบทำงานใหม่" ด้านบนเพื่อเริ่มต้น</span></div>';
+                return;
+            }
+            const sorted = [...partTimeCycles].sort((a, b) => {
+                return ptCycleSortOrder === 'newest' ? (b.createdAt || 0) - (a.createdAt || 0) : (a.createdAt || 0) - (b.createdAt || 0);
+            });
+            container.innerHTML = sorted.map(cycle => {
+                const logs = partTimeLogs.filter(l => l.cycleId === cycle.id);
+                const hours = logs.reduce((a, x) => a + (x.hours || 0), 0);
+                const est = logs.reduce((a, x) => a + (x.earnings || 0), 0);
+                const paid = Number(cycle.actualPaid) || 0;
+                const isActive = cycle.status === 'ACTIVE';
+                const cardClass = isActive
+                    ? 'w-full rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 text-white p-5 shadow-lg text-left cursor-pointer active:scale-95 transition'
+                    : 'w-full rounded-3xl bg-white border-2 border-slate-200 text-slate-800 p-5 shadow-sm text-left cursor-pointer active:scale-95 transition';
+                const badgeHtml = isActive
+                    ? '<span class="px-2.5 py-0.5 rounded-lg bg-emerald-400/25 text-emerald-100 font-bold text-[10px]">🟢 กำลังทำงาน</span>'
+                    : '<span class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600 font-bold text-[10px]">จบรอบแล้ว</span>';
+                const amountText = isActive
+                    ? '<p class="text-2xl font-extrabold font-mono text-white">฿' + formatMoney(est) + '</p><p class="text-[10px] text-emerald-200">' + hours + ' ชม. (ยอดคำนวณ)</p>'
+                    : '<p class="text-2xl font-extrabold font-mono text-emerald-600">฿' + formatMoney(paid > 0 ? paid : est) + '</p><p class="text-[10px] text-slate-400">' + hours + ' ชม. • ' + (paid > 0 ? 'รับจริงแล้ว' : 'ยังไม่บันทึกยอดรับจริง') + '</p>';
+                const rangeText = cycle.startDate + (cycle.endDate ? ' → ' + cycle.endDate : ' → ปัจจุบัน');
+                return '<button type="button" onclick="openPartTimeCycle(\'' + cycle.id + '\')" class="' + cardClass + '">' +
+                    '<div class="flex items-start justify-between gap-2">' +
+                    '<div class="min-w-0">' + badgeHtml +
+                    '<h3 class="font-extrabold text-base mt-1.5 truncate">' + escapeHtml(cycle.name) + '</h3>' +
+                    '<p class="text-[11px] ' + (isActive ? 'text-emerald-100' : 'text-slate-400') + ' mt-0.5">' + rangeText + '</p></div>' +
+                    '<div class="text-right shrink-0">' + amountText + '</div></div></button>';
+            }).join('');
+        }
+        function renderPartTimeDetail() {
+            const cycle = partTimeCycles.find(c => c.id === activeCycleId);
+            if (!cycle) { backToPartTimeMenu(); return; }
+            const isActive = cycle.status === 'ACTIVE';
+            document.getElementById('ptCycleDetailTitle').textContent = cycle.name;
+            document.getElementById('ptCycleDetailDates').textContent = cycle.startDate + (cycle.endDate ? ' → ' + cycle.endDate : ' → กำลังดำเนินการ');
+            const statusBadge = document.getElementById('ptCycleStatusBadge');
+            statusBadge.textContent = isActive ? '🟢 กำลังทำงาน' : 'จบรอบแล้ว';
+            statusBadge.className = isActive
+                ? 'inline-block px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-[10px] mb-1'
+                : 'inline-block px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 font-bold text-[10px] mb-1';
+
+            document.getElementById('ptHoldCloseContainer').classList.toggle('hidden', !isActive);
+            document.getElementById('ptReopenContainer').classList.toggle('hidden', isActive);
+
+            const filtered = partTimeLogs.filter(x => x.cycleId === cycle.id);
+            const days = new Set(filtered.map(x => x.dateStr)).size;
+            const totalHours = filtered.reduce((a, x) => a + x.hours, 0);
+            const totalEarnings = filtered.reduce((a, x) => a + x.earnings, 0);
+
+            document.getElementById('summaryTotalDays').textContent = days;
+            document.getElementById('summaryTotalHours').textContent = totalHours;
+            document.getElementById('summaryTotalEarnings').textContent = formatMoney(totalEarnings);
+
+            const paidAmount = Number(cycle.actualPaid) || 0;
+            const inp = document.getElementById('ptActualReceivedInput');
+            if (inp.getAttribute('data-cycle') !== cycle.id) {
+                inp.value = paidAmount > 0 ? paidAmount : totalEarnings;
+                inp.setAttribute('data-cycle', cycle.id);
+            }
+
+            const badge = document.getElementById('ptPaidStatusBadge');
+            if (paidAmount > 0) {
+                badge.textContent = 'รับเงินแล้ว ฿' + formatMoney(paidAmount);
+                badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800';
+            } else {
+                badge.textContent = 'ยังไม่รับเงิน';
+                badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800';
+            }
+
+            document.getElementById('logsListContainer').innerHTML = filtered.length === 0
+                ? '<div class="bg-white rounded-2xl p-6 text-center border border-slate-100 text-slate-400 text-xs">ยังไม่มีรายการชั่วโมงทำงานในรอบนี้</div>'
+                : filtered.map(log =>
+                    '<div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center justify-between">' +
+                    '<div><p class="font-bold text-sm">' + formatThaiShortDate(log.dateStr) + '</p><p class="text-xs text-slate-500">' + log.hours + ' ชม. • เรท ' + log.rate + '฿</p></div>' +
+                    '<div class="flex items-center gap-2"><span class="font-bold font-mono text-amber-600">+฿' + formatMoney(log.earnings) + '</span>' +
+                    '<button onclick="promptDeleteItem(\'parttime\', \'' + log.id + '\')" class="w-8 h-8 rounded-xl bg-slate-50 text-slate-400 hover:text-rose-500 flex items-center justify-center cursor-pointer">' + INLINE_ICONS.trash + '</button></div></div>'
+                ).join('');
+        }
+        function exportCurrentCycleCSV() {
+            const cycle = partTimeCycles.find(c => c.id === activeCycleId);
+            if (!cycle) return;
+            const filtered = partTimeLogs.filter(x => x.cycleId === cycle.id);
+            if (filtered.length === 0) { showToast('ไม่มีข้อมูลสำหรับส่งออก', true); return; }
+            let csv = '\uFEFFวันที่,ชั่วโมง,เรท,ยอดสะสม\n' + filtered.map(l => l.dateStr + ',' + l.hours + ',' + l.rate + ',' + l.earnings).join('\n');
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+            a.download = 'parttime_' + cycle.id + '.csv';
+            a.click();
+        }
+        function getActiveMonthActualIncome() {
+            const inc = generalIncomeLogs.filter(x => x.dateStr && x.dateStr.startsWith(activeMonthKey)).reduce((a, x) => a + x.amount, 0);
+            const fl = freelanceLogs.filter(x => x.dateStr && x.dateStr.startsWith(activeMonthKey)).reduce((a, x) => a + x.amount, 0);
+            const ptFromCycles = partTimeCycles
+                .filter(c => (Number(c.actualPaid) || 0) > 0 && ((c.endDate || c.startDate || '').startsWith(activeMonthKey)))
+                .reduce((a, c) => a + (Number(c.actualPaid) || 0), 0);
+            return inc + fl + ptFromCycles;
         }
         document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
             if (!pendingDeleteTarget) return;
