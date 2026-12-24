@@ -8,7 +8,8 @@
     <meta name="theme-color" content="#059669">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%E0%B8%9A%E0%B8%B1%E0%B8%8D%E0%B8%8A%E0%B8%B5%E0%B8%AA%E0%B9%88%E0%B8%A7%E0%B8%99%E0%B8%95%E0%B8%B1%E0%B8%A7%20%26%20%E0%B8%9A%E0%B8%B1%E0%B8%99%E0%B8%97%E0%B8%B6%E0%B8%81%E0%B8%87%E0%B8%B2%E0%B8%99%22%2C%22short_name%22%3A%22%E0%B8%9A%E0%B8%B1%E0%B8%8D%E0%B8%8A%E0%B8%B5%E0%B8%AA%E0%B9%88%E0%B8%A7%E0%B8%99%E0%B8%95%E0%B8%B1%E0%B8%A7%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%23059669%22%7D">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icon.png">
     <style>
         /* =========================================================
            100% SELF-CONTAINED OFFLINE CSS (ZERO EXTERNAL CDN)
@@ -124,6 +125,7 @@
         .min-h-\[56px\] { min-height: 56px; }
         .min-h-\[60px\] { min-height: 60px; }
         .min-h-\[64px\] { min-height: 64px; }
+        .min-h-\[110px\] { min-height: 110px; }
 
         /* Margin & Padding */
         .mx-auto { margin-left: auto; margin-right: auto; }
@@ -307,6 +309,7 @@
         .border-2 { border-width: 2px; }
         .border-t { border-top-width: 1px; }
         .border-b { border-bottom-width: 1px; }
+        .border-dashed { border-style: dashed; }
         .border-white\/10 { border-color: rgba(255, 255, 255, 0.10); }
         .border-white\/15 { border-color: rgba(255, 255, 255, 0.15); }
         .border-slate-100 { border-color: #f1f5f9; }
@@ -435,6 +438,11 @@
                 </button>
             </div>
         </header>
+
+        <!-- Fallback Warning Banner (Shown if localStorage is blocked) -->
+        <div id="storageErrorBanner" class="hidden bg-rose-50 border-2 border-rose-200 text-rose-700 px-4 py-3 rounded-2xl text-xs font-bold">
+            ⚠️ เบราว์เซอร์ของคุณบล็อกการจัดเก็บข้อมูล (localStorage) อาจทำให้บันทึกข้อมูลไม่สำเร็จ กรุณาปิดโหมดไม่ระบุตัวตน (Incognito) หรืออนุญาตการจัดเก็บข้อมูลเว็บไซต์
+        </div>
 
         <!-- ========================================================= -->
         <!-- TAB 1: หน้าหลัก                                            -->
@@ -614,123 +622,150 @@
         </main>
 
         <!-- ========================================================= -->
-        <!-- TAB 2: โน้ตงาน                                            -->
+        <!-- TAB 2: โน้ตงาน (เมนู 2 ปุ่ม)                               -->
         <!-- ========================================================= -->
         <main id="tab-jobnotes" class="tab-panel hidden space-y-5">
-            <section id="jnFormCard" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100 space-y-4">
-                <div class="flex items-center justify-between">
-                    <span id="jnFormHeaderBadge" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-xl flex items-center gap-1">
-                        <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg> จดโน้ตงาน & นัดหมาย
-                    </span>
-                    <button type="button" id="jnCancelEditBtn" onclick="cancelEditJobNote()" class="hidden text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-xl cursor-pointer flex items-center gap-1">
-                        <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg> ยกเลิกแก้ไข
-                    </button>
-                </div>
-
-                <div class="space-y-2.5">
+            <!-- หน้าเมนูหลัก 2 ปุ่ม -->
+            <div id="jnMenuView" class="space-y-3">
+                <button type="button" onclick="setJobNoteView('form')" class="w-full min-h-[110px] rounded-3xl bg-gradient-to-br from-indigo-900 to-slate-900 text-white p-6 shadow-lg flex items-center justify-between text-left cursor-pointer active:scale-95 transition">
                     <div>
-                        <label class="text-[11px] font-semibold text-slate-500 block mb-1">ชื่องาน / รายละเอียดงาน *</label>
-                        <input type="text" id="jnTitleInput" placeholder="เช่น ออกบูธอีเวนต์ 3 วัน, ประชุมงาน, ถ่ายภาพสินค้า" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:border-indigo-500">
+                        <span class="text-lg font-extrabold block">✍️ จดโน้ตงาน</span>
+                        <span class="text-xs text-indigo-200 mt-1 block">เพิ่มงานใหม่ / นัดหมาย / ช่วงวันทำงาน</span>
+                    </div>
+                    <span class="text-2xl text-indigo-300">→</span>
+                </button>
+
+                <button type="button" onclick="setJobNoteView('list')" class="w-full min-h-[110px] rounded-3xl bg-white border-2 border-indigo-200 text-slate-800 p-6 shadow-sm flex items-center justify-between text-left cursor-pointer active:scale-95 transition">
+                    <div>
+                        <span class="text-lg font-extrabold text-indigo-950 block">📋 ดูตารางงานที่โน้ตไว้</span>
+                        <span id="jnMenuPendingBadge" class="inline-block mt-1.5 px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">0 งานที่รอดำเนินการ</span>
+                    </div>
+                    <span class="text-2xl text-indigo-600">→</span>
+                </button>
+            </div>
+
+            <!-- หน้าฟอร์มจดโน้ตงาน -->
+            <div id="jnFormView" class="hidden space-y-4">
+                <button type="button" onclick="setJobNoteView('menu')" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold shadow-sm cursor-pointer active:scale-95 transition">← กลับหน้าหลักโน้ตงาน</button>
+                <section id="jnFormCard" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span id="jnFormHeaderBadge" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-xl flex items-center gap-1">
+                            <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg> จดโน้ตงาน & นัดหมาย
+                        </span>
+                        <button type="button" id="jnCancelEditBtn" onclick="cancelEditJobNote()" class="hidden text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-xl cursor-pointer flex items-center gap-1">
+                            <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg> ยกเลิกแก้ไข
+                        </button>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2.5">
+                    <div class="space-y-2.5">
                         <div>
-                            <label class="text-[11px] font-semibold text-slate-500 block mb-1">ใครจ้าง / ผู้ติดต่อ *</label>
-                            <input type="text" id="jnClientInput" placeholder="เช่น คุณบีม / บ.เอ็มเค" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
+                            <label class="text-[11px] font-semibold text-slate-500 block mb-1">ชื่องาน / รายละเอียดงาน *</label>
+                            <input type="text" id="jnTitleInput" placeholder="เช่น ออกบูธอีเวนต์ 3 วัน, ประชุมงาน, ถ่ายภาพสินค้า" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:border-indigo-500">
                         </div>
-                        <div>
-                            <label class="text-[11px] font-semibold text-slate-500 block mb-1">ค่าจ้างรวม (ไม่กรอก = ไม่มี)</label>
-                            <div class="flex items-center bg-indigo-50/60 border border-indigo-200 rounded-2xl px-3 py-2.5">
-                                <span class="text-sm font-bold text-indigo-600 mr-1">฿</span>
-                                <input type="number" id="jnPriceInput" inputmode="decimal" placeholder="ไม่มีค่าจ้าง" class="w-full text-right font-extrabold font-mono text-sm text-slate-800 bg-transparent focus:outline-none placeholder:font-sans placeholder:font-normal placeholder:text-xs placeholder:text-slate-400">
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-500 block mb-1">ใครจ้าง / ผู้ติดต่อ *</label>
+                                <input type="text" id="jnClientInput" placeholder="เช่น คุณบีม / บ.เอ็มเค" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-500 block mb-1">ค่าจ้างรวม (ไม่กรอก = ไม่มี)</label>
+                                <div class="flex items-center bg-indigo-50/60 border border-indigo-200 rounded-2xl px-3 py-2.5">
+                                    <span class="text-sm font-bold text-indigo-600 mr-1">฿</span>
+                                    <input type="number" id="jnPriceInput" inputmode="decimal" placeholder="ไม่มีค่าจ้าง" class="w-full text-right font-extrabold font-mono text-sm text-slate-800 bg-transparent focus:outline-none placeholder:font-sans placeholder:font-normal placeholder:text-xs placeholder:text-slate-400">
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2.5">
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-slate-700 flex items-center gap-1"><svg class="ico-xs text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg> ช่วงวันทำงาน (เลือกหลายวันต่อเนื่องได้)</span>
+                            <span id="jnDurationBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-800">1 วัน</span>
+                        </div>
+
+                        <div class="grid grid-cols-5 gap-1.5">
+                            <button type="button" onclick="applyJobDurationDays(1)" class="jn-dur-btn py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs cursor-pointer">1 วัน</button>
+                            <button type="button" onclick="applyJobDurationDays(2)" class="jn-dur-btn py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs cursor-pointer">2 วัน</button>
+                            <button type="button" onclick="applyJobDurationDays(3)" class="jn-dur-btn py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs cursor-pointer">3 วัน</button>
+                            <button type="button" onclick="applyJobDurationDays(5)" class="jn-dur-btn py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs cursor-pointer">5 วัน</button>
+                            <button type="button" onclick="applyJobDurationDays(7)" class="jn-dur-btn py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs cursor-pointer">7 วัน</button>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">วันเริ่มงาน</label>
+                                <input type="date" id="jnDateInput" onchange="syncJobEndDateFromStart()" class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">วันสิ้นสุดงาน</label>
+                                <input type="date" id="jnEndDateInput" onchange="updateJobDurationBadge()" class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">เวลาเริ่ม</label>
+                                <input type="time" id="jnTimeInput" value="09:00" class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-indigo-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="text-[11px] font-semibold text-slate-500 block mb-1">ตำแหน่ง / สถานที่ทำงาน (หรือลิงก์ออนไลน์)</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2"><svg class="ico-sm text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
+                            <input type="text" id="jnLocationInput" placeholder="เช่น สยามพารากอน, ออนไลน์ / Zoom, หรือวางลิงก์แผนที่" class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <input type="text" id="jnNoteInput" placeholder="โน้ตเพิ่มเติม (เช่น มัดจำแล้ว 50%, เบอร์ติดต่อลูกค้า)" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-indigo-500">
+                    </div>
+
+                    <button type="button" id="jnSubmitBtn" onclick="handleSaveJobNote()" class="w-full min-h-[56px] py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-lg text-base flex items-center justify-center gap-2 cursor-pointer">
+                        <span id="jnSubmitBtnIcon"><svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span>
+                        <span id="jnSubmitBtnText">บันทึกโน้ตงาน & เพิ่มลงตาราง</span>
+                    </button>
+                </section>
+            </div>
+
+            <!-- หน้าดูตารางงานที่โน้ตไว้ -->
+            <div id="jnListView" class="hidden space-y-4">
+                <button type="button" onclick="setJobNoteView('menu')" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold shadow-sm cursor-pointer active:scale-95 transition">← กลับหน้าหลักโน้ตงาน</button>
+                <section class="bg-gradient-to-br from-indigo-900 to-slate-900 text-white rounded-3xl p-5 shadow-md space-y-3.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-slate-700 flex items-center gap-1"><svg class="ico-xs text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg> ช่วงวันทำงาน (เลือกหลายวันต่อเนื่องได้)</span>
-                        <span id="jnDurationBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-800">1 วัน</span>
+                        <h2 class="font-bold text-sm flex items-center gap-2">
+                            <svg class="ico-sm text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/></svg>
+                            <span>สรุปงานทั้งหมดที่จดโน้ตไว้</span>
+                        </h2>
+                        <span id="jnTotalCountBadge" class="text-[11px] bg-white/15 px-2.5 py-0.5 rounded-lg font-semibold">0 งาน</span>
                     </div>
 
-                    <div class="grid grid-cols-5 gap-1.5">
-                        <button type="button" onclick="applyJobDurationDays(1)" class="jn-dur-btn py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs cursor-pointer">1 วัน</button>
-                        <button type="button" onclick="applyJobDurationDays(2)" class="jn-dur-btn py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs cursor-pointer">2 วัน</button>
-                        <button type="button" onclick="applyJobDurationDays(3)" class="jn-dur-btn py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs cursor-pointer">3 วัน</button>
-                        <button type="button" onclick="applyJobDurationDays(5)" class="jn-dur-btn py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs cursor-pointer">5 วัน</button>
-                        <button type="button" onclick="applyJobDurationDays(7)" class="jn-dur-btn py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs cursor-pointer">7 วัน</button>
-                    </div>
-
-                    <div class="grid grid-cols-3 gap-2">
-                        <div>
-                            <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">วันเริ่มงาน</label>
-                            <input type="date" id="jnDateInput" onchange="syncJobEndDateFromStart()" class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-indigo-500">
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-white/10 rounded-2xl p-2.5 border border-white/10">
+                            <span class="text-[10px] text-indigo-200 block">รอทำ / รอรับเงิน</span>
+                            <b id="jnSumPending" class="font-mono text-sm text-amber-300 mt-0.5 block">฿0</b>
+                            <span id="jnCountPending" class="text-[10px] text-slate-300">0 งาน</span>
                         </div>
-                        <div>
-                            <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">วันสิ้นสุดงาน</label>
-                            <input type="date" id="jnEndDateInput" onchange="updateJobDurationBadge()" class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-indigo-500">
+                        <div class="bg-white/10 rounded-2xl p-2.5 border border-white/10">
+                            <span class="text-[10px] text-emerald-200 block">รับเงินเข้าบัญชีแล้ว</span>
+                            <b id="jnSumCompleted" class="font-mono text-sm text-emerald-300 mt-0.5 block">฿0</b>
+                            <span id="jnCountCompleted" class="text-[10px] text-slate-300">0 งาน</span>
                         </div>
-                        <div>
-                            <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">เวลาเริ่ม</label>
-                            <input type="time" id="jnTimeInput" value="09:00" class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-indigo-500">
+                        <div class="bg-white/10 rounded-2xl p-2.5 border border-white/10">
+                            <span class="text-[10px] text-slate-200 block">มูลค่างานรวม</span>
+                            <b id="jnSumAll" class="font-mono text-sm text-white mt-0.5 block">฿0</b>
+                            <span class="text-[10px] text-slate-300">ทั้งหมด</span>
                         </div>
                     </div>
-                </div>
 
-                <div>
-                    <label class="text-[11px] font-semibold text-slate-500 block mb-1">ตำแหน่ง / สถานที่ทำงาน (หรือลิงก์ออนไลน์)</label>
-                    <div class="relative">
-                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2"><svg class="ico-sm text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
-                        <input type="text" id="jnLocationInput" placeholder="เช่น สยามพารากอน, ออนไลน์ / Zoom, หรือวางลิงก์แผนที่" class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
+                    <div class="grid grid-cols-3 gap-1.5 bg-black/30 p-1 rounded-xl text-xs font-bold">
+                        <button type="button" id="jnFilterPending" onclick="setJobNoteFilter('PENDING')" class="py-1.5 rounded-lg bg-indigo-500 text-white transition cursor-pointer">รอทำงาน</button>
+                        <button type="button" id="jnFilterCompleted" onclick="setJobNoteFilter('COMPLETED')" class="py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">เสร็จแล้ว</button>
+                        <button type="button" id="jnFilterAll" onclick="setJobNoteFilter('ALL')" class="py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">ทั้งหมด</button>
                     </div>
-                </div>
+                </section>
 
-                <div>
-                    <input type="text" id="jnNoteInput" placeholder="โน้ตเพิ่มเติม (เช่น มัดจำแล้ว 50%, เบอร์ติดต่อลูกค้า)" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-indigo-500">
-                </div>
-
-                <button type="button" id="jnSubmitBtn" onclick="handleSaveJobNote()" class="w-full min-h-[56px] py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-lg text-base flex items-center justify-center gap-2 cursor-pointer">
-                    <span id="jnSubmitBtnIcon"><svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span>
-                    <span id="jnSubmitBtnText">บันทึกโน้ตงาน & เพิ่มลงตาราง</span>
-                </button>
-            </section>
-
-            <section class="bg-gradient-to-br from-indigo-900 to-slate-900 text-white rounded-3xl p-5 shadow-md space-y-3.5">
-                <div class="flex items-center justify-between">
-                    <h2 class="font-bold text-sm flex items-center gap-2">
-                        <svg class="ico-sm text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/></svg>
-                        <span>สรุปงานทั้งหมดที่จดโน้ตไว้</span>
-                    </h2>
-                    <span id="jnTotalCountBadge" class="text-[11px] bg-white/15 px-2.5 py-0.5 rounded-lg font-semibold">0 งาน</span>
-                </div>
-
-                <div class="grid grid-cols-3 gap-2 text-center">
-                    <div class="bg-white/10 rounded-2xl p-2.5 border border-white/10">
-                        <span class="text-[10px] text-indigo-200 block">รอทำ / รอรับเงิน</span>
-                        <b id="jnSumPending" class="font-mono text-sm text-amber-300 mt-0.5 block">฿0</b>
-                        <span id="jnCountPending" class="text-[10px] text-slate-300">0 งาน</span>
-                    </div>
-                    <div class="bg-white/10 rounded-2xl p-2.5 border border-white/10">
-                        <span class="text-[10px] text-emerald-200 block">รับเงินเข้าบัญชีแล้ว</span>
-                        <b id="jnSumCompleted" class="font-mono text-sm text-emerald-300 mt-0.5 block">฿0</b>
-                        <span id="jnCountCompleted" class="text-[10px] text-slate-300">0 งาน</span>
-                    </div>
-                    <div class="bg-white/10 rounded-2xl p-2.5 border border-white/10">
-                        <span class="text-[10px] text-slate-200 block">มูลค่างานรวม</span>
-                        <b id="jnSumAll" class="font-mono text-sm text-white mt-0.5 block">฿0</b>
-                        <span class="text-[10px] text-slate-300">ทั้งหมด</span>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 gap-1.5 bg-black/30 p-1 rounded-xl text-xs font-bold">
-                    <button type="button" id="jnFilterPending" onclick="setJobNoteFilter('PENDING')" class="py-1.5 rounded-lg bg-indigo-500 text-white transition cursor-pointer">รอทำงาน</button>
-                    <button type="button" id="jnFilterCompleted" onclick="setJobNoteFilter('COMPLETED')" class="py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">เสร็จแล้ว</button>
-                    <button type="button" id="jnFilterAll" onclick="setJobNoteFilter('ALL')" class="py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">ทั้งหมด</button>
-                </div>
-            </section>
-
-            <div id="jnLogsList" class="space-y-3"></div>
+                <div id="jnLogsList" class="space-y-3"></div>
+            </div>
         </main>
 
         <!-- ========================================================= -->
@@ -936,6 +971,15 @@
                 </div>
             </section>
 
+            <!-- Pending / Multi-Month Payouts Section -->
+            <section class="bg-white rounded-3xl p-5 shadow-sm border border-amber-200 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-amber-900 text-sm">🕒 รอบเดือนที่ค้างรับเงิน / แก้ไขยอดรับจริง</h3>
+                </div>
+                <p class="text-[11px] text-slate-500">สามารถจดชั่วโมงงานของเดือนใหม่ควบคู่กันได้โดยไม่ทับรอบเก่า และแก้ไขยอดเงินที่เข้าจริงย้อนหลังได้ทุกเดือน</p>
+                <div id="ptAllMonthsPayoutList" class="space-y-2.5"></div>
+            </section>
+
             <div id="logsListContainer" class="space-y-2.5"></div>
         </main>
 
@@ -1025,25 +1069,42 @@
                     <span id="allocPercentBadge" class="text-xs font-bold px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700">รวม 100%</span>
                 </div>
 
-                <div class="rounded-2xl border border-emerald-100 bg-emerald-50/40 p-4 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="font-bold text-slate-800 text-sm">💰 ออมเก็บ</span>
-                        <span id="allocSavingsBaht" class="text-xl font-extrabold font-mono text-emerald-600">฿0</span>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <input type="range" id="allocSavingsSlider" min="0" max="100" step="5" oninput="syncPercentFromSlider('savings')" class="w-full accent-emerald-600">
-                        <input type="number" id="allocSavingsPct" min="0" max="100" oninput="syncPercentFromInput('savings')" class="w-12 text-center font-bold font-mono text-sm bg-white border rounded-lg py-1">
+                <!-- Basic Presets -->
+                <div class="space-y-1.5">
+                    <span class="text-[11px] font-semibold text-slate-500 block">สูตรแนะนำ (หลังหักค่ากิน Fix):</span>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button type="button" onclick="applyAllocPreset('basic')" class="py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-[11px] cursor-pointer transition">
+                            สมดุล<br><span class="font-normal">50 / 30 / 20</span>
+                        </button>
+                        <button type="button" onclick="applyAllocPreset('safe')" class="py-2 px-2 rounded-xl bg-sky-50 hover:bg-sky-50 border border-sky-200 text-sky-800 font-bold text-[11px] cursor-pointer transition">
+                            เน้นมั่นคง<br><span class="font-normal">40 / 50 / 10</span>
+                        </button>
+                        <button type="button" onclick="applyAllocPreset('growth')" class="py-2 px-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-bold text-[11px] cursor-pointer transition">
+                            เร่งเติบโต<br><span class="font-normal">30 / 20 / 50</span>
+                        </button>
                     </div>
                 </div>
 
-                <div class="rounded-2xl border border-blue-100 bg-blue-50/40 p-4 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="font-bold text-slate-800 text-sm">🛡️ สำรองฉุกเฉิน</span>
-                        <span id="allocEmergencyBaht" class="text-xl font-extrabold font-mono text-blue-600">฿0</span>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <input type="range" id="allocEmergencySlider" min="0" max="100" step="5" oninput="syncPercentFromSlider('emergency')" class="w-full accent-blue-600">
-                        <input type="number" id="allocEmergencyPct" min="0" max="100" oninput="syncPercentFromInput('emergency')" class="w-12 text-center font-bold font-mono text-sm bg-white border rounded-lg py-1">
+                <!-- Dynamic Allocation Buckets -->
+                <div id="allocBucketsList" class="space-y-3"></div>
+
+                <!-- Add New Bucket Form -->
+                <div class="pt-1">
+                    <button type="button" onclick="toggleAddBucketForm()" class="w-full py-2.5 rounded-2xl border-2 border-dashed border-slate-300 text-slate-600 font-bold text-xs hover:bg-slate-50 cursor-pointer transition">+ เพิ่มสัดส่วนการแบ่งเงิน</button>
+                    <div id="addBucketForm" class="hidden mt-2 bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5">
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="text" id="newBucketEmoji" value="🎯" placeholder="ไอคอน" class="px-2 py-2 rounded-xl bg-white border border-slate-200 text-center text-sm focus:outline-none">
+                            <input type="text" id="newBucketName" placeholder="ชื่อหมวดหมู่ (เช่น เที่ยว)" class="col-span-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="flex items-center bg-white border border-slate-200 rounded-xl px-3 py-1.5 flex-1">
+                                <span class="text-xs text-slate-500 mr-1.5">สัดส่วน</span>
+                                <input type="number" id="newBucketPct" min="0" max="100" value="10" class="w-full text-right font-mono font-bold text-sm focus:outline-none">
+                                <span class="text-xs text-slate-500 ml-1">%</span>
+                            </div>
+                            <button type="button" onclick="confirmAddAllocationBucket()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer">เพิ่ม</button>
+                            <button type="button" onclick="toggleAddBucketForm()" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-600 font-bold text-xs cursor-pointer">ยกเลิก</button>
+                        </div>
                     </div>
                 </div>
 
@@ -1153,7 +1214,14 @@
         let generalIncomeLogs = [];
         let selectedExpenseCat = 'ค่ากิน';
         let expenseLogs = [];
-        let allocationConfig = { fixedFood: 6000, savingsPct: 60, emergencyPct: 40 };
+        let allocationConfig = {
+            fixedFood: 6000,
+            buckets: [
+                { id: 'savings', name: 'ออมเก็บ', emoji: '💰', pct: 50 },
+                { id: 'emergency', name: 'สำรองฉุกเฉิน', emoji: '🛡️', pct: 30 },
+                { id: 'invest', name: 'ลงทุน', emoji: '📈', pct: 20 }
+            ]
+        };
         let customAllocationBase = null;
 
         let jobNotes = [];
@@ -1190,23 +1258,12 @@
         }
 
         function registerOfflineCache() {
-            if ('serviceWorker' in navigator && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
-                const swCode = `
-                    const CACHE_NAME = 'my-finance-offline-v1';
-                    self.addEventListener('install', e => {
-                        e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./'])));
-                        self.skipWaiting();
+            if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('./sw.js').catch((err) => {
+                        console.warn('Service Worker register failed:', err);
                     });
-                    self.addEventListener('fetch', e => {
-                        e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => {
-                            const clone = res.clone();
-                            caches.open(CACHE_NAME).then(c => c.put(e.request, clone));
-                            return res;
-                        }).catch(() => caches.match('./'))));
-                    });
-                `;
-                const blob = new Blob([swCode], { type: 'application/javascript' });
-                navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+                });
             }
         }
 
@@ -1214,48 +1271,59 @@
         // 3. INIT & STORAGE
         // ==========================================
         function initApp() {
-            updateOfflineStatusBadge();
-            window.addEventListener('online', updateOfflineStatusBadge);
-            window.addEventListener('offline', () => {
+            try {
                 updateOfflineStatusBadge();
-                showToast('เข้าสู่โหมดออฟไลน์ ใช้งานและบันทึกได้ตามปกติ');
-            });
-            registerOfflineCache();
+                window.addEventListener('online', updateOfflineStatusBadge);
+                window.addEventListener('offline', () => {
+                    updateOfflineStatusBadge();
+                    showToast('เข้าสู่โหมดออฟไลน์ ใช้งานและบันทึกได้ตามปกติ');
+                });
+                registerOfflineCache();
 
-            activeMonthKey = getTodayYYYYMMDD().slice(0, 7);
-            loadAllFromStorage();
+                activeMonthKey = getTodayYYYYMMDD().slice(0, 7);
+                loadAllFromStorage();
 
-            const todayStr = getTodayYYYYMMDD();
-            document.getElementById('jnDateInput').value = todayStr;
-            document.getElementById('jnEndDateInput').value = todayStr;
-            updateJobDurationBadge();
+                const todayStr = getTodayYYYYMMDD();
+                document.getElementById('jnDateInput').value = todayStr;
+                document.getElementById('jnEndDateInput').value = todayStr;
+                updateJobDurationBadge();
 
-            document.getElementById('incDateInput').value = todayStr;
-            updateGeneralIncomeDateLabel();
-            selectGeneralIncomeCategory('เงินเดือน/โอนเข้า');
-            updateGeneralIncomeBtnLabel();
+                document.getElementById('incDateInput').value = todayStr;
+                updateGeneralIncomeDateLabel();
+                selectGeneralIncomeCategory('เงินเดือน/โอนเข้า');
+                updateGeneralIncomeBtnLabel();
 
-            document.getElementById('flDateInput').value = todayStr;
-            updateFreelanceDateLabel();
-            updateFreelanceBtnLabel();
+                document.getElementById('flDateInput').value = todayStr;
+                updateFreelanceDateLabel();
+                updateFreelanceBtnLabel();
 
-            setupRateInput();
-            initDateInput();
-            selectPresetHours(8);
+                setupRateInput();
+                initDateInput();
+                selectPresetHours(8);
 
-            document.getElementById('exDateInput').value = todayStr;
-            updateExpenseDateLabel();
-            selectExpenseCategory('ค่ากิน');
-            updateExpenseBtnLabel();
+                document.getElementById('exDateInput').value = todayStr;
+                updateExpenseDateLabel();
+                selectExpenseCategory('ค่ากิน');
+                updateExpenseBtnLabel();
 
-            initAllocationInputs();
+                initAllocationInputs();
 
-            updateGlobalMonthLabel();
-            refreshAllViews();
+                updateGlobalMonthLabel();
+                refreshAllViews();
+            } catch (e) {
+                console.error('initApp failed:', e);
+                const banner = document.getElementById('storageErrorBanner');
+                if (banner) banner.classList.remove('hidden');
+            }
         }
 
         function loadAllFromStorage() {
             try {
+                // ทดสอบสิทธิ์การเข้าถึง localStorage
+                const testKey = '__storage_test__';
+                localStorage.setItem(testKey, '1');
+                localStorage.removeItem(testKey);
+
                 const r = localStorage.getItem(STORAGE_KEYS.RATE);
                 if (r !== null && !isNaN(parseFloat(r))) hourlyRate = parseFloat(r);
 
@@ -1277,14 +1345,33 @@
                 const al = localStorage.getItem(STORAGE_KEYS.ALLOCATION_CFG);
                 if (al) {
                     const parsedAl = JSON.parse(al);
-                    delete parsedAl.investPct;
-                    allocationConfig = { ...allocationConfig, ...parsedAl };
+                    if (Array.isArray(parsedAl.buckets) && parsedAl.buckets.length > 0) {
+                        allocationConfig = {
+                            fixedFood: Number(parsedAl.fixedFood) >= 0 ? Number(parsedAl.fixedFood) : 6000,
+                            buckets: parsedAl.buckets
+                        };
+                    } else {
+                        // แปลงโครงสร้างเดิม (savingsPct / emergencyPct) เข้า buckets อัตโนมัติ
+                        const sPct = Number(parsedAl.savingsPct) || 50;
+                        const ePct = Number(parsedAl.emergencyPct) || 30;
+                        const remPct = Math.max(0, 100 - sPct - ePct);
+                        allocationConfig = {
+                            fixedFood: Number(parsedAl.fixedFood) >= 0 ? Number(parsedAl.fixedFood) : 6000,
+                            buckets: [
+                                { id: 'savings', name: 'ออมเก็บ', emoji: '💰', pct: sPct },
+                                { id: 'emergency', name: 'สำรองฉุกเฉิน', emoji: '🛡️', pct: ePct },
+                                { id: 'invest', name: 'ลงทุน', emoji: '📈', pct: remPct }
+                            ]
+                        };
+                    }
                 }
 
                 const jn = localStorage.getItem(STORAGE_KEYS.JOB_NOTES);
                 if (jn) jobNotes = JSON.parse(jn);
             } catch (e) {
-                console.error(e);
+                console.error('loadAllFromStorage failed:', e);
+                const banner = document.getElementById('storageErrorBanner');
+                if (banner) banner.classList.remove('hidden');
             }
         }
 
@@ -1337,6 +1424,10 @@
                     ? 'nav-tab-btn min-w-[54px] flex-1 min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl bg-emerald-50 text-emerald-600 font-bold transition cursor-pointer'
                     : 'nav-tab-btn min-w-[54px] flex-1 min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer';
             });
+
+            if (tabName === 'jobnotes') {
+                setJobNoteView('menu');
+            }
 
             refreshAllViews();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1550,8 +1641,23 @@
         }
 
         // ==========================================
-        // 6. TAB 2: JOB NOTES (WITH OFFLINE .ICS EXPORT)
+        // 6. TAB 2: JOB NOTES (2-BUTTON MENU + OFFLINE .ICS EXPORT)
         // ==========================================
+        function setJobNoteView(view) {
+            const menuView = document.getElementById('jnMenuView');
+            const formView = document.getElementById('jnFormView');
+            const listView = document.getElementById('jnListView');
+            if (menuView) menuView.classList.toggle('hidden', view !== 'menu');
+            if (formView) formView.classList.toggle('hidden', view !== 'form');
+            if (listView) listView.classList.toggle('hidden', view !== 'list');
+
+            const pendingCount = jobNotes.filter(j => j.status === 'PENDING').length;
+            const badge = document.getElementById('jnMenuPendingBadge');
+            if (badge) badge.textContent = pendingCount + ' งานที่รอดำเนินการ';
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
         function applyJobDurationDays(days) {
             const startStr = document.getElementById('jnDateInput').value || getTodayYYYYMMDD();
             const endStr = addDaysToYYYYMMDD(startStr, Math.max(0, days - 1));
@@ -1588,6 +1694,8 @@
         function startEditJobNote(jobId) {
             const job = jobNotes.find(j => j.id === jobId);
             if (!job) return;
+
+            setJobNoteView('form');
 
             editingJobNoteId = jobId;
             document.getElementById('jnTitleInput').value = job.title || '';
@@ -1779,6 +1887,9 @@
         function renderJobNotesTab() {
             const pending = jobNotes.filter(j => j.status === 'PENDING');
             const completed = jobNotes.filter(j => j.status === 'COMPLETED');
+
+            const menuBadge = document.getElementById('jnMenuPendingBadge');
+            if (menuBadge) menuBadge.textContent = pending.length + ' งานที่รอดำเนินการ';
 
             const sumPending = pending.reduce((a, j) => a + (Number(j.price) || 0), 0);
             const sumCompleted = completed.reduce((a, j) => a + (Number(j.price) || 0), 0);
@@ -2076,6 +2187,48 @@
                 '<div class="flex items-center gap-2"><span class="font-bold font-mono text-amber-600">+฿' + formatMoney(log.earnings) + '</span>' +
                 '<button onclick="promptDeleteItem(\'parttime\', \'' + log.id + '\')" class="w-8 h-8 rounded-xl bg-slate-50 text-slate-400 hover:text-rose-500 flex items-center justify-center cursor-pointer">' + INLINE_ICONS.trash + '</button></div></div>'
             ).join('');
+
+            renderAllMonthsPayoutList();
+        }
+        function renderAllMonthsPayoutList() {
+            const container = document.getElementById('ptAllMonthsPayoutList');
+            if (!container) return;
+            const months = [...new Set(partTimeLogs.map(x => (x.dateStr || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+            if (months.length === 0) {
+                container.innerHTML = '<div class="bg-slate-50 rounded-2xl p-4 text-center text-slate-400 text-xs">ยังไม่มีประวัติชั่วโมงทำงานพาร์ทไทม์</div>';
+                return;
+            }
+            container.innerHTML = months.map(mKey => {
+                const logs = partTimeLogs.filter(x => x.dateStr && x.dateStr.startsWith(mKey));
+                const hours = logs.reduce((a, x) => a + (x.hours || 0), 0);
+                const est = logs.reduce((a, x) => a + (x.earnings || 0), 0);
+                const paid = Number(partTimePayouts[mKey]) || 0;
+                const statusHtml = paid > 0
+                    ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800">รับแล้ว ฿' + formatMoney(paid) + '</span>'
+                    : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800">รอรับเงิน</span>';
+                return '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">' +
+                    '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+                    '<span class="text-xs font-bold text-slate-800">รอบ ' + mKey + ' (' + hours + ' ชม. • คำนวณได้ ฿' + formatMoney(est) + ')</span>' +
+                    statusHtml +
+                    '</div>' +
+                    '<div class="flex items-center gap-2">' +
+                    '<div class="flex-1 flex items-center bg-white border border-slate-300 rounded-xl px-3 py-1.5">' +
+                    '<span class="text-xs font-bold text-slate-500 mr-1">฿</span>' +
+                    '<input type="number" id="ptMonthPayInput_' + mKey + '" value="' + (paid > 0 ? paid : est) + '" inputmode="decimal" class="w-full text-right font-mono font-bold text-sm text-slate-800 focus:outline-none">' +
+                    '</div>' +
+                    '<button type="button" onclick="saveMonthPayout(\'' + mKey + '\')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 cursor-pointer">บันทึก/แก้ไขยอดรับจริง</button>' +
+                    '</div></div>';
+            }).join('');
+        }
+        function saveMonthPayout(mKey) {
+            const inp = document.getElementById('ptMonthPayInput_' + mKey);
+            const val = parseFloat(inp ? inp.value : '');
+            if (isNaN(val) || val < 0) { showToast('กรุณากรอกยอดเงินที่ถูกต้อง', true); return; }
+            partTimePayouts[mKey] = val;
+            saveData(STORAGE_KEYS.PARTTIME_PAYOUTS, partTimePayouts);
+            customAllocationBase = null;
+            refreshAllViews();
+            showToast('บันทึกยอดรับจริงรอบ ' + mKey + ' = ฿' + formatMoney(val) + ' แล้ว!');
         }
         function exportToCSV() {
             const filtered = partTimeLogs.filter(x => x.dateStr && x.dateStr.startsWith(activeMonthKey));
@@ -2141,10 +2294,74 @@
 
         function initAllocationInputs() {
             document.getElementById('allocFixedFoodInput').value = allocationConfig.fixedFood;
-            document.getElementById('allocSavingsPct').value = allocationConfig.savingsPct;
-            document.getElementById('allocSavingsSlider').value = allocationConfig.savingsPct;
-            document.getElementById('allocEmergencyPct').value = allocationConfig.emergencyPct;
-            document.getElementById('allocEmergencySlider').value = allocationConfig.emergencyPct;
+            ensureAllocBuckets();
+        }
+        function ensureAllocBuckets() {
+            if (!Array.isArray(allocationConfig.buckets) || allocationConfig.buckets.length === 0) {
+                allocationConfig.buckets = [
+                    { id: 'savings', name: 'ออมเก็บ', emoji: '💰', pct: 50 },
+                    { id: 'emergency', name: 'สำรองฉุกเฉิน', emoji: '🛡️', pct: 30 },
+                    { id: 'invest', name: 'ลงทุน', emoji: '📈', pct: 20 }
+                ];
+            }
+        }
+        function applyAllocPreset(type) {
+            if (type === 'basic') {
+                allocationConfig.buckets = [
+                    { id: 'savings', name: 'ออมเก็บ', emoji: '💰', pct: 50 },
+                    { id: 'emergency', name: 'สำรองฉุกเฉิน', emoji: '🛡️', pct: 30 },
+                    { id: 'invest', name: 'ลงทุน', emoji: '📈', pct: 20 }
+                ];
+            } else if (type === 'safe') {
+                allocationConfig.buckets = [
+                    { id: 'savings', name: 'ออมเก็บ', emoji: '💰', pct: 40 },
+                    { id: 'emergency', name: 'สำรองฉุกเฉิน', emoji: '🛡️', pct: 50 },
+                    { id: 'invest', name: 'ลงทุน', emoji: '📈', pct: 10 }
+                ];
+            } else if (type === 'growth') {
+                allocationConfig.buckets = [
+                    { id: 'savings', name: 'ออมเก็บ', emoji: '💰', pct: 30 },
+                    { id: 'emergency', name: 'สำรองฉุกเฉิน', emoji: '🛡️', pct: 20 },
+                    { id: 'invest', name: 'ลงทุน', emoji: '📈', pct: 50 }
+                ];
+            }
+            saveData(STORAGE_KEYS.ALLOCATION_CFG, allocationConfig);
+            renderAllocationTab(true);
+            showToast('ปรับสัดส่วนตามสูตรแนะนำแล้ว!');
+        }
+        function toggleAddBucketForm() {
+            const form = document.getElementById('addBucketForm');
+            if (form) form.classList.toggle('hidden');
+        }
+        function confirmAddAllocationBucket() {
+            ensureAllocBuckets();
+            const emoji = (document.getElementById('newBucketEmoji').value || '📌').trim();
+            const name = document.getElementById('newBucketName').value.trim();
+            const pct = Math.min(100, Math.max(0, Number(document.getElementById('newBucketPct').value) || 0));
+            if (!name) { showToast('กรุณากรอกชื่อหมวดหมู่', true); return; }
+            allocationConfig.buckets.push({ id: 'b_' + Date.now(), name, emoji, pct });
+            saveData(STORAGE_KEYS.ALLOCATION_CFG, allocationConfig);
+            document.getElementById('newBucketName').value = '';
+            document.getElementById('newBucketPct').value = '10';
+            toggleAddBucketForm();
+            renderAllocationTab(true);
+            showToast('เพิ่มหมวดหมู่ "' + name + '" แล้ว!');
+        }
+        function updateBucketPct(id, val) {
+            ensureAllocBuckets();
+            const b = allocationConfig.buckets.find(x => x.id === id);
+            if (b) {
+                b.pct = Math.min(100, Math.max(0, Number(val) || 0));
+                saveData(STORAGE_KEYS.ALLOCATION_CFG, allocationConfig);
+                renderAllocationTab(true);
+            }
+        }
+        function deleteAllocationBucket(id) {
+            ensureAllocBuckets();
+            allocationConfig.buckets = allocationConfig.buckets.filter(x => x.id !== id);
+            saveData(STORAGE_KEYS.ALLOCATION_CFG, allocationConfig);
+            renderAllocationTab(true);
+            showToast('ลบหมวดหมู่แล้ว');
         }
         function getActiveMonthActualIncome() {
             const inc = generalIncomeLogs.filter(x => x.dateStr && x.dateStr.startsWith(activeMonthKey)).reduce((a, x) => a + x.amount, 0);
@@ -2154,27 +2371,19 @@
         }
         function resetAllocationToMonthlyIncome() { customAllocationBase = null; renderAllocationTab(); }
         function handleAllocationBaseChange() { customAllocationBase = Math.max(0, parseFloat(document.getElementById('allocBaseIncomeInput').value) || 0); renderAllocationTab(true); }
-        function syncPercentFromSlider(b) {
-            if (b === 'savings') allocationConfig.savingsPct = Number(document.getElementById('allocSavingsSlider').value);
-            if (b === 'emergency') allocationConfig.emergencyPct = Number(document.getElementById('allocEmergencySlider').value);
-            initAllocationInputs(); saveAndRecalcAllocation();
-        }
-        function syncPercentFromInput(b) {
-            if (b === 'savings') allocationConfig.savingsPct = Math.min(100, Math.max(0, Number(document.getElementById('allocSavingsPct').value) || 0));
-            if (b === 'emergency') allocationConfig.emergencyPct = Math.min(100, Math.max(0, Number(document.getElementById('allocEmergencyPct').value) || 0));
-            initAllocationInputs(); saveAndRecalcAllocation();
-        }
         function saveAndRecalcAllocation() {
             allocationConfig.fixedFood = Math.max(0, parseFloat(document.getElementById('allocFixedFoodInput').value) || 0);
             saveData(STORAGE_KEYS.ALLOCATION_CFG, allocationConfig);
             renderAllocationTab(true);
         }
         function renderAllocationTab(skipBase = false) {
+            ensureAllocBuckets();
             const base = customAllocationBase !== null ? customAllocationBase : getActiveMonthActualIncome();
             if (!skipBase) document.getElementById('allocBaseIncomeInput').value = base;
             const rem = Math.max(0, base - allocationConfig.fixedFood);
             document.getElementById('allocRemainingPool').textContent = '฿' + formatMoney(rem);
-            const totPct = allocationConfig.savingsPct + allocationConfig.emergencyPct;
+
+            const totPct = allocationConfig.buckets.reduce((sum, b) => sum + (Number(b.pct) || 0), 0);
             const badge = document.getElementById('allocPercentBadge');
             if (totPct === 100) {
                 badge.textContent = 'รวม 100% (พอดี)';
@@ -2186,16 +2395,50 @@
                 badge.textContent = '⚠️ ยังไม่ครบ (รวม ' + totPct + '%)';
                 badge.className = 'text-xs font-bold px-3 py-1 rounded-xl bg-amber-100 text-amber-800';
             }
-            document.getElementById('allocSavingsBaht').textContent = '฿' + formatMoney((rem * allocationConfig.savingsPct) / 100);
-            document.getElementById('allocEmergencyBaht').textContent = '฿' + formatMoney((rem * allocationConfig.emergencyPct) / 100);
+
+            const listEl = document.getElementById('allocBucketsList');
+            if (listEl) {
+                listEl.innerHTML = allocationConfig.buckets.map((b, idx) => {
+                    const baht = (rem * (Number(b.pct) || 0)) / 100;
+                    const boxStyle = idx % 3 === 0
+                        ? 'border-emerald-100 bg-emerald-50/40'
+                        : idx % 3 === 1
+                            ? 'border-blue-100 bg-blue-50/40'
+                            : 'border-indigo-100 bg-indigo-50/60';
+                    const textStyle = idx % 3 === 0
+                        ? 'text-emerald-600'
+                        : idx % 3 === 1
+                            ? 'text-blue-600'
+                            : 'text-indigo-600';
+                    return '<div class="rounded-2xl border ' + boxStyle + ' p-4 space-y-2">' +
+                        '<div class="flex items-center justify-between gap-2">' +
+                        '<span class="font-bold text-slate-800 text-sm">' + escapeHtml(b.emoji || '📌') + ' ' + escapeHtml(b.name) + '</span>' +
+                        '<div class="flex items-center gap-2">' +
+                        '<span class="text-xl font-extrabold font-mono ' + textStyle + '">฿' + formatMoney(baht) + '</span>' +
+                        '<button type="button" onclick="deleteAllocationBucket(\'' + b.id + '\')" class="w-7 h-7 rounded-lg bg-white text-slate-400 hover:text-rose-500 flex items-center justify-center cursor-pointer">' + INLINE_ICONS.trash + '</button>' +
+                        '</div></div>' +
+                        '<div class="flex items-center gap-3">' +
+                        '<input type="range" min="0" max="100" step="5" value="' + (Number(b.pct) || 0) + '" oninput="updateBucketPct(\'' + b.id + '\', this.value)" class="w-full accent-emerald-600">' +
+                        '<input type="number" min="0" max="100" value="' + (Number(b.pct) || 0) + '" oninput="updateBucketPct(\'' + b.id + '\', this.value)" class="w-12 text-center font-bold font-mono text-sm bg-white border rounded-lg py-1">' +
+                        '</div></div>';
+                }).join('');
+            }
         }
         function copyAllocationSummary() {
+            ensureAllocBuckets();
             const base = parseFloat(document.getElementById('allocBaseIncomeInput').value) || 0;
             const rem = Math.max(0, base - allocationConfig.fixedFood);
-            const txt = 'สรุปแบ่งเงิน\nรายรับจริง: ฿' + formatMoney(base) + '\nค่ากิน Fix: ฿' + formatMoney(allocationConfig.fixedFood) +
-                '\nออมเก็บ (' + allocationConfig.savingsPct + '%): ฿' + formatMoney((rem * allocationConfig.savingsPct) / 100) +
-                '\nสำรอง (' + allocationConfig.emergencyPct + '%): ฿' + formatMoney((rem * allocationConfig.emergencyPct) / 100);
-            copyTextToClipboard(txt, 'คัดลอกสรุปแบ่งเงินแล้ว!');
+            const lines = [
+                'สรุปแบ่งเงิน',
+                'รายรับจริง: ฿' + formatMoney(base),
+                'ค่ากิน Fix: ฿' + formatMoney(allocationConfig.fixedFood),
+                'คงเหลือแบ่ง %: ฿' + formatMoney(rem)
+            ];
+            allocationConfig.buckets.forEach(b => {
+                const baht = (rem * (Number(b.pct) || 0)) / 100;
+                lines.push((b.emoji || '📌') + ' ' + b.name + ' (' + (Number(b.pct) || 0) + '%): ฿' + formatMoney(baht));
+            });
+            copyTextToClipboard(lines.join('\n'), 'คัดลอกสรุปแบ่งเงินแล้ว!');
         }
 
         // ==========================================
