@@ -2470,6 +2470,41 @@
             ctx.closePath();
         }
 
+        const THAI_FULL_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+
+        function getJobSummaryMonthLabel(list) {
+            if (list && list.length > 0) {
+                const months = [...new Set(list.map(j => (j.dateStr || '').slice(0, 7)).filter(Boolean))].sort();
+                if (months.length === 1) {
+                    const [y, m] = months[0].split('-').map(Number);
+                    return THAI_FULL_MONTHS[m - 1] + ' ' + (y + 543);
+                } else if (months.length > 1) {
+                    const [y1, m1] = months[0].split('-').map(Number);
+                    const [y2, m2] = months[months.length - 1].split('-').map(Number);
+                    if (y1 === y2) {
+                        return THAI_FULL_MONTHS[m1 - 1] + ' – ' + THAI_FULL_MONTHS[m2 - 1] + ' ' + (y1 + 543);
+                    }
+                    return THAI_SHORT_MONTHS[m1 - 1] + ' ' + (y1 + 543) + ' – ' + THAI_SHORT_MONTHS[m2 - 1] + ' ' + (y2 + 543);
+                }
+            }
+            const [y, m] = (activeMonthKey || getTodayYYYYMMDD().slice(0, 7)).split('-').map(Number);
+            return THAI_FULL_MONTHS[m - 1] + ' ' + (y + 543);
+        }
+
+        function formatJobDateShortForCustomer(startStr, endStr) {
+            if (!startStr) return '-';
+            const [y1, m1, d1] = startStr.split('-').map(Number);
+            if (!endStr || endStr <= startStr) {
+                return d1 + ' ' + THAI_SHORT_MONTHS[m1 - 1] + ' ' + (y1 + 543);
+            }
+            const [y2, m2, d2] = endStr.split('-').map(Number);
+            const days = calcDaysBetweenInclusive(startStr, endStr);
+            if (y1 === y2 && m1 === m2) {
+                return d1 + '–' + d2 + ' ' + THAI_SHORT_MONTHS[m1 - 1] + ' ' + (y1 + 543) + ' (' + days + ' วัน)';
+            }
+            return d1 + ' ' + THAI_SHORT_MONTHS[m1 - 1] + ' – ' + d2 + ' ' + THAI_SHORT_MONTHS[m2 - 1] + ' ' + (y2 + 543) + ' (' + days + ' วัน)';
+        }
+
         function renderExportSummaryCanvas() {
             const canvas = document.getElementById('expSummaryCanvas');
             if (!canvas) return;
@@ -2484,6 +2519,7 @@
             ctx.fillRect(0, 0, w, h);
 
             const { list, label } = getFilteredJobNotesForExport();
+            const monthLabel = getJobSummaryMonthLabel(list);
             const nowStr = formatThaiShortDate(getTodayYYYYMMDD()) + ' ' + new Date().toTimeString().slice(0, 5) + ' น.';
             const pad = Math.round(Math.min(w, h) * 0.045);
             const innerW = w - pad * 2;
@@ -2491,29 +2527,29 @@
 
             if (expType === 'pdf') {
                 // ==========================================
-                // PDF MODE: CLEAN REPORT TABLE LAYOUT
+                // PDF MODE: CLEAN CUSTOMER REPORT TABLE
                 // ==========================================
                 ctx.fillStyle = '#1e293b';
-                ctx.font = 'bold ' + (isWide ? 36 : 40) + 'px ' + fontStack;
+                ctx.font = 'bold ' + (isWide ? 38 : 42) + 'px ' + fontStack;
                 ctx.textAlign = 'left';
-                ctx.fillText('ตารางสรุปโน้ตงาน', pad, pad + 38);
+                ctx.fillText('สรุปงานประจำเดือน ' + monthLabel, pad, pad + 40);
 
                 ctx.fillStyle = '#64748b';
                 ctx.font = '500 ' + (isWide ? 20 : 22) + 'px ' + fontStack;
-                ctx.fillText('หมวดหมู่: ' + label + '  •  ออกรายงานเมื่อ ' + nowStr + '  •  จำนวน ' + list.length + ' งาน', pad, pad + 72);
+                ctx.fillText('หมวดหมู่: ' + label + '  •  จำนวน ' + list.length + ' งาน  •  ออกเอกสารเมื่อ ' + nowStr, pad, pad + 76);
 
                 const totalVal = list.reduce((a, j) => a + (Number(j.price) || 0), 0);
                 const pendingSum = jobNotes.filter(j => j.status === 'PENDING').reduce((a, j) => a + (Number(j.price) || 0), 0);
                 const doneSum = jobNotes.filter(j => j.status === 'COMPLETED').reduce((a, j) => a + (Number(j.price) || 0), 0);
 
                 // Table top divider
-                let tableY = pad + 98;
+                let tableY = pad + 104;
                 const cols = [
                     { name: '#', w: 0.05, align: 'center' },
-                    { name: 'ชื่องาน', w: 0.23, align: 'left' },
+                    { name: 'ชื่องาน', w: 0.25, align: 'left' },
                     { name: 'ผู้จ้าง', w: 0.14, align: 'left' },
                     { name: 'วันทำงาน / เวลา', w: 0.22, align: 'left' },
-                    { name: 'สถานที่', w: 0.14, align: 'left' },
+                    { name: 'สถานที่', w: 0.12, align: 'left' },
                     { name: 'สถานะ', w: 0.10, align: 'center' },
                     { name: 'ค่าจ้าง (฿)', w: 0.12, align: 'right' }
                 ];
@@ -2559,16 +2595,15 @@
 
                         const vals = [
                             String(i + 1),
-                            String(job.title || '-').slice(0, isWide ? 28 : 20),
+                            String(job.title || '-').slice(0, isWide ? 28 : 22),
                             String(job.client || '-').slice(0, isWide ? 18 : 14),
-                            (formatThaiCompactRange(job.dateStr, endStr) + ' ' + (job.timeStr || '')).slice(0, isWide ? 30 : 22),
-                            String(job.location || '-').slice(0, isWide ? 18 : 13),
+                            (formatJobDateShortForCustomer(job.dateStr, endStr) + (job.timeStr ? ' ' + job.timeStr : '')).slice(0, isWide ? 30 : 24),
+                            String(job.location || '-').slice(0, isWide ? 16 : 12),
                             isDone ? 'เสร็จแล้ว' : 'รอทำ',
                             pVal > 0 ? formatMoney(pVal) : '-'
                         ];
 
                         cx = pad;
-                        ctx.font = '500 ' + (isWide ? 16 : 15) + 'px ' + fontStack;
                         cols.forEach((col, cIdx) => {
                             const cw = innerW * col.w;
                             ctx.textAlign = col.align;
@@ -2609,19 +2644,19 @@
                 ctx.fillStyle = '#94a3b8';
                 ctx.font = '500 16px ' + fontStack;
                 ctx.textAlign = 'center';
-                ctx.fillText('บัญชีส่วนตัว & บันทึกงาน (Offline) • สามารถส่งออก CSV สำหรับ Excel ได้จากหน้าต่างเดียวกัน', w / 2, h - pad + 4);
+                ctx.fillText('สรุปงานประจำเดือน ' + monthLabel + ' • บัญชีส่วนตัว & บันทึกงาน (Offline)', w / 2, h - pad + 4);
                 ctx.textAlign = 'left';
                 return;
             }
 
             // ==========================================
-            // IMAGE MODE: CLEAN, AIRY, EASY-TO-READ CARD
+            // IMAGE MODE: CLEAN, CUSTOMER-FRIENDLY CARD
             // ==========================================
             ctx.fillStyle = '#f8fafc';
             ctx.fillRect(0, 0, w, h);
 
-            // Top Header (minimal & spacious)
-            const headerH = isWide ? 130 : 165;
+            // Top Header with clear Month & Title
+            const headerH = isWide ? 140 : 180;
             const grad = ctx.createLinearGradient(0, 0, w, headerH);
             grad.addColorStop(0, '#312e81');
             grad.addColorStop(1, '#1e293b');
@@ -2629,19 +2664,32 @@
             drawRoundRect(ctx, pad, pad, innerW, headerH, 28);
             ctx.fill();
 
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold ' + (isWide ? 44 : 50) + 'px ' + fontStack;
+            // Month pill badge on top right of header
+            ctx.fillStyle = 'rgba(255,255,255,0.18)';
+            const pillText = 'ประจำเดือน ' + monthLabel;
+            ctx.font = 'bold ' + (isWide ? 22 : 24) + 'px ' + fontStack;
+            const pillW = ctx.measureText(pillText).width + 44;
+            const pillH = isWide ? 44 : 48;
+            drawRoundRect(ctx, pad + innerW - pillW - 34, pad + 32, pillW, pillH, pillH / 2);
+            ctx.fill();
+            ctx.fillStyle = '#fef3c7';
+            ctx.textAlign = 'center';
+            ctx.fillText(pillText, pad + innerW - 34 - pillW / 2, pad + 32 + pillH / 2 + 8);
+
+            // Main Title
             ctx.textAlign = 'left';
-            ctx.fillText('สรุปโน้ตงาน', pad + 42, pad + (isWide ? 60 : 72));
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold ' + (isWide ? 44 : 52) + 'px ' + fontStack;
+            ctx.fillText('สรุปงาน', pad + 42, pad + (isWide ? 68 : 80));
 
             ctx.fillStyle = '#c7d2fe';
-            ctx.font = '500 ' + (isWide ? 24 : 26) + 'px ' + fontStack;
-            ctx.fillText(label + '  •  ' + list.length + ' งาน  •  ' + formatThaiShortDate(getTodayYYYYMMDD()), pad + 42, pad + (isWide ? 102 : 122));
+            ctx.font = '500 ' + (isWide ? 23 : 26) + 'px ' + fontStack;
+            ctx.fillText(label + '  •  ทั้งหมด ' + list.length + ' รายการ  •  ออกเมื่อ ' + formatThaiShortDate(getTodayYYYYMMDD()), pad + 42, pad + (isWide ? 110 : 132));
 
-            // Simple 2-column total strip
+            // Simple Total Strip
             const totalSum = list.reduce((a, j) => a + (Number(j.price) || 0), 0);
             const curY = pad + headerH + 26;
-            const kpiH = isWide ? 86 : 100;
+            const kpiH = isWide ? 84 : 98;
             ctx.fillStyle = '#ffffff';
             ctx.strokeStyle = '#e2e8f0';
             ctx.lineWidth = 2;
@@ -2650,18 +2698,18 @@
             ctx.stroke();
 
             ctx.fillStyle = '#64748b';
-            ctx.font = '600 ' + (isWide ? 22 : 24) + 'px ' + fontStack;
+            ctx.font = '600 ' + (isWide ? 22 : 25) + 'px ' + fontStack;
             ctx.textAlign = 'left';
-            ctx.fillText('ยอดค่าจ้างรวมในรายการนี้', pad + 34, curY + kpiH / 2 + 8);
+            ctx.fillText('ยอดรวมทั้งหมด', pad + 36, curY + kpiH / 2 + 8);
 
             ctx.fillStyle = '#4f46e5';
-            ctx.font = 'bold ' + (isWide ? 36 : 42) + 'px ' + fontStack;
+            ctx.font = 'bold ' + (isWide ? 38 : 44) + 'px ' + fontStack;
             ctx.textAlign = 'right';
-            ctx.fillText('฿' + formatMoney(totalSum), pad + innerW - 34, curY + kpiH / 2 + 12);
+            ctx.fillText('฿' + formatMoney(totalSum), pad + innerW - 36, curY + kpiH / 2 + 14);
             ctx.textAlign = 'left';
 
-            // Airy Job Cards (focus on Title, Date/Time, Status, Price)
-            const listY = curY + kpiH + 28;
+            // Airy Job Cards (Super clean for customers: Job Title, Date, Time, Status, Price)
+            const listY = curY + kpiH + 26;
             const footerH = 54;
             const availH = h - listY - pad - footerH;
 
@@ -2669,14 +2717,14 @@
                 ctx.fillStyle = '#94a3b8';
                 ctx.font = '600 32px ' + fontStack;
                 ctx.textAlign = 'center';
-                ctx.fillText('ไม่มีรายการงานในหมวดนี้', w / 2, listY + 120);
+                ctx.fillText('ไม่มีรายการงานในเดือนนี้', w / 2, listY + 120);
                 ctx.textAlign = 'left';
             } else {
                 const cols = isWide ? 2 : 1;
-                const gap = 22;
+                const gap = 20;
                 const cardW = (innerW - (cols - 1) * gap) / cols;
                 const maxRows = Math.ceil(list.length / cols);
-                const cardH = Math.min(isWide ? 148 : 168, Math.max(118, Math.floor((availH - (maxRows - 1) * gap) / maxRows)));
+                const cardH = Math.min(isWide ? 142 : 158, Math.max(114, Math.floor((availH - (maxRows - 1) * gap) / maxRows)));
                 const maxItems = Math.min(list.length, cols * Math.floor((availH + gap) / (cardH + gap)));
 
                 for (let i = 0; i < maxItems; i++) {
@@ -2690,38 +2738,40 @@
                     ctx.fillStyle = '#ffffff';
                     ctx.strokeStyle = isDone ? '#a7f3d0' : '#e2e8f0';
                     ctx.lineWidth = 2;
-                    drawRoundRect(ctx, cx, cy, cardW, cardH, 24);
+                    drawRoundRect(ctx, cx, cy, cardW, cardH, 22);
                     ctx.fill();
                     ctx.stroke();
 
                     // Left color accent bar
                     ctx.fillStyle = isDone ? '#10b981' : '#f59e0b';
-                    drawRoundRect(ctx, cx + 16, cy + 22, 10, cardH - 44, 5);
+                    drawRoundRect(ctx, cx + 16, cy + 20, 9, cardH - 40, 5);
                     ctx.fill();
 
-                    // Job Title (large, easy to scan)
+                    // Job Title (large & clear)
                     ctx.fillStyle = '#0f172a';
                     ctx.font = 'bold ' + (isWide ? 28 : 32) + 'px ' + fontStack;
-                    const titleText = String(job.title || '').slice(0, isWide ? 22 : 30);
-                    ctx.fillText(titleText, cx + 44, cy + 54);
+                    const titleText = (i + 1) + '. ' + String(job.title || '').slice(0, isWide ? 22 : 28);
+                    ctx.fillText(titleText, cx + 42, cy + 52);
 
-                    // Date / Time
+                    // Date / Time (short, clear Thai date)
                     const endStr = job.endDateStr && job.endDateStr >= job.dateStr ? job.endDateStr : job.dateStr;
-                    ctx.fillStyle = '#64748b';
+                    ctx.fillStyle = '#475569';
                     ctx.font = '500 ' + (isWide ? 21 : 24) + 'px ' + fontStack;
-                    ctx.fillText(formatThaiCompactRange(job.dateStr, endStr) + (job.timeStr ? '  •  ' + job.timeStr + ' น.' : ''), cx + 44, cy + 98);
+                    const dateLine = '📅 ' + formatJobDateShortForCustomer(job.dateStr, endStr) + (job.timeStr ? '  •  ' + job.timeStr + ' น.' : '');
+                    ctx.fillText(dateLine, cx + 42, cy + 96);
 
-                    // Status text badge
+                    // Status + Client subtle line
                     ctx.fillStyle = isDone ? '#059669' : '#d97706';
                     ctx.font = 'bold ' + (isWide ? 19 : 21) + 'px ' + fontStack;
-                    ctx.fillText(isDone ? '✓ เสร็จแล้ว' : '● รอทำงาน', cx + 44, cy + cardH - 22);
+                    const clientPart = job.client ? '   •   ผู้จ้าง: ' + String(job.client).slice(0, 16) : '';
+                    ctx.fillText((isDone ? '✓ เสร็จแล้ว' : '● รอทำงาน') + clientPart, cx + 42, cy + cardH - 22);
 
                     // Price (large, right-aligned)
                     const pVal = Number(job.price) || 0;
                     ctx.textAlign = 'right';
                     ctx.fillStyle = isDone ? '#059669' : '#4f46e5';
-                    ctx.font = 'bold ' + (isWide ? 30 : 34) + 'px ' + fontStack;
-                    ctx.fillText(pVal > 0 ? '฿' + formatMoney(pVal) : 'ไม่มีค่าจ้าง', cx + cardW - 30, cy + 56);
+                    ctx.font = 'bold ' + (isWide ? 30 : 35) + 'px ' + fontStack;
+                    ctx.fillText(pVal > 0 ? '฿' + formatMoney(pVal) : '-', cx + cardW - 28, cy + 56);
                     ctx.textAlign = 'left';
                 }
 
@@ -2738,7 +2788,7 @@
             ctx.fillStyle = '#94a3b8';
             ctx.font = '500 18px ' + fontStack;
             ctx.textAlign = 'center';
-            ctx.fillText('บัญชีส่วนตัว & บันทึกงาน (Offline)', w / 2, h - pad + 4);
+            ctx.fillText('สรุปงานประจำเดือน ' + monthLabel + '  •  บัญชีส่วนตัว & บันทึกงาน (Offline)', w / 2, h - pad + 4);
             ctx.textAlign = 'left';
         }
 
@@ -2878,14 +2928,47 @@
                 link.click();
                 showToast('บันทึกรูปภาพ ' + filename + ' แล้ว!');
             } else {
+                // Build a clean printable PDF document using the canvas image in a dedicated window
+                // (fixes blank screen caused by hidden parent containers / overflow clipping)
                 const imgData = canvas.toDataURL('image/png');
-                const printArea = document.getElementById('printOnlyArea');
-                printArea.innerHTML = '<img src="' + imgData + '" alt="Job Notes Summary">';
-                const prevTitle = document.title;
-                document.title = filename.replace(/\.pdf$/i, '');
-                window.print();
-                setTimeout(() => { document.title = prevTitle; }, 1000);
-                showToast('เปิดหน้าต่างบันทึก PDF (' + filename + ') แล้ว');
+                const docTitle = filename.replace(/\.pdf$/i, '');
+                const pageOrient = expOrientation === 'landscape' ? 'landscape' : 'portrait';
+                const printWin = window.open('', '_blank', 'width=900,height=1100');
+                if (printWin) {
+                    printWin.document.open();
+                    printWin.document.write(
+                        '<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8">' +
+                        '<title>' + docTitle + '</title>' +
+                        '<style>' +
+                        '@page { size: A4 ' + pageOrient + '; margin: 8mm; }' +
+                        'html, body { margin: 0; padding: 0; background: #fff; text-align: center; }' +
+                        'img { max-width: 100%; height: auto; display: block; margin: 0 auto; }' +
+                        '</style></head><body>' +
+                        '<img id="pdfImg" src="' + imgData + '" alt="Summary PDF">' +
+                        '<script>' +
+                        'var img = document.getElementById("pdfImg");' +
+                        'function doPrint() { setTimeout(function(){ window.focus(); window.print(); }, 250); }' +
+                        'if (img.complete) doPrint(); else img.onload = doPrint;' +
+                        '<\/script></body></html>'
+                    );
+                    printWin.document.close();
+                    showToast('เปิดหน้าต่างบันทึก PDF (' + filename + ') แล้ว');
+                } else {
+                    // Fallback if popup is blocked: temporarily hide modal and print directly
+                    const printArea = document.getElementById('printOnlyArea');
+                    printArea.classList.remove('hidden');
+                    printArea.innerHTML = '<img src="' + imgData + '" style="width:100%;height:auto;display:block;" alt="Job Notes Summary">';
+                    const prevTitle = document.title;
+                    document.title = docTitle;
+                    setTimeout(() => {
+                        window.print();
+                        setTimeout(() => {
+                            document.title = prevTitle;
+                            printArea.classList.add('hidden');
+                        }, 1000);
+                    }, 150);
+                    showToast('เปิดหน้าต่างบันทึก PDF แล้ว (หากไม่ขึ้น กรุณาอนุญาต Pop-up)');
+                }
             }
         }
 
