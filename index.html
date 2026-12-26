@@ -682,12 +682,7 @@
 
             <!-- หน้าฟอร์มจดโน้ตงาน -->
             <div id="jnFormView" class="hidden space-y-4">
-                <div class="flex items-center justify-between gap-2">
-                    <button type="button" onclick="setJobNoteView('menu')" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold shadow-sm cursor-pointer">← กลับหน้าหลักโน้ตงาน</button>
-                    <button type="button" onclick="openJobExportModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm cursor-pointer flex items-center gap-1.5">
-                        <span>📄 สรุปเป็น PDF / รูปภาพ</span>
-                    </button>
-                </div>
+                <button type="button" onclick="setJobNoteView('menu')" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold shadow-sm cursor-pointer">← กลับหน้าหลักโน้ตงาน</button>
 
                 <section id="jnFormCard" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100 space-y-4">
                     <div class="flex items-center justify-between">
@@ -762,7 +757,12 @@
 
             <!-- หน้าดูตารางงานที่โน้ตไว้ -->
             <div id="jnListView" class="hidden space-y-4">
-                <button type="button" onclick="setJobNoteView('menu')" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold shadow-sm cursor-pointer">← กลับหน้าหลักโน้ตงาน</button>
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button" onclick="setJobNoteView('menu')" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold shadow-sm cursor-pointer">← กลับหน้าหลักโน้ตงาน</button>
+                    <button type="button" onclick="openJobExportModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm cursor-pointer flex items-center gap-1.5">
+                        <span>📄 สรุปเป็น PDF / รูปภาพ</span>
+                    </button>
+                </div>
 
                 <section class="bg-gradient-to-br from-indigo-900 to-slate-900 text-white rounded-3xl p-5 shadow-md space-y-3.5">
                     <div class="flex items-center justify-between">
@@ -1177,9 +1177,14 @@
             </div>
 
             <!-- Download / Save Action -->
-            <div class="grid grid-cols-2 gap-2 pt-1">
-                <button type="button" onclick="closeJobExportModal()" class="py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm cursor-pointer">ปิด</button>
-                <button type="button" id="expDownloadBtn" onclick="executeJobExport()" class="py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg cursor-pointer">⬇️ บันทึกรูปภาพ</button>
+            <div class="space-y-2 pt-1">
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="closeJobExportModal()" class="py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm cursor-pointer">ปิด</button>
+                    <button type="button" id="expDownloadBtn" onclick="executeJobExport()" class="py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg cursor-pointer">⬇️ บันทึกรูปภาพ</button>
+                </div>
+                <button type="button" onclick="exportJobNotesCSV()" class="w-full py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs shadow-sm cursor-pointer flex items-center justify-center gap-1.5">
+                    <span>📊 ส่งออก CSV (.csv) สำหรับ Excel / Sheets</span>
+                </button>
             </div>
         </div>
     </div>
@@ -2474,139 +2479,257 @@
             const ctx = canvas.getContext('2d');
             const fontStack = "'Prompt', 'Sukhumvit Set', 'Thonburi', 'Leelawadee UI', 'Segoe UI', sans-serif";
 
-            // Background
-            ctx.fillStyle = '#f8fafc';
+            // Clean white background
+            ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, w, h);
 
+            const { list, label } = getFilteredJobNotesForExport();
+            const nowStr = formatThaiShortDate(getTodayYYYYMMDD()) + ' ' + new Date().toTimeString().slice(0, 5) + ' น.';
             const pad = Math.round(Math.min(w, h) * 0.045);
             const innerW = w - pad * 2;
             const isWide = w > h;
 
-            // Header Banner
-            const headerH = isWide ? 140 : 180;
+            if (expType === 'pdf') {
+                // ==========================================
+                // PDF MODE: CLEAN REPORT TABLE LAYOUT
+                // ==========================================
+                ctx.fillStyle = '#1e293b';
+                ctx.font = 'bold ' + (isWide ? 36 : 40) + 'px ' + fontStack;
+                ctx.textAlign = 'left';
+                ctx.fillText('ตารางสรุปโน้ตงาน', pad, pad + 38);
+
+                ctx.fillStyle = '#64748b';
+                ctx.font = '500 ' + (isWide ? 20 : 22) + 'px ' + fontStack;
+                ctx.fillText('หมวดหมู่: ' + label + '  •  ออกรายงานเมื่อ ' + nowStr + '  •  จำนวน ' + list.length + ' งาน', pad, pad + 72);
+
+                const totalVal = list.reduce((a, j) => a + (Number(j.price) || 0), 0);
+                const pendingSum = jobNotes.filter(j => j.status === 'PENDING').reduce((a, j) => a + (Number(j.price) || 0), 0);
+                const doneSum = jobNotes.filter(j => j.status === 'COMPLETED').reduce((a, j) => a + (Number(j.price) || 0), 0);
+
+                // Table top divider
+                let tableY = pad + 98;
+                const cols = [
+                    { name: '#', w: 0.05, align: 'center' },
+                    { name: 'ชื่องาน', w: 0.23, align: 'left' },
+                    { name: 'ผู้จ้าง', w: 0.14, align: 'left' },
+                    { name: 'วันทำงาน / เวลา', w: 0.22, align: 'left' },
+                    { name: 'สถานที่', w: 0.14, align: 'left' },
+                    { name: 'สถานะ', w: 0.10, align: 'center' },
+                    { name: 'ค่าจ้าง (฿)', w: 0.12, align: 'right' }
+                ];
+
+                const headerH = 50;
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(pad, tableY, innerW, headerH);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold ' + (isWide ? 18 : 17) + 'px ' + fontStack;
+                let cx = pad;
+                cols.forEach(col => {
+                    const cw = innerW * col.w;
+                    ctx.textAlign = col.align;
+                    const tx = col.align === 'center' ? cx + cw / 2 : (col.align === 'right' ? cx + cw - 12 : cx + 12);
+                    ctx.fillText(col.name, tx, tableY + 32);
+                    cx += cw;
+                });
+
+                let ry = tableY + headerH;
+                const footerReserve = 120;
+                const maxAvail = h - ry - pad - footerReserve;
+                const rowH = Math.min(54, Math.max(36, Math.floor(maxAvail / Math.max(1, list.length + 1))));
+
+                if (list.length === 0) {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '600 22px ' + fontStack;
+                    ctx.textAlign = 'center';
+                    ctx.fillText('ไม่มีรายการงานในหมวดหมู่นี้', w / 2, ry + 70);
+                } else {
+                    const maxRows = Math.min(list.length, Math.floor(maxAvail / rowH));
+                    for (let i = 0; i < maxRows; i++) {
+                        const job = list[i];
+                        const isDone = job.status === 'COMPLETED';
+                        const endStr = job.endDateStr && job.endDateStr >= job.dateStr ? job.endDateStr : job.dateStr;
+                        const pVal = Number(job.price) || 0;
+
+                        ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#f8fafc';
+                        ctx.fillRect(pad, ry, innerW, rowH);
+                        ctx.strokeStyle = '#e2e8f0';
+                        ctx.lineWidth = 1;
+                        ctx.strokeRect(pad, ry, innerW, rowH);
+
+                        const vals = [
+                            String(i + 1),
+                            String(job.title || '-').slice(0, isWide ? 28 : 20),
+                            String(job.client || '-').slice(0, isWide ? 18 : 14),
+                            (formatThaiCompactRange(job.dateStr, endStr) + ' ' + (job.timeStr || '')).slice(0, isWide ? 30 : 22),
+                            String(job.location || '-').slice(0, isWide ? 18 : 13),
+                            isDone ? 'เสร็จแล้ว' : 'รอทำ',
+                            pVal > 0 ? formatMoney(pVal) : '-'
+                        ];
+
+                        cx = pad;
+                        ctx.font = '500 ' + (isWide ? 16 : 15) + 'px ' + fontStack;
+                        cols.forEach((col, cIdx) => {
+                            const cw = innerW * col.w;
+                            ctx.textAlign = col.align;
+                            if (cIdx === 5) {
+                                ctx.fillStyle = isDone ? '#059669' : '#d97706';
+                                ctx.font = 'bold ' + (isWide ? 16 : 15) + 'px ' + fontStack;
+                            } else if (cIdx === 6) {
+                                ctx.fillStyle = '#0f172a';
+                                ctx.font = 'bold ' + (isWide ? 16 : 15) + 'px ' + fontStack;
+                            } else {
+                                ctx.fillStyle = '#334155';
+                                ctx.font = '500 ' + (isWide ? 16 : 15) + 'px ' + fontStack;
+                            }
+                            const tx = col.align === 'center' ? cx + cw / 2 : (col.align === 'right' ? cx + cw - 12 : cx + 12);
+                            ctx.fillText(vals[cIdx], tx, ry + rowH / 2 + 6);
+                            cx += cw;
+                        });
+                        ry += rowH;
+                    }
+
+                    // Total Row
+                    ctx.fillStyle = '#eef2ff';
+                    ctx.fillRect(pad, ry, innerW, rowH + 6);
+                    ctx.strokeStyle = '#c7d2fe';
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeRect(pad, ry, innerW, rowH + 6);
+
+                    ctx.fillStyle = '#312e81';
+                    ctx.font = 'bold ' + (isWide ? 18 : 17) + 'px ' + fontStack;
+                    ctx.textAlign = 'left';
+                    ctx.fillText('รวมทั้งหมด ' + list.length + ' รายการ  (รอรับ ฿' + formatMoney(pendingSum) + ' • รับแล้ว ฿' + formatMoney(doneSum) + ')', pad + 14, ry + (rowH + 6) / 2 + 6);
+                    ctx.textAlign = 'right';
+                    ctx.fillText('฿' + formatMoney(totalVal), pad + innerW - 12, ry + (rowH + 6) / 2 + 6);
+                    ctx.textAlign = 'left';
+                }
+
+                // Footer
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '500 16px ' + fontStack;
+                ctx.textAlign = 'center';
+                ctx.fillText('บัญชีส่วนตัว & บันทึกงาน (Offline) • สามารถส่งออก CSV สำหรับ Excel ได้จากหน้าต่างเดียวกัน', w / 2, h - pad + 4);
+                ctx.textAlign = 'left';
+                return;
+            }
+
+            // ==========================================
+            // IMAGE MODE: CLEAN, AIRY, EASY-TO-READ CARD
+            // ==========================================
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(0, 0, w, h);
+
+            // Top Header (minimal & spacious)
+            const headerH = isWide ? 130 : 165;
             const grad = ctx.createLinearGradient(0, 0, w, headerH);
             grad.addColorStop(0, '#312e81');
-            grad.addColorStop(1, '#0f172a');
+            grad.addColorStop(1, '#1e293b');
             ctx.fillStyle = grad;
             drawRoundRect(ctx, pad, pad, innerW, headerH, 28);
             ctx.fill();
 
-            const { list, label } = getFilteredJobNotesForExport();
-            const nowStr = formatThaiShortDate(getTodayYYYYMMDD()) + ' ' + new Date().toTimeString().slice(0, 5) + ' น.';
-
             ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold ' + (isWide ? 42 : 48) + 'px ' + fontStack;
+            ctx.font = 'bold ' + (isWide ? 44 : 50) + 'px ' + fontStack;
             ctx.textAlign = 'left';
-            ctx.fillText('📋 สรุปตารางโน้ตงาน', pad + 40, pad + (isWide ? 62 : 76));
+            ctx.fillText('สรุปโน้ตงาน', pad + 42, pad + (isWide ? 60 : 72));
 
             ctx.fillStyle = '#c7d2fe';
             ctx.font = '500 ' + (isWide ? 24 : 26) + 'px ' + fontStack;
-            ctx.fillText('หมวดที่เลือก: ' + label + '  •  ออกรายงานเมื่อ ' + nowStr, pad + 40, pad + (isWide ? 105 : 128));
+            ctx.fillText(label + '  •  ' + list.length + ' งาน  •  ' + formatThaiShortDate(getTodayYYYYMMDD()), pad + 42, pad + (isWide ? 102 : 122));
 
-            // Summary KPI Row
-            const pendingSum = jobNotes.filter(j => j.status === 'PENDING').reduce((a, j) => a + (Number(j.price) || 0), 0);
-            const doneSum = jobNotes.filter(j => j.status === 'COMPLETED').reduce((a, j) => a + (Number(j.price) || 0), 0);
-            const curY = pad + headerH + 24;
-            const kpiH = isWide ? 96 : 112;
-            const kpiW = (innerW - 32) / 3;
+            // Simple 2-column total strip
+            const totalSum = list.reduce((a, j) => a + (Number(j.price) || 0), 0);
+            const curY = pad + headerH + 26;
+            const kpiH = isWide ? 86 : 100;
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 2;
+            drawRoundRect(ctx, pad, curY, innerW, kpiH, 22);
+            ctx.fill();
+            ctx.stroke();
 
-            const kpis = [
-                { t: 'จำนวนงานที่แสดง', v: list.length + ' งาน', c: '#4f46e5', bg: '#eef2ff' },
-                { t: 'มูลค่ารอรับเงิน', v: '฿' + formatMoney(pendingSum), c: '#d97706', bg: '#fffbeb' },
-                { t: 'รับเงินแล้วรวม', v: '฿' + formatMoney(doneSum), c: '#059669', bg: '#ecfdf5' }
-            ];
-            kpis.forEach((k, i) => {
-                const kx = pad + i * (kpiW + 16);
-                ctx.fillStyle = k.bg;
-                drawRoundRect(ctx, kx, curY, kpiW, kpiH, 20);
-                ctx.fill();
-                ctx.fillStyle = '#64748b';
-                ctx.font = '600 ' + (isWide ? 20 : 22) + 'px ' + fontStack;
-                ctx.fillText(k.t, kx + 24, curY + (isWide ? 36 : 42));
-                ctx.fillStyle = k.c;
-                ctx.font = 'bold ' + (isWide ? 32 : 36) + 'px ' + fontStack;
-                ctx.fillText(k.v, kx + 24, curY + (isWide ? 76 : 88));
-            });
+            ctx.fillStyle = '#64748b';
+            ctx.font = '600 ' + (isWide ? 22 : 24) + 'px ' + fontStack;
+            ctx.textAlign = 'left';
+            ctx.fillText('ยอดค่าจ้างรวมในรายการนี้', pad + 34, curY + kpiH / 2 + 8);
 
-            // Job List Area
-            let listY = curY + kpiH + 28;
-            const footerH = 60;
+            ctx.fillStyle = '#4f46e5';
+            ctx.font = 'bold ' + (isWide ? 36 : 42) + 'px ' + fontStack;
+            ctx.textAlign = 'right';
+            ctx.fillText('฿' + formatMoney(totalSum), pad + innerW - 34, curY + kpiH / 2 + 12);
+            ctx.textAlign = 'left';
+
+            // Airy Job Cards (focus on Title, Date/Time, Status, Price)
+            const listY = curY + kpiH + 28;
+            const footerH = 54;
             const availH = h - listY - pad - footerH;
 
             if (list.length === 0) {
-                ctx.fillStyle = '#ffffff';
-                drawRoundRect(ctx, pad, listY, innerW, Math.min(200, availH), 20);
-                ctx.fill();
                 ctx.fillStyle = '#94a3b8';
-                ctx.font = '600 28px ' + fontStack;
+                ctx.font = '600 32px ' + fontStack;
                 ctx.textAlign = 'center';
-                ctx.fillText('ไม่มีรายการงานในหมวดหมู่นี้', w / 2, listY + 100);
+                ctx.fillText('ไม่มีรายการงานในหมวดนี้', w / 2, listY + 120);
                 ctx.textAlign = 'left';
             } else {
                 const cols = isWide ? 2 : 1;
-                const gap = 16;
+                const gap = 22;
                 const cardW = (innerW - (cols - 1) * gap) / cols;
                 const maxRows = Math.ceil(list.length / cols);
-                const cardH = Math.min(isWide ? 132 : 148, Math.max(96, Math.floor((availH - (maxRows - 1) * gap) / maxRows)));
+                const cardH = Math.min(isWide ? 148 : 168, Math.max(118, Math.floor((availH - (maxRows - 1) * gap) / maxRows)));
                 const maxItems = Math.min(list.length, cols * Math.floor((availH + gap) / (cardH + gap)));
 
                 for (let i = 0; i < maxItems; i++) {
                     const job = list[i];
+                    const isDone = job.status === 'COMPLETED';
                     const col = i % cols;
                     const row = Math.floor(i / cols);
                     const cx = pad + col * (cardW + gap);
                     const cy = listY + row * (cardH + gap);
 
                     ctx.fillStyle = '#ffffff';
-                    ctx.strokeStyle = job.status === 'COMPLETED' ? '#a7f3d0' : '#c7d2fe';
+                    ctx.strokeStyle = isDone ? '#a7f3d0' : '#e2e8f0';
                     ctx.lineWidth = 2;
-                    drawRoundRect(ctx, cx, cy, cardW, cardH, 18);
+                    drawRoundRect(ctx, cx, cy, cardW, cardH, 24);
                     ctx.fill();
                     ctx.stroke();
 
-                    // Status Pill
-                    const isDone = job.status === 'COMPLETED';
-                    ctx.fillStyle = isDone ? '#d1fae5' : '#fef3c7';
-                    drawRoundRect(ctx, cx + 20, cy + 16, 132, 30, 10);
+                    // Left color accent bar
+                    ctx.fillStyle = isDone ? '#10b981' : '#f59e0b';
+                    drawRoundRect(ctx, cx + 16, cy + 22, 10, cardH - 44, 5);
                     ctx.fill();
-                    ctx.fillStyle = isDone ? '#065f46' : '#92400e';
-                    ctx.font = 'bold 17px ' + fontStack;
-                    ctx.fillText(isDone ? '✓ เสร็จแล้ว' : '● รอทำงาน', cx + 34, cy + 37);
 
-                    // Title
-                    ctx.fillStyle = '#1e293b';
-                    ctx.font = 'bold 24px ' + fontStack;
-                    const titleText = String(job.title || '').slice(0, isWide ? 28 : 42);
-                    ctx.fillText(titleText, cx + 166, cy + 39);
+                    // Job Title (large, easy to scan)
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = 'bold ' + (isWide ? 28 : 32) + 'px ' + fontStack;
+                    const titleText = String(job.title || '').slice(0, isWide ? 22 : 30);
+                    ctx.fillText(titleText, cx + 44, cy + 54);
 
-                    // Details line 1: Client + Date + Time
+                    // Date / Time
                     const endStr = job.endDateStr && job.endDateStr >= job.dateStr ? job.endDateStr : job.dateStr;
-                    const meta1 = 'ผู้จ้าง: ' + (job.client || '-') + '  |  ' + formatThaiCompactRange(job.dateStr, endStr) + '  ' + (job.timeStr || '');
-                    ctx.fillStyle = '#475569';
-                    ctx.font = '500 19px ' + fontStack;
-                    ctx.fillText(meta1.slice(0, isWide ? 48 : 72), cx + 22, cy + 76);
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '500 ' + (isWide ? 21 : 24) + 'px ' + fontStack;
+                    ctx.fillText(formatThaiCompactRange(job.dateStr, endStr) + (job.timeStr ? '  •  ' + job.timeStr + ' น.' : ''), cx + 44, cy + 98);
 
-                    // Details line 2: Location
-                    if (cardH >= 115 && job.location) {
-                        ctx.fillStyle = '#64748b';
-                        ctx.font = '400 17px ' + fontStack;
-                        ctx.fillText(('สถานที่: ' + job.location).slice(0, isWide ? 48 : 72), cx + 22, cy + 106);
-                    }
+                    // Status text badge
+                    ctx.fillStyle = isDone ? '#059669' : '#d97706';
+                    ctx.font = 'bold ' + (isWide ? 19 : 21) + 'px ' + fontStack;
+                    ctx.fillText(isDone ? '✓ เสร็จแล้ว' : '● รอทำงาน', cx + 44, cy + cardH - 22);
 
-                    // Price right-aligned
+                    // Price (large, right-aligned)
                     const pVal = Number(job.price) || 0;
                     ctx.textAlign = 'right';
                     ctx.fillStyle = isDone ? '#059669' : '#4f46e5';
-                    ctx.font = 'bold 26px ' + fontStack;
-                    ctx.fillText(pVal > 0 ? '฿' + formatMoney(pVal) : 'ไม่มีค่าจ้าง', cx + cardW - 22, cy + 42);
+                    ctx.font = 'bold ' + (isWide ? 30 : 34) + 'px ' + fontStack;
+                    ctx.fillText(pVal > 0 ? '฿' + formatMoney(pVal) : 'ไม่มีค่าจ้าง', cx + cardW - 30, cy + 56);
                     ctx.textAlign = 'left';
                 }
 
                 if (list.length > maxItems) {
                     ctx.fillStyle = '#64748b';
-                    ctx.font = '600 20px ' + fontStack;
+                    ctx.font = '600 22px ' + fontStack;
                     ctx.textAlign = 'center';
-                    ctx.fillText('... และอีก ' + (list.length - maxItems) + ' รายการ', w / 2, h - pad - 24);
+                    ctx.fillText('... และอีก ' + (list.length - maxItems) + ' รายการ', w / 2, h - pad - 18);
                     ctx.textAlign = 'left';
                 }
             }
@@ -2615,8 +2738,39 @@
             ctx.fillStyle = '#94a3b8';
             ctx.font = '500 18px ' + fontStack;
             ctx.textAlign = 'center';
-            ctx.fillText('บัญชีส่วนตัว & บันทึกงาน (Offline)  •  ' + label, w / 2, h - pad + 4);
+            ctx.fillText('บัญชีส่วนตัว & บันทึกงาน (Offline)', w / 2, h - pad + 4);
             ctx.textAlign = 'left';
+        }
+
+        function exportJobNotesCSV() {
+            const { list } = getFilteredJobNotesForExport();
+            if (list.length === 0) {
+                showToast('ไม่มีรายการงานสำหรับส่งออก CSV', true);
+                return;
+            }
+            const headers = ['ลำดับ', 'ชื่องาน', 'ผู้จ้าง', 'วันเริ่มงาน', 'วันสิ้นสุดงาน', 'เวลา', 'สถานที่', 'สถานะ', 'ค่าจ้าง (บาท)', 'หมายเหตุ'];
+            const escCsv = (val) => '"' + String(val ?? '').replace(/"/g, '""') + '"';
+            const rows = list.map((j, idx) => [
+                idx + 1,
+                j.title || '',
+                j.client || '',
+                j.dateStr || '',
+                j.endDateStr || j.dateStr || '',
+                j.timeStr || '',
+                j.location || '',
+                j.status === 'COMPLETED' ? 'เสร็จแล้ว' : 'รอทำงาน',
+                Number(j.price) || 0,
+                j.note || ''
+            ].map(escCsv).join(','));
+
+            const csvContent = '\uFEFF' + [headers.map(escCsv).join(','), ...rows].join('\n');
+            const filename = getUniqueExportFilename('csv');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            link.click();
+            showToast('ส่งออกไฟล์ ' + filename + ' แล้ว!');
         }
 
         function applyExportTransform() {
