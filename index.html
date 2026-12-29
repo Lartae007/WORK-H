@@ -1027,16 +1027,20 @@
                     </div>
 
                     <div class="space-y-2">
-                        <label class="w-full py-2.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 border border-dashed border-slate-300 text-slate-700 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition">
-                            <span>🧾 อัปโหลดสลิป (ช่วยดึงยอด/ดูภาพก่อนบันทึก)</span>
-                            <input type="file" id="exSlipInput" accept="image/*" onchange="handleExpenseSlipUpload(this.files[0]);" class="hidden">
+                        <label class="w-full py-3 px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-dashed border-rose-300 text-rose-700 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition">
+                            <span>⚡ อัปโหลดสลิปเพื่อหักยอดทันที (ไม่เก็บไฟล์/ประวัติสลิป)</span>
+                            <input type="file" id="exSlipInput" accept="image/*" onchange="handleExpenseSlipUpload(this.files[0]); this.value='';" class="hidden">
                         </label>
-                        <div id="exSlipPreviewWrap" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-2.5 space-y-2">
-                            <div class="flex items-center justify-between text-[11px]">
-                                <span id="exSlipFileName" class="font-semibold text-slate-600 truncate pr-2">สลิป</span>
-                                <button type="button" onclick="clearExpenseSlip()" class="text-rose-600 font-bold shrink-0 cursor-pointer">ลบภาพ</button>
+                        <div id="exSlipResultBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-2.5 text-xs text-emerald-900 font-semibold flex items-center justify-between gap-2">
+                            <span id="exSlipResultText"></span>
+                            <button type="button" onclick="document.getElementById('exSlipResultBox').classList.add('hidden')" class="text-emerald-700 font-bold shrink-0 cursor-pointer">✕</button>
+                        </div>
+                        <div id="exSlipConfirmWrap" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3 space-y-2">
+                            <p class="text-[11px] font-bold text-amber-900">⚠️ อ่านตัวเลขจากสลิปไม่ชัด กรุณายืนยันยอดเงินก่อนหักยอด</p>
+                            <div class="flex items-center gap-2">
+                                <input type="number" id="exSlipManualAmt" inputmode="decimal" placeholder="ระบุยอดเงินจริง (บาท)" class="flex-1 px-3 py-2 rounded-xl bg-white border border-amber-300 text-sm font-mono font-bold text-slate-800 focus:outline-none">
+                                <button type="button" onclick="confirmManualSlipDeduct()" class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs shrink-0 cursor-pointer">หักยอดเลย</button>
                             </div>
-                            <img id="exSlipPreviewImg" alt="Slip preview" class="w-full rounded-xl border border-slate-200" style="max-height:220px;object-fit:contain;background:#fff;">
                         </div>
                     </div>
 
@@ -2177,20 +2181,47 @@
                     : 'ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer') + span;
             });
         }
-        let expenseSlipObjectUrl = null;
+        function deductBalanceFromSlip(amount) {
+            const amt = Number(amount);
+            if (!isFinite(amt) || amt <= 0) { showToast('กรุณาระบุจำนวนเงินให้ถูกต้อง', true); return; }
+            const dateStr = document.getElementById('exDateInput').value || getTodayYYYYMMDD();
+            const noteText = document.getElementById('exNoteInput').value.trim();
+
+            // Deduct immediately from balance (do NOT store slip image or filename history)
+            expenseLogs.unshift({
+                id: 'ex_' + Date.now(),
+                dateStr,
+                category: selectedExpenseCat,
+                amount: Math.round((amt + Number.EPSILON) * 100) / 100,
+                note: noteText,
+                createdAt: Date.now()
+            });
+            saveData(STORAGE_KEYS.EXPENSE_LOGS, expenseLogs);
+
+            activeMonthKey = dateStr.slice(0, 7);
+            document.getElementById('exAmountInput').value = '';
+            document.getElementById('exNoteInput').value = '';
+            clearExpenseSlip();
+            updateExpenseBtnLabel();
+            updateGlobalMonthLabel();
+            refreshAllViews();
+
+            const remaining = getActiveMonthNetBalance();
+            const summaryMsg = 'หักเงินไป ฿' + formatMoney(amt) + ' • ยอดคงเหลือล่าสุด ฿' + formatMoney(remaining);
+            const resBox = document.getElementById('exSlipResultBox');
+            const resTxt = document.getElementById('exSlipResultText');
+            if (resTxt) resTxt.textContent = '✅ ' + summaryMsg;
+            if (resBox) resBox.classList.remove('hidden');
+            showToast(summaryMsg);
+        }
         function handleExpenseSlipUpload(file) {
             if (!file) return;
-            if (expenseSlipObjectUrl) { URL.revokeObjectURL(expenseSlipObjectUrl); expenseSlipObjectUrl = null; }
-            expenseSlipObjectUrl = URL.createObjectURL(file);
-            const wrap = document.getElementById('exSlipPreviewWrap');
-            const img = document.getElementById('exSlipPreviewImg');
-            const nameEl = document.getElementById('exSlipFileName');
-            if (img) img.src = expenseSlipObjectUrl;
-            if (nameEl) nameEl.textContent = file.name;
-            if (wrap) wrap.classList.remove('hidden');
+            const resBox = document.getElementById('exSlipResultBox');
+            const confirmWrap = document.getElementById('exSlipConfirmWrap');
+            if (resBox) resBox.classList.add('hidden');
+            if (confirmWrap) confirmWrap.classList.add('hidden');
 
-            // Try to extract amount from filename (offline heuristic)
-            const amtInput = document.getElementById('exAmountInput');
+            // Offline heuristic: extract amount from slip filename without storing the file/image
             const baseName = file.name.replace(/\.[^.]+$/, '');
             const matches = baseName.match(/\d+(?:[.,]\d{1,2})?/g);
             let extracted = null;
@@ -2200,23 +2231,31 @@
                     .filter(n => !isNaN(n) && n > 0 && n < 10000000 && !(n >= 2020 && n <= 2035 && Number.isInteger(n)));
                 if (candidates.length > 0) extracted = candidates[candidates.length - 1];
             }
-            if (extracted !== null && amtInput) {
-                amtInput.value = extracted;
-                updateExpenseBtnLabel();
-                showToast('ดึงยอด ฿' + formatMoney(extracted) + ' จากชื่อไฟล์แล้ว กรุณาตรวจสอบก่อนบันทึก');
+
+            if (extracted !== null) {
+                deductBalanceFromSlip(extracted);
             } else {
-                showToast('แนบสลิปแล้ว กรุณากรอกยอดเงินจากสลิป');
+                // If amount cannot be read clearly, do NOT guess or deduct yet
+                if (confirmWrap) confirmWrap.classList.remove('hidden');
+                const manualInp = document.getElementById('exSlipManualAmt');
+                if (manualInp) { manualInp.value = ''; manualInp.focus(); }
+                showToast('⚠️ อ่านตัวเลขไม่ชัด กรุณายืนยันยอดเงินก่อนหักยอด', true);
             }
-            if (amtInput) amtInput.focus();
+        }
+        function confirmManualSlipDeduct() {
+            const manualInp = document.getElementById('exSlipManualAmt');
+            const val = parseFloat(manualInp ? manualInp.value : '');
+            if (isNaN(val) || val <= 0) {
+                showToast('กรุณากรอกยอดเงินที่ถูกต้องก่อนหักยอด', true);
+                return;
+            }
+            deductBalanceFromSlip(val);
         }
         function clearExpenseSlip() {
-            if (expenseSlipObjectUrl) { URL.revokeObjectURL(expenseSlipObjectUrl); expenseSlipObjectUrl = null; }
-            const wrap = document.getElementById('exSlipPreviewWrap');
-            const img = document.getElementById('exSlipPreviewImg');
             const inp = document.getElementById('exSlipInput');
-            if (wrap) wrap.classList.add('hidden');
-            if (img) img.src = '';
+            const confirmWrap = document.getElementById('exSlipConfirmWrap');
             if (inp) inp.value = '';
+            if (confirmWrap) confirmWrap.classList.add('hidden');
         }
         function clearExpenseAmount() { document.getElementById('exAmountInput').value = ''; updateExpenseBtnLabel(); }
         function updateExpenseBtnLabel() { document.getElementById('exSaveBtnText').textContent = 'บันทึกรายจ่าย (-฿' + formatMoney(parseFloat(document.getElementById('exAmountInput').value) || 0) + ')'; }
