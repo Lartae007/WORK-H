@@ -545,41 +545,31 @@
                 </div>
             </section>
 
-            <!-- Pending Work Notes Banner -->
-            <section onclick="switchTab('jobnotes')" class="bg-indigo-50 hover:bg-indigo-100/80 border border-indigo-200 rounded-2xl p-4 space-y-2.5 cursor-pointer transition">
-                <div class="flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
-                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
-                        </div>
-                        <div class="min-w-0">
-                            <p class="text-xs font-bold text-indigo-950">งานที่รับไว้ / นัดหมาย (ยังไม่เข้าบัญชี)</p>
-                            <p id="dashJobNotesSub" class="text-[11px] text-indigo-700 truncate">0 งานที่รอดำเนินการ • ยังไม่รวมในยอดเงินหลัก</p>
-                        </div>
-                    </div>
-                    <div class="text-right shrink-0">
-                        <p id="dashJobNotesAmount" class="font-extrabold font-mono text-base text-indigo-700">฿0</p>
-                        <span class="text-[10px] font-bold text-indigo-600 underline">ดูโน้ตงาน →</span>
-                    </div>
+            <!-- Pending Summary (Separated cleanly from real balance) -->
+            <section class="space-y-2">
+                <div class="flex items-center justify-between px-1">
+                    <span class="text-[11px] font-bold text-slate-500">⏳ ยอดรอรับ / สะสม (ยังไม่รวมในเงินจริง)</span>
                 </div>
-                <div id="dashPendingJobsPreview" class="space-y-1.5"></div>
-            </section>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="switchTab('jobnotes')" class="bg-indigo-50 hover:bg-indigo-100/80 border border-indigo-200 rounded-2xl p-3.5 text-left cursor-pointer transition active:scale-95 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-indigo-800">📋 งานที่รอทำ</span>
+                            <span class="text-[10px] text-indigo-600 font-bold">ดู →</span>
+                        </div>
+                        <p id="dashJobNotesAmount" class="font-extrabold font-mono text-lg text-indigo-700 leading-tight tabular-nums">฿0</p>
+                        <p id="dashJobNotesSub" class="text-[10px] text-indigo-600 truncate">0 งานรอดำเนินการ</p>
+                    </button>
 
-            <!-- Pending Part-Time Banner -->
-            <section onclick="switchTab('parttime')" class="bg-amber-50 hover:bg-amber-100/80 border border-amber-200 rounded-2xl p-4 flex items-center justify-between gap-3 cursor-pointer transition">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
-                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-xs font-bold text-amber-900">ยอดพาร์ทไทม์สะสม (รอบที่เปิดอยู่)</p>
-                        <p id="dashPendingPTSub" class="text-[11px] text-amber-700 truncate">0 ชม. • ยังไม่รวมในยอดเงินหลัก</p>
-                    </div>
+                    <button type="button" onclick="switchTab('parttime')" class="bg-amber-50 hover:bg-amber-100/80 border border-amber-200 rounded-2xl p-3.5 text-left cursor-pointer transition active:scale-95 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-amber-800">🕒 พาร์ทไทม์สะสม</span>
+                            <span class="text-[10px] text-amber-600 font-bold">ดู →</span>
+                        </div>
+                        <p id="dashPendingPTAmount" class="font-extrabold font-mono text-lg text-amber-700 leading-tight tabular-nums">฿0</p>
+                        <p id="dashPendingPTSub" class="text-[10px] text-amber-700 truncate">0 รอบ • 0 ชม.</p>
+                    </button>
                 </div>
-                <div class="text-right shrink-0">
-                    <p id="dashPendingPTAmount" class="font-extrabold font-mono text-base text-amber-700">฿0</p>
-                    <span class="text-[10px] font-bold text-amber-600 underline">จัดการรอบ →</span>
-                </div>
+                <div id="dashPendingJobsPreview" class="space-y-1.5 hidden"></div>
             </section>
 
             <!-- Quick Shortcuts (3 buttons, freelance removed) -->
@@ -677,6 +667,14 @@
                         <span id="jnMenuPendingBadge" class="text-xs text-indigo-600 font-semibold mt-1 block">0 งานที่รอดำเนินการ</span>
                     </div>
                     <span class="text-2xl text-indigo-600">→</span>
+                </button>
+
+                <button type="button" onclick="switchTab('parttime')" class="w-full min-h-[104px] rounded-3xl bg-amber-50 border-2 border-amber-300 text-slate-800 p-6 shadow-sm flex items-center justify-between text-left cursor-pointer active:scale-95 transition">
+                    <div>
+                        <span class="text-lg font-extrabold text-amber-900 block">🕒 รอบงานพาร์ทไทม์</span>
+                        <span id="jnMenuPTBadge" class="text-xs text-amber-700 font-semibold mt-1 block">ลงเวลา • แก้ไขเรทรายวัน • จบรอบงาน</span>
+                    </div>
+                    <span class="text-2xl text-amber-600">→</span>
                 </button>
             </div>
 
@@ -805,6 +803,7 @@
         <main id="tab-parttime" class="tab-panel hidden space-y-5">
             <!-- หน้าเมนูการ์ดรอบงานพาร์ทไทม์ -->
             <div id="ptMenuView" class="space-y-4">
+                <button type="button" onclick="switchTab('jobnotes')" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold shadow-sm cursor-pointer">← กลับหน้าจัดการงาน</button>
                 <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <div>
@@ -869,6 +868,14 @@
                             <button type="button" onclick="adjustHours(-0.5)" class="w-8 h-9 rounded-xl text-slate-600 font-bold cursor-pointer">-</button>
                             <input type="number" id="customHoursInput" value="8" min="0.5" max="24" step="0.5" oninput="handleCustomHoursInput()" class="w-10 text-center font-bold text-slate-800 bg-transparent focus:outline-none font-mono text-base">
                             <button type="button" onclick="adjustHours(0.5)" class="w-8 h-9 rounded-xl text-slate-600 font-bold cursor-pointer">+</button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 gap-2">
+                        <span class="text-xs font-semibold text-slate-600">เรทเฉพาะวันนี้ (ถ้าต่างจากเรทหลัก)</span>
+                        <div class="flex items-center bg-white border border-slate-200 rounded-xl px-2.5 py-1">
+                            <input type="number" id="customDayRateInput" min="0" step="any" placeholder="ใช้เรทหลัก" oninput="updateActionButtonLabel()" class="w-20 text-right font-bold text-slate-800 bg-transparent focus:outline-none font-mono text-sm placeholder:font-sans placeholder:font-normal placeholder:text-[11px] placeholder:text-slate-400">
+                            <span class="text-[11px] text-slate-500 ml-1">฿/ชม.</span>
                         </div>
                     </div>
 
@@ -1019,6 +1026,20 @@
                         <button type="button" data-cat="อื่นๆ" onclick="selectExpenseCategory('อื่นๆ')" class="ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs col-span-2 cursor-pointer">📦 อื่นๆ</button>
                     </div>
 
+                    <div class="space-y-2">
+                        <label class="w-full py-2.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 border border-dashed border-slate-300 text-slate-700 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition">
+                            <span>🧾 อัปโหลดสลิป (ช่วยดึงยอด/ดูภาพก่อนบันทึก)</span>
+                            <input type="file" id="exSlipInput" accept="image/*" onchange="handleExpenseSlipUpload(this.files[0]);" class="hidden">
+                        </label>
+                        <div id="exSlipPreviewWrap" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-2.5 space-y-2">
+                            <div class="flex items-center justify-between text-[11px]">
+                                <span id="exSlipFileName" class="font-semibold text-slate-600 truncate pr-2">สลิป</span>
+                                <button type="button" onclick="clearExpenseSlip()" class="text-rose-600 font-bold shrink-0 cursor-pointer">ลบภาพ</button>
+                            </div>
+                            <img id="exSlipPreviewImg" alt="Slip preview" class="w-full rounded-xl border border-slate-200" style="max-height:220px;object-fit:contain;background:#fff;">
+                        </div>
+                    </div>
+
                     <input type="text" id="exNoteInput" placeholder="บันทึกเพิ่มเติม (ไม่บังคับ)" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none">
 
                     <button type="button" onclick="handleSaveExpense()" class="w-full min-h-[60px] py-4 px-5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold shadow-lg text-lg cursor-pointer">
@@ -1096,21 +1117,17 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- FIXED 5-TAB BOTTOM NAVIGATION BAR                         -->
+    <!-- FIXED 4-TAB BOTTOM NAVIGATION BAR                         -->
     <!-- ========================================================= -->
     <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 z-40 pb-safe shadow-[0_-4px_20px_rgba(15,23,42,0.05)]">
-        <div class="max-w-md mx-auto grid grid-cols-5 px-2 pt-1.5 pb-1 gap-1">
+        <div class="max-w-md mx-auto grid grid-cols-4 px-2 pt-1.5 pb-1 gap-1">
             <button type="button" data-tab="home" onclick="switchTab('home')" class="nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl bg-emerald-50 text-emerald-600 font-bold transition cursor-pointer">
                 <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                 <span class="text-[10px] leading-none">หน้าหลัก</span>
             </button>
             <button type="button" data-tab="jobnotes" onclick="switchTab('jobnotes')" class="nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
                 <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
-                <span class="text-[10px] leading-none">โน้ตงาน</span>
-            </button>
-            <button type="button" data-tab="parttime" onclick="switchTab('parttime')" class="nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
-                <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                <span class="text-[10px] leading-none">พาร์ทไทม์</span>
+                <span class="text-[10px] leading-none">จัดการงาน</span>
             </button>
             <button type="button" data-tab="cashflow" onclick="switchTab('cashflow')" class="nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer">
                 <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="M21 3 14 10"/><path d="M3 21 10 14"/></svg>
@@ -1228,7 +1245,8 @@
             GENERAL_INCOME_LOGS: 'thai_finance_general_income_v1',
             EXPENSE_LOGS: 'thai_finance_expenses_v1',
             ALLOCATION_CFG: 'thai_finance_allocation_v1',
-            JOB_NOTES: 'thai_finance_job_notes_v1'
+            JOB_NOTES: 'thai_finance_job_notes_v1',
+            ALLOC_STATUS: 'thai_finance_alloc_status_v1'
         };
 
         const INLINE_ICONS = {
@@ -1269,6 +1287,7 @@
             ]
         };
         let customAllocationBase = null;
+        let allocCheckedMap = {};
 
         let jobNotes = [];
         let jobNoteFilter = 'PENDING';
@@ -1280,7 +1299,7 @@
         const EXPENSE_EMOJIS = { 'ค่ากิน': '🍜', 'เดินทาง': '🚗', 'บิล/ค่าห้อง': '🏠', 'ช้อปปิ้ง': '🛍️', 'อื่นๆ': '📦' };
         const TAB_TITLES = {
             home: 'ภาพรวมบัญชี (หน้าหลัก)',
-            jobnotes: 'โน้ตงาน & ตารางนัดหมาย',
+            jobnotes: 'จัดการงาน & พาร์ทไทม์',
             parttime: 'รอบงานพาร์ทไทม์',
             cashflow: 'เงินเข้า / รายจ่าย',
             allocation: 'ระบบแบ่งเงิน %'
@@ -1394,6 +1413,9 @@
 
                 const jn = localStorage.getItem(STORAGE_KEYS.JOB_NOTES);
                 if (jn) jobNotes = JSON.parse(jn);
+
+                const ast = localStorage.getItem(STORAGE_KEYS.ALLOC_STATUS);
+                if (ast) allocCheckedMap = JSON.parse(ast) || {};
             } catch (e) {
                 console.error('localStorage error:', e);
                 const warn = document.getElementById('storageWarningBanner');
@@ -1443,7 +1465,8 @@
             document.getElementById('topPageTitle').textContent = TAB_TITLES[tabName] || 'บัญชีส่วนตัว';
 
             document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-                const isTarget = btn.getAttribute('data-tab') === tabName;
+                const navTab = tabName === 'parttime' ? 'jobnotes' : tabName;
+                const isTarget = btn.getAttribute('data-tab') === navTab;
                 btn.className = isTarget
                     ? 'nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl bg-emerald-50 text-emerald-600 font-bold transition cursor-pointer'
                     : 'nav-tab-btn min-h-[50px] flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 font-medium transition cursor-pointer';
@@ -1493,7 +1516,10 @@
         }
 
         function formatMoney(num) {
-            return Number(num || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+            const n = Number(num);
+            if (!isFinite(n)) return '0';
+            const rounded = Math.round((n + Number.EPSILON) * 100) / 100;
+            return rounded.toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
         }
 
         function formatThaiShortDate(dateStr) {
@@ -1996,16 +2022,44 @@
         }
         function adjustHours(d) { selectPresetHours(Math.min(24, Math.max(0.5, Math.round((selectedHours + d) * 10) / 10))); }
         function handleCustomHoursInput() { selectedHours = Math.min(24, Math.max(0, parseFloat(document.getElementById('customHoursInput').value) || 0)); updateActionButtonLabel(); }
-        function updateActionButtonLabel() { document.getElementById('logBtnSubText').textContent = '(+' + selectedHours + ' ชม. = ฿' + formatMoney(selectedHours * hourlyRate) + ' สะสม)'; }
+        function getEffectiveDayRate() {
+            const el = document.getElementById('customDayRateInput');
+            if (el && el.value.trim() !== '') {
+                const v = parseFloat(el.value);
+                if (!isNaN(v) && v >= 0) return v;
+            }
+            return hourlyRate;
+        }
+        function updateActionButtonLabel() {
+            const effRate = getEffectiveDayRate();
+            document.getElementById('logBtnSubText').textContent = '(+' + selectedHours + ' ชม. x ' + formatMoney(effRate) + '฿ = ฿' + formatMoney(selectedHours * effRate) + ' สะสม)';
+        }
         function handleLogWork() {
             if (!activeCycleId) { showToast('กรุณาเลือกรอบงานก่อน', true); return; }
             if (!selectedHours || selectedHours <= 0) { showToast('กรุณาระบุชั่วโมงทำงาน', true); return; }
             const dateStr = document.getElementById('workDateInput').value || getTodayYYYYMMDD();
-            const earnings = selectedHours * hourlyRate;
-            partTimeLogs.unshift({ id: 'log_' + Date.now(), cycleId: activeCycleId, dateStr, hours: selectedHours, rate: hourlyRate, earnings, createdAt: Date.now() });
+            const effRate = getEffectiveDayRate();
+            const earnings = Math.round(((selectedHours * effRate) + Number.EPSILON) * 100) / 100;
+            partTimeLogs.unshift({ id: 'log_' + Date.now(), cycleId: activeCycleId, dateStr, hours: selectedHours, rate: effRate, earnings, createdAt: Date.now() });
             saveData(STORAGE_KEYS.PARTTIME_LOGS, partTimeLogs);
+            const dayRateEl = document.getElementById('customDayRateInput');
+            if (dayRateEl) dayRateEl.value = '';
+            updateActionButtonLabel();
             refreshAllViews();
             showToast('สะสม +' + selectedHours + ' ชม. (฿' + formatMoney(earnings) + ')');
+        }
+        function editPartTimeLogRate(logId) {
+            const log = partTimeLogs.find(l => l.id === logId);
+            if (!log) return;
+            const input = prompt('แก้ไขเรทค่าจ้างเฉพาะวันที่ ' + formatThaiShortDate(log.dateStr) + ' (บาท/ชม.):', log.rate);
+            if (input === null) return;
+            const newRate = parseFloat(input);
+            if (isNaN(newRate) || newRate < 0) { showToast('กรุณากรอกเรทให้ถูกต้อง', true); return; }
+            log.rate = newRate;
+            log.earnings = Math.round(((Number(log.hours) * newRate) + Number.EPSILON) * 100) / 100;
+            saveData(STORAGE_KEYS.PARTTIME_LOGS, partTimeLogs);
+            refreshAllViews();
+            showToast('อัปเดตเรทเป็น ' + formatMoney(newRate) + '฿/ชม. แล้ว!');
         }
         function renderPartTimeTab() {
             const container = document.getElementById('ptCyclesCardList');
@@ -2051,8 +2105,9 @@
             document.getElementById('logsListContainer').innerHTML = logs.map(log =>
                 '<div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center justify-between">' +
                 '<div><p class="font-bold text-sm">' + formatThaiShortDate(log.dateStr) + '</p><p class="text-xs text-slate-500">' + log.hours + ' ชม. • เรท ' + log.rate + '฿</p></div>' +
-                '<div class="flex items-center gap-2"><span class="font-bold font-mono text-amber-600">+฿' + formatMoney(log.earnings) + '</span>' +
-                '<button onclick="promptDeleteItem(\'parttime\', \'' + log.id + '\')" class="w-8 h-8 rounded-xl bg-slate-50 text-slate-400 hover:text-rose-500 flex items-center justify-center cursor-pointer">' + INLINE_ICONS.trash + '</button></div></div>'
+                '<div class="flex items-center gap-1.5"><span class="font-bold font-mono text-amber-600">+฿' + formatMoney(log.earnings) + '</span>' +
+                '<button type="button" onclick="editPartTimeLogRate(\'' + log.id + '\')" title="แก้ไขเรทวันนี้" class="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 flex items-center justify-center cursor-pointer">' + INLINE_ICONS.pen + '</button>' +
+                '<button type="button" onclick="promptDeleteItem(\'parttime\', \'' + log.id + '\')" class="w-8 h-8 rounded-xl bg-slate-50 text-slate-400 hover:text-rose-500 flex items-center justify-center cursor-pointer">' + INLINE_ICONS.trash + '</button></div></div>'
             ).join('');
         }
         function exportToCSV() {
@@ -2122,6 +2177,47 @@
                     : 'ex-cat-btn min-h-[50px] p-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer') + span;
             });
         }
+        let expenseSlipObjectUrl = null;
+        function handleExpenseSlipUpload(file) {
+            if (!file) return;
+            if (expenseSlipObjectUrl) { URL.revokeObjectURL(expenseSlipObjectUrl); expenseSlipObjectUrl = null; }
+            expenseSlipObjectUrl = URL.createObjectURL(file);
+            const wrap = document.getElementById('exSlipPreviewWrap');
+            const img = document.getElementById('exSlipPreviewImg');
+            const nameEl = document.getElementById('exSlipFileName');
+            if (img) img.src = expenseSlipObjectUrl;
+            if (nameEl) nameEl.textContent = file.name;
+            if (wrap) wrap.classList.remove('hidden');
+
+            // Try to extract amount from filename (offline heuristic)
+            const amtInput = document.getElementById('exAmountInput');
+            const baseName = file.name.replace(/\.[^.]+$/, '');
+            const matches = baseName.match(/\d+(?:[.,]\d{1,2})?/g);
+            let extracted = null;
+            if (matches) {
+                const candidates = matches
+                    .map(s => parseFloat(s.replace(',', '.')))
+                    .filter(n => !isNaN(n) && n > 0 && n < 10000000 && !(n >= 2020 && n <= 2035 && Number.isInteger(n)));
+                if (candidates.length > 0) extracted = candidates[candidates.length - 1];
+            }
+            if (extracted !== null && amtInput) {
+                amtInput.value = extracted;
+                updateExpenseBtnLabel();
+                showToast('ดึงยอด ฿' + formatMoney(extracted) + ' จากชื่อไฟล์แล้ว กรุณาตรวจสอบก่อนบันทึก');
+            } else {
+                showToast('แนบสลิปแล้ว กรุณากรอกยอดเงินจากสลิป');
+            }
+            if (amtInput) amtInput.focus();
+        }
+        function clearExpenseSlip() {
+            if (expenseSlipObjectUrl) { URL.revokeObjectURL(expenseSlipObjectUrl); expenseSlipObjectUrl = null; }
+            const wrap = document.getElementById('exSlipPreviewWrap');
+            const img = document.getElementById('exSlipPreviewImg');
+            const inp = document.getElementById('exSlipInput');
+            if (wrap) wrap.classList.add('hidden');
+            if (img) img.src = '';
+            if (inp) inp.value = '';
+        }
         function clearExpenseAmount() { document.getElementById('exAmountInput').value = ''; updateExpenseBtnLabel(); }
         function updateExpenseBtnLabel() { document.getElementById('exSaveBtnText').textContent = 'บันทึกรายจ่าย (-฿' + formatMoney(parseFloat(document.getElementById('exAmountInput').value) || 0) + ')'; }
         function handleSaveExpense() {
@@ -2133,6 +2229,7 @@
             activeMonthKey = dateStr.slice(0, 7);
             document.getElementById('exAmountInput').value = '';
             document.getElementById('exNoteInput').value = '';
+            clearExpenseSlip();
             updateExpenseBtnLabel();
             updateGlobalMonthLabel();
             refreshAllViews();
@@ -2206,6 +2303,13 @@
             saveData(STORAGE_KEYS.ALLOCATION_CFG, allocationConfig);
             renderAllocationTab(true);
         }
+        function toggleAllocBucketDone(id, checked) {
+            if (!allocCheckedMap[activeMonthKey]) allocCheckedMap[activeMonthKey] = {};
+            allocCheckedMap[activeMonthKey][id] = !!checked;
+            saveData(STORAGE_KEYS.ALLOC_STATUS, allocCheckedMap);
+            renderAllocationTab(true);
+            showToast(checked ? 'ยืนยันว่าแบ่ง/โอนแล้วจริง!' : 'เปลี่ยนสถานะเป็นยังไม่ได้แบ่ง');
+        }
         function deleteAllocationBucket(id) {
             ensureAllocBuckets();
             allocationConfig.buckets = allocationConfig.buckets.filter(x => x.id !== id);
@@ -2232,19 +2336,31 @@
                 badge.className = 'text-xs font-bold px-3 py-1 rounded-xl bg-amber-100 text-amber-800';
             }
 
-            document.getElementById('allocBucketsList').innerHTML = allocationConfig.buckets.map(b =>
-                '<div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">' +
-                '<div class="flex items-center justify-between gap-2">' +
-                '<span class="font-bold text-slate-800 text-sm">' + escapeHtml(b.emoji || '📌') + ' ' + escapeHtml(b.name) + '</span>' +
-                '<div class="flex items-center gap-2">' +
-                '<span class="text-lg font-extrabold font-mono text-emerald-600">฿' + formatMoney((rem * b.pct) / 100) + '</span>' +
-                '<button type="button" onclick="deleteAllocationBucket(\'' + b.id + '\')" class="text-slate-400 hover:text-rose-500 cursor-pointer">' + INLINE_ICONS.trash + '</button>' +
-                '</div></div>' +
-                '<div class="flex items-center gap-3">' +
-                '<input type="range" min="0" max="100" step="5" value="' + b.pct + '" oninput="updateBucketPct(\'' + b.id + '\', this.value)" class="w-full accent-emerald-600">' +
-                '<input type="number" min="0" max="100" value="' + b.pct + '" oninput="updateBucketPct(\'' + b.id + '\', this.value)" class="w-14 text-center font-bold font-mono text-sm bg-white border border-slate-200 rounded-lg py-1">' +
-                '</div></div>'
-            ).join('');
+            const monthChecked = allocCheckedMap[activeMonthKey] || {};
+            document.getElementById('allocBucketsList').innerHTML = allocationConfig.buckets.map(b => {
+                const isDone = !!monthChecked[b.id];
+                const cardCls = isDone
+                    ? 'rounded-2xl border-2 border-emerald-300 bg-emerald-50/70 p-4 space-y-2 transition'
+                    : 'rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2 transition';
+                const statusBadge = isDone
+                    ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-emerald-600 text-white">แบ่ง/โอนแล้วจริง</span>'
+                    : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800">ยังไม่ได้แบ่ง</span>';
+                return '<div class="' + cardCls + '">' +
+                    '<div class="flex items-center justify-between gap-2">' +
+                    '<label class="flex items-center gap-2 cursor-pointer min-w-0">' +
+                    '<input type="checkbox" ' + (isDone ? 'checked' : '') + ' onchange="toggleAllocBucketDone(\'' + b.id + '\', this.checked)" class="w-5 h-5 accent-emerald-600 cursor-pointer shrink-0">' +
+                    '<span class="font-bold text-slate-800 text-sm truncate">' + escapeHtml(b.emoji || '📌') + ' ' + escapeHtml(b.name) + '</span>' +
+                    '</label>' +
+                    '<div class="flex items-center gap-2 shrink-0">' +
+                    '<span class="text-lg font-extrabold font-mono text-emerald-600">฿' + formatMoney((rem * b.pct) / 100) + '</span>' +
+                    '<button type="button" onclick="deleteAllocationBucket(\'' + b.id + '\')" class="text-slate-400 hover:text-rose-500 cursor-pointer">' + INLINE_ICONS.trash + '</button>' +
+                    '</div></div>' +
+                    '<div class="flex items-center justify-between">' + statusBadge + '<span class="text-[10px] text-slate-400">เดือน ' + activeMonthKey + '</span></div>' +
+                    '<div class="flex items-center gap-3">' +
+                    '<input type="range" min="0" max="100" step="5" value="' + b.pct + '" oninput="updateBucketPct(\'' + b.id + '\', this.value)" class="w-full accent-emerald-600">' +
+                    '<input type="number" min="0" max="100" value="' + b.pct + '" oninput="updateBucketPct(\'' + b.id + '\', this.value)" class="w-14 text-center font-bold font-mono text-sm bg-white border border-slate-200 rounded-lg py-1">' +
+                    '</div></div>';
+            }).join('');
         }
         function copyAllocationSummary() {
             ensureAllocBuckets();
